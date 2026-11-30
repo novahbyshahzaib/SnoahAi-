@@ -1855,6 +1855,13 @@
                         <i data-lucide="bell" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
                         <span class="text-[14px] text-[#5B5951]">Updates</span>
                     </button>
+                    <button onclick="refreshApp()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <div>
+                            <span class="text-[14px] text-[#5B5951] block">Refresh App</span>
+                            <span class="text-[11px] text-[#A3A095]">Get the latest version • Keys stay saved</span>
+                        </div>
+                    </button>
                     <button onclick="openFreeCreditsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
                         <i data-lucide="gift" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
                         <div>
@@ -3725,6 +3732,18 @@
 
         function closeUpdatesModal() {
             document.getElementById('updates-modal').classList.add('hidden');
+        }
+
+        // Refresh App: reload the page with a cache-busting query (?v=timestamp)
+        // so the browser fetches the newest version from the server instead of
+        // showing its saved copy. API keys, chats, settings and memory live in
+        // localStorage, which is stored per origin (not per URL) — a ?v= reload
+        // never touches them, so nothing is lost.
+        function refreshApp() {
+            showToast('Refreshing SnoahAI — getting the latest version…');
+            setTimeout(function () {
+                window.location.href = window.location.pathname + '?v=' + Date.now();
+            }, 400);
         }
 
         // ===== SELECTIVE FREE CREDITS =====
