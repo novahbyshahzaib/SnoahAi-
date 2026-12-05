@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   const apiKey = req.headers['x-api-key'];
   if (!apiKey) return res.status(401).json({ error: 'Missing API key. Add your Anthropic (Claude) key in SnoahAI Settings.' });
 
-  const { model = 'claude-3-5-haiku-20241022', messages = [], stream = false, temperature, top_p, max_tokens = 4096 } = req.body || {};
+  const { model = 'claude-3-5-haiku-20241022', messages = [], stream = false, temperature, top_p, max_tokens = 4096, thinking } = req.body || {};
 
   // Separate system message from conversation messages
   let systemPrompt = '';
@@ -74,8 +74,17 @@ export default async function handler(req, res) {
     stream,
   };
   if (systemPrompt) anthropicBody.system = systemPrompt;
-  if (temperature !== undefined) anthropicBody.temperature = temperature;
-  if (top_p !== undefined) anthropicBody.top_p = top_p;
+  // v4.6: native Claude extended thinking. Anthropic forbids temperature/top_p with thinking,
+  // and max_tokens must exceed the thinking budget — so drop temperature/top_p and raise max_tokens.
+  const thinkingEnabled = thinking && thinking.type === 'enabled' && Number(thinking.budget_tokens) > 0;
+  if (thinkingEnabled) {
+    const budget = Math.max(1024, Number(thinking.budget_tokens));
+    anthropicBody.thinking = { type: 'enabled', budget_tokens: budget };
+    if (anthropicBody.max_tokens <= budget) anthropicBody.max_tokens = budget + 1024;
+  } else {
+    if (temperature !== undefined) anthropicBody.temperature = temperature;
+    if (top_p !== undefined) anthropicBody.top_p = top_p;
+  }
 
   try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {
@@ -91,9 +100,14 @@ export default async function handler(req, res) {
     if (!stream) {
       const data = await response.json();
       if (!response.ok) return res.status(response.status).json(data);
-      // Convert to OpenAI format
+      // Convert to OpenAI format. With thinking enabled, content[0] is a thinking block —
+      // take the first TEXT block, and expose the thinking as reasoning_content.
+      const textBlock = (data.content || []).find(b => b.type === 'text');
+      const thinkBlock = (data.content || []).find(b => b.type === 'thinking');
+      const msg = { role: 'assistant', content: textBlock?.text || '' };
+      if (thinkBlock?.thinking) msg.reasoning_content = thinkBlock.thinking;
       return res.status(200).json({
-        choices: [{ message: { role: 'assistant', content: data.content?.[0]?.text || '' }, finish_reason: data.stop_reason }],
+        choices: [{ message: msg, finish_reason: data.stop_reason }],
         usage: { prompt_tokens: data.usage?.input_tokens || 0, completion_tokens: data.usage?.output_tokens || 0 },
       });
     }
@@ -132,6 +146,11 @@ export default async function handler(req, res) {
               const evt = JSON.parse(raw);
               if (evt.type === 'message_start' && evt.message?.usage) {
                 inputTokens = evt.message.usage.input_tokens || 0;
+              } else if (evt.type === 'content_block_delta' && evt.delta?.type === 'thinking_delta') {
+                // v4.6: native Claude thinking — emit as OpenAI reasoning_content so the app
+                // shows it in the collapsible Thinking section, like reasoning models.
+                const chunk = { choices: [{ delta: { reasoning_content: evt.delta.thinking || '' }, finish_reason: null }] };
+                res.write('data: ' + JSON.stringify(chunk) + '\n\n');
               } else if (evt.type === 'content_block_delta' && evt.delta?.type === 'text_delta') {
                 // Emit as OpenAI-compatible delta
                 const chunk = { choices: [{ delta: { content: evt.delta.text }, finish_reason: null }] };
