@@ -22,6 +22,7 @@ export default async function handler(req, res) {
 
       const r = await fetch(ddgUrl, {
         headers: { 'User-Agent': 'SnoahAI/1.0 (+https://snoah.vercel.app)' },
+        signal: AbortSignal.timeout(20000),
       });
       if (!r.ok) throw new Error('DuckDuckGo HTTP ' + r.status);
       const d = await r.json();
