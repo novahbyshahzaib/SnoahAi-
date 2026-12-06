@@ -662,7 +662,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.8</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.9</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -1886,7 +1886,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.8</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.9</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2723,12 +2723,17 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.8</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.9</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.8</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.9</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Web Search That Actually Returns Results 🔍</strong> — Web search now works in free mode. It uses Google Search grounding through the app's own server key, so it returns real, current results with sources — no more "returned no results". It works no matter which search provider you pick, and DuckDuckGo is kept as a fallback. All features and all 8 serverless functions work exactly as before.</li>
+                             <li><strong>Brave Search Fixed 🔍</strong> — The Brave search option now calls the Brave Search API directly. It was pointing at a server endpoint that didn't exist, so it could never return results.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.8 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Web Search Actually Runs When Web Is ON 🔍</strong> — Turning Web on now guarantees a real web search for your question before the AI answers — it no longer depends on the model choosing to search. You see the search happen with your exact question, and its results are fed to the AI. If the search fails, the failure is shown clearly instead of a silent training-data answer.</li>
                              <li><strong>Steps That Say What Is Really Happening ✅</strong> — The progress steps now name the real operation: the exact search query being run, the exact platform and model being called, the exact page being read, and the live streaming of the reply. No more generic labels.</li>
                              <li><strong>Steps Only When Thinking Is ON 💭</strong> — The progress steps appear only for messages sent with Thinking turned on. Send with Thinking off and the reply comes back clean, with no steps block at all.</li>
@@ -6673,6 +6678,23 @@
                 return { text: text || 'No DuckDuckGo results found.', sources: results.map(x => ({ uri: x.url||'', title: x.title||'' })), queries: [query], provider: 'DuckDuckGo' };
             }
 
+            // v4.9: server-grounded search via the backend (/api/browser?grounded=1) —
+            // uses the server GEMINI_API_KEY with Google Search grounding. This is the
+            // reliable keyless path on the live site: it is a same-origin call (so it
+            // works from any browser) and a Google API call server-side (so it works
+            // from Vercel IPs, unlike DuckDuckGo). Used as the universal fallback in
+            // free mode, so search works no matter which provider is selected.
+            async function serverGroundedSearch() {
+                const r = await fetch('/api/browser?q=' + encodeURIComponent(query) + '&grounded=1');
+                if (!r.ok) throw new Error('Grounded search HTTP ' + r.status);
+                const d = await r.json();
+                if (d.error) throw new Error(d.error);
+                const sources = (d.sources || []).slice(0, webSearchResultLimit);
+                const text = (d.text || '').trim();
+                if (!text && !sources.length) throw new Error('No grounded results');
+                return { text: text || 'No results.', sources: sources.map(x => ({ uri: x.uri || x.url || '', title: x.title || '' })), queries: d.queries || [query], provider: 'Gemini grounding' };
+            }
+
             if (webSearchPlatform === 'wikipedia') {
                 try {
                     const r = await fetch(
@@ -6716,7 +6738,9 @@
             if (webSearchPlatform === 'brave' && braveKeys.length) {
                 try {
                     const key = braveKeys[0];
-                    const r = await fetch('/api/brave-search?q=' + encodeURIComponent(query), { headers: { 'x-api-key': key } });
+                    // v4.9: call the Brave Search API directly (there is no /api/brave-search
+                    // server function — the old path 404'd). Header is X-Subscription-Token.
+                    const r = await fetch('https://api.search.brave.com/res/v1/web/search?q=' + encodeURIComponent(query) + '&count=' + webSearchResultLimit, { headers: { 'X-Subscription-Token': key, 'Accept': 'application/json' } });
                     if (!r.ok) throw new Error('Brave HTTP ' + r.status);
                     const d = await r.json();
                     const results = (d.web?.results || []).slice(0, webSearchResultLimit);
@@ -6758,8 +6782,13 @@
             }
 
             // Fallback: Gemini grounding when the user has keys; otherwise the keyless
-            // DuckDuckGo path so search actually works in free-credits mode (no user keys by design).
+            // server-grounded search (via /api/browser, same-origin, works from Vercel),
+            // then the keyless DuckDuckGo path. The server-grounded search is the
+            // universal fallback in free mode, so search works no matter which
+            // provider is selected — even when DuckDuckGo returns nothing from Vercel.
             if (hasGeminiKeysForSearch()) return geminiWebSearch(userMessages, overrideQuery);
+            try { return await serverGroundedSearch(); }
+            catch(e) { console.warn('Server grounded search error:', e.message); }
             if (webSearchPlatform !== 'duckduckgo') {
                 try { return await duckduckgoSearch(); }
                 catch(e) { console.warn('DuckDuckGo fallback search error:', e.message); }
