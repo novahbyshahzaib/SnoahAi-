@@ -206,6 +206,13 @@ export default async function handler(req, res) {
     top_p: clampNumber(body.top_p, 1, 0, 1),
     max_tokens: Math.floor(clampNumber(body.max_tokens, 2048, 1, 4096)),
     stream: body.stream === true,
+    // v4.13: forward the client's reasoning request so OpenRouter/Groq actually
+    // return thinking (the client sets these when Thinking is ON; previously
+    // they were dropped here, so free-mode reasoning models returned no
+    // reasoning and the app wrongly reported that the model did not think).
+    ...(body.include_reasoning === true ? { include_reasoning: true } : {}),
+    ...(typeof body.reasoning_effort === 'string' ? { reasoning_effort: body.reasoning_effort } : {}),
+    ...(body.reasoning && typeof body.reasoning === 'object' ? { reasoning: body.reasoning } : {}),
   };
 
   countUse(ip);
