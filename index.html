@@ -188,6 +188,14 @@
         .pipeline-steps { margin: 2px 0 4px; }
         .pipeline-spinner { width: 12px; height: 12px; border: 2px solid #E5E3DB; border-top-color: #D25D38; border-radius: 50%; animation: pipelineSpin 0.8s linear infinite; display: inline-block; flex-shrink: 0; margin-top: 2px; }
         @keyframes pipelineSpin { to { transform: rotate(360deg); } }
+        /* v4.8: image card — shimmer while generating, smooth reveal on arrival, refined hover */
+        @keyframes imgCardShimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .img-card-loading { position: relative; overflow: hidden; }
+        .img-card-loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.65) 50%, transparent 80%); background-size: 200% 100%; animation: imgCardShimmer 1.6s linear infinite; pointer-events: none; }
+        @keyframes imgCardReveal { from { opacity: 0; transform: scale(.97) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .img-card-reveal { animation: imgCardReveal .45s cubic-bezier(.22,.8,.35,1) both; }
+        .img-card { transition: transform .25s ease, box-shadow .25s ease; }
+        .img-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.10); }
         /* v4.7: Effort slider (range 0–3: Auto / Short / Normal / Detailed) */
         .effort-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px; background: linear-gradient(to right, #D25D38 var(--effort-fill, 0%), #EAE8E0 var(--effort-fill, 0%)); outline: none; cursor: pointer; }
         .effort-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 10px; background: #fff; border: 2px solid #E5E3DB; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: pointer; }
@@ -202,7 +210,8 @@
         }
         /* Reduced motion: calm, static indicators */
         @media (prefers-reduced-motion: reduce) {
-            .streaming-cursor, #streaming-bar-indicator .bar-inner, .is-streaming::after, .thinking-active .thinking-label, .thinking-active .thinking-dots, .thinking-active { animation: none !important; }
+            .streaming-cursor, #streaming-bar-indicator .bar-inner, .is-streaming::after, .thinking-active .thinking-label, .thinking-active .thinking-dots, .thinking-active, .img-card-reveal, .img-card-loading::after { animation: none !important; }
+            .img-card:hover { transform: none; box-shadow: none; }
             .streaming-cursor { background: #D25D38; box-shadow: none; }
             .streaming-cursor::after { display: none; }
             .is-streaming::after { display: none; }
@@ -653,7 +662,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.7</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.8</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -900,6 +909,17 @@
                             <span class="ml-1.5 px-1.5 py-0.5 bg-[#FEF3C7] text-[#92400E] rounded text-[9px] font-bold border border-[#FDE68A]">NEW</span>
                         </label>
                         <p class="text-[12px] text-[#737166] mb-3 leading-relaxed">Generate images directly in chat. Use <code class="bg-[#F2F0E9] px-1 rounded">/image</code>, say "generate image / create image / draw / make a picture", or just ask the AI to include an image in its response.</p>
+
+                        <!-- Keep generated images in chat -->
+                        <div class="flex items-center justify-between bg-[#F2F0E9] rounded-xl px-3 py-2.5 border border-[#E5E3DB] mb-4">
+                            <div>
+                                <p class="text-[12px] font-semibold text-[#2C2B29]">Keep generated images in chat</p>
+                                <p class="text-[11px] text-[#A3A095]">Images stay in the chat when you leave and come back</p>
+                            </div>
+                            <button id="keep-images-toggle" onclick="toggleKeepGeneratedImages()" class="w-10 h-5 rounded-full transition-colors duration-300 relative flex-shrink-0 bg-[#D25D38]">
+                                <span class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-300" style="transform:translateX(20px)"></span>
+                            </button>
+                        </div>
 
                         <!-- Image Platform Selector -->
                         <label class="text-[11px] font-semibold text-[#5B5951] mb-1.5 uppercase tracking-wide block">Image Platform</label>
@@ -1866,7 +1886,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.7</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.8</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2703,12 +2723,21 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.7</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.8</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.7</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.8</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Web Search Actually Runs When Web Is ON 🔍</strong> — Turning Web on now guarantees a real web search for your question before the AI answers — it no longer depends on the model choosing to search. You see the search happen with your exact question, and its results are fed to the AI. If the search fails, the failure is shown clearly instead of a silent training-data answer.</li>
+                             <li><strong>Steps That Say What Is Really Happening ✅</strong> — The progress steps now name the real operation: the exact search query being run, the exact platform and model being called, the exact page being read, and the live streaming of the reply. No more generic labels.</li>
+                             <li><strong>Steps Only When Thinking Is ON 💭</strong> — The progress steps appear only for messages sent with Thinking turned on. Send with Thinking off and the reply comes back clean, with no steps block at all.</li>
+                             <li><strong>One Live Line While Working, Full List When Done 📋</strong> — While a reply is still coming in, you see just one line — the step currently running, updating as each step finishes. When the reply ends, or when you tap to expand, the full list of everything it did appears.</li>
+                             <li><strong>Image Cards That Feel Alive 🖼️</strong> — Generated images now arrive with a polished shimmer while they generate, then fade and settle in smoothly, with a subtle lift on hover.</li>
+                             <li><strong>Generated Images Stay in Chat 🖼️</strong> — Images you generate now remain in the chat when you leave and come back, instead of disappearing. A new Settings toggle (Image Generation → Keep generated images in chat, on by default) lets you choose whether they stay or go.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.7 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Web Search Fixed — No More Freezing 🔍</strong> — Web search no longer freezes for minutes and then answers from training data. In free-credits mode it now uses the keyless DuckDuckGo path so search actually works with no key, and every search has a hard 20-second timeout with a clear message when it times out. The raw [SEARCH: ...] tag never shows in chat again — you see a "Searching the web…" status instead.</li>
                              <li><strong>Search Results, Shown Properly ⚡</strong> — Web searches now display as a collapsible "Searches" section: each search query, its sources with title and site, a "View all sources" link, and an expandable Thought Process. A failed or timed-out search is shown clearly instead of failing silently.</li>
                              <li><strong>Effort Slider 🎚️</strong> — Thinking effort is now a slider (Auto / Short / Normal / Detailed) built into the Thinking control, instead of tapping to cycle. Slide to the effort you want and it genuinely changes how deeply the AI reasons.</li>
@@ -3513,6 +3542,8 @@
         let notionAutoSave = localStorage.getItem('snoah_notion_autosave') === 'true';
         // Auto Memory
         let autoMemoryEnabled = localStorage.getItem('snoah_auto_memory_enabled') === 'true';
+        // v4.8: keep generated images in chat history (default ON)
+        let keepGeneratedImages = localStorage.getItem('snoah_keep_generated_images') !== 'false';
         let autoMemoryContent = localStorage.getItem('snoah_auto_memory') || '';
         // New settings
         let instantResponseMode = localStorage.getItem('snoah_instant_response') === 'true';
@@ -5163,7 +5194,16 @@
                 sources: Array.isArray(m?.sources) ? m.sources : [],
                 agenticLogs: Array.isArray(m?.agenticLogs)
                     ? m.agenticLogs.slice(0, 8).map(l => ({ preface: (l.preface || '').slice(0, 500), url: l.url || '', status: l.status || 'read' }))
-                    : []
+                    : [],
+                // v4.8: keep generated images (only when the setting is ON), max 10, src required
+                generatedImages: (keepGeneratedImages && Array.isArray(m?.generatedImages))
+                    ? m.generatedImages.filter(g => g && g.src).slice(0, 10).map(g => ({ prompt: String(g.prompt || '').slice(0, 500), src: String(g.src).slice(0, 1200000), provider: g.provider || '', model: g.model || '' }))
+                    : [],
+                // v4.8: keep the search record + platform/model so the Searches block survives reload
+                queries: Array.isArray(m?.queries) ? m.queries.slice(0, 10) : [],
+                searches: Array.isArray(m?.searches) ? m.searches.slice(0, 8).map(s => ({ query: s.query || '', status: s.status || '', sources: Array.isArray(s.sources) ? s.sources.slice(0, 10) : [], provider: s.provider || '' })) : [],
+                aiPlatform: m?.aiPlatform || null,
+                aiModel: m?.aiModel || null
             };
         }
 
@@ -5642,6 +5682,7 @@
             renderNotionKeyStatus();
             updateNotionAutoSaveUI();
             updateAutoMemoryUI();
+            updateKeepImagesUI();
             // Load advanced model parameters
             applyPlatformParams(platform);
             // Load multi-AI state
@@ -6629,7 +6670,7 @@
                 const d = await r.json();
                 const results = (d.results || []).slice(0, webSearchResultLimit);
                 const text = results.map(x => '**' + (x.title||'') + '**\n' + (x.snippet||'') + '\nSource: ' + (x.url||'')).join('\n\n');
-                return { text: text || 'No DuckDuckGo results found.', sources: results.map(x => ({ uri: x.url||'', title: x.title||'' })), queries: [query] };
+                return { text: text || 'No DuckDuckGo results found.', sources: results.map(x => ({ uri: x.url||'', title: x.title||'' })), queries: [query], provider: 'DuckDuckGo' };
             }
 
             if (webSearchPlatform === 'wikipedia') {
@@ -6646,7 +6687,7 @@
                         const url = 'https://en.wikipedia.org/wiki/' + encodeURIComponent((x.title || '').replace(/ /g, '_'));
                         return '**' + (x.title || '') + '**\n' + snippet + '\nSource: ' + url;
                     }).join('\n\n');
-                    return { text: text || 'No Wikipedia results found.', sources: results.map(x => ({ uri: 'https://en.wikipedia.org/wiki/' + encodeURIComponent((x.title||'').replace(/ /g,'_')), title: x.title })), queries: [query] };
+                    return { text: text || 'No Wikipedia results found.', sources: results.map(x => ({ uri: 'https://en.wikipedia.org/wiki/' + encodeURIComponent((x.title||'').replace(/ /g,'_')), title: x.title })), queries: [query], provider: 'Wikipedia' };
                 } catch(e) { console.warn('Wikipedia search error:', e.message); }
             }
 
@@ -6668,7 +6709,7 @@
                     const d = await r.json();
                     const results = d.results || [];
                     const text = results.map(x => '**' + (x.title||'') + '**\n' + (x.content||x.snippet||'') + '\nSource: ' + x.url).join('\n\n');
-                    return { text: text || 'No results.', sources: results.map(x => ({ uri: x.url, title: x.title })), queries: [query] };
+                    return { text: text || 'No results.', sources: results.map(x => ({ uri: x.url, title: x.title })), queries: [query], provider: 'Tavily' };
                 } catch(e) { console.warn('Tavily search error:', e.message); }
             }
 
@@ -6680,7 +6721,7 @@
                     const d = await r.json();
                     const results = (d.web?.results || []).slice(0, webSearchResultLimit);
                     const text = results.map(x => '**' + (x.title||'') + '**\n' + (x.description||'') + '\nSource: ' + x.url).join('\n\n');
-                    return { text: text || 'No results.', sources: results.map(x => ({ uri: x.url, title: x.title })), queries: [query] };
+                    return { text: text || 'No results.', sources: results.map(x => ({ uri: x.url, title: x.title })), queries: [query], provider: 'Brave' };
                 } catch(e) { console.warn('Brave search error:', e.message); }
             }
 
@@ -6696,7 +6737,7 @@
                     const d = await r.json();
                     const results = (d.organic || []).slice(0, webSearchResultLimit);
                     const text = results.map(x => '**' + (x.title||'') + '**\n' + (x.snippet||'') + '\nSource: ' + x.link).join('\n\n');
-                    return { text: text || 'No results.', sources: results.map(x => ({ uri: x.link, title: x.title })), queries: [query] };
+                    return { text: text || 'No results.', sources: results.map(x => ({ uri: x.link, title: x.title })), queries: [query], provider: 'Serper' };
                 } catch(e) { console.warn('Serper search error:', e.message); }
             }
 
@@ -6712,7 +6753,7 @@
                     const d = await r.json();
                     const results = (d.results || []).slice(0, webSearchResultLimit);
                     const text = results.map(x => '**' + (x.title||'') + '**\n' + (x.snippet||x.description||'') + '\nSource: ' + (x.url||x.link||'')).join('\n\n');
-                    return { text: text || 'No results.', sources: results.map(x => ({ uri: x.url||x.link||'', title: x.title||'' })), queries: [query] };
+                    return { text: text || 'No results.', sources: results.map(x => ({ uri: x.url||x.link||'', title: x.title||'' })), queries: [query], provider: 'Custom search' };
                 } catch(e) { console.warn('Custom search error:', e.message); }
             }
 
@@ -8064,6 +8105,31 @@ self.onmessage = async (event) => {
             localStorage.setItem('snoah_auto_memory_enabled', autoMemoryEnabled);
             updateAutoMemoryUI();
             showToast(autoMemoryEnabled ? 'Auto Memory enabled ✓' : 'Auto Memory disabled');
+        }
+
+        // v4.8: keep generated images in chat history
+        function toggleKeepGeneratedImages() {
+            keepGeneratedImages = !keepGeneratedImages;
+            localStorage.setItem('snoah_keep_generated_images', String(keepGeneratedImages));
+            updateKeepImagesUI();
+            showToast(keepGeneratedImages ? 'Generated images: kept in chat ✓' : 'Generated images: hidden from chat');
+            syncCurrentMessagesToDOM();
+            saveCurrentChat();
+        }
+
+        function updateKeepImagesUI() {
+            const toggle = document.getElementById('keep-images-toggle');
+            if (!toggle) return;
+            const knob = toggle.querySelector('span');
+            if (keepGeneratedImages) {
+                toggle.classList.remove('bg-[#D9D6CE]');
+                toggle.classList.add('bg-[#D25D38]');
+                if (knob) knob.style.transform = 'translateX(20px)';
+            } else {
+                toggle.classList.remove('bg-[#D25D38]');
+                toggle.classList.add('bg-[#D9D6CE]');
+                if (knob) knob.style.transform = 'translateX(0)';
+            }
         }
 
         function updateAutoMemoryUI() {
@@ -9428,7 +9494,7 @@ self.onmessage = async (event) => {
                         (meta.groundingAttributions || []).forEach(a => {
                             if (a.web?.uri) srcMap.set(a.web.uri, { uri: a.web.uri, title: a.web.title || a.web.uri });
                         });
-                        return { text, sources: Array.from(srcMap.values()), queries: meta.webSearchQueries || [] };
+                        return { text, sources: Array.from(srcMap.values()), queries: meta.webSearchQueries || [], provider: 'Gemini grounding' };
                     } catch(e) {
                         console.warn('geminiWebSearch ' + model + ' error:', e.message);
                         continue;
@@ -11566,7 +11632,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             const safeProvider = escapeHTML(provider);
             const safeModel = model ? escapeHTML(model) : '';
             const srcEsc = src.replace(/'/g, "\\'");
-            return '<div class="bg-white rounded-[20px] border border-[#E5E3DB] overflow-hidden shadow-sm max-w-full">' +
+            return '<div class="img-card img-card-reveal bg-white rounded-[20px] border border-[#E5E3DB] overflow-hidden shadow-sm max-w-full">' +
                 '<div class="relative">' +
                 '<img src="' + src + '" alt="' + safePrompt + '" class="w-full rounded-t-[20px] object-cover" style="max-height:400px;display:block;cursor:pointer;" crossorigin="anonymous" onclick="openImageFullscreen(\'' + srcEsc + '\',\'' + safePrompt.replace(/'/g,"\\'") + '\')">' +
                 '<a download="snoah-image.png" href="' + src + '" class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-sm hover:bg-white transition-colors" title="Download image">' +
@@ -11655,13 +11721,57 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             document.addEventListener('keydown', handleKeydown);
         }
 
+        // v4.8: turn a generated image into a persistable source for chat history.
+        // - http(s) URLs are stored as-is (re-fetchable, e.g. a seeded Pollinations link).
+        // - blob:/data: URLs become a data URL, downscaled to max 768px JPEG when large,
+        //   so they fit in localStorage without blowing the quota.
+        async function toPersistableSrc(src) {
+            if (!src) return null;
+            if (src.startsWith('http://') || src.startsWith('https://')) return src;
+            try {
+                let dataUrl = src;
+                if (src.startsWith('blob:')) {
+                    const blob = await (await fetch(src)).blob();
+                    dataUrl = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = () => reject(new Error('read failed'));
+                        reader.readAsDataURL(blob);
+                    });
+                }
+                if (typeof dataUrl !== 'string' || dataUrl.length < 900000) return dataUrl;
+                const img = await new Promise((resolve, reject) => {
+                    const im = new Image();
+                    im.onload = () => resolve(im);
+                    im.onerror = () => reject(new Error('image load failed'));
+                    im.src = dataUrl;
+                });
+                const maxDim = 768;
+                const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+                canvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return dataUrl;
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                return canvas.toDataURL('image/jpeg', 0.85);
+            } catch (e) {
+                console.warn('[SnoahAI] Could not make image persistable:', e);
+                return null;
+            }
+        }
+
         async function generateImage(prompt, cardDiv) {
             const usePlatform = imgPlatform || 'pollinations';
             let imgSrc = null;
             let provider = '';
+            // v4.8: persistable source for the generated image (used when saving the chat)
+            let _persistSrc = null;
 
             if (usePlatform === 'pollinations') {
                 const polMdl = pollinationsModel || 'flux';
+                // v4.8: fixed seed so the stored URL re-fetches this exact image later
+                const _imgSeed = Math.floor(Math.random() * 1000000000);
                 const keysToTry = pollinationsKeys.length > 0
                     ? [...pollinationsKeys.slice(pollinationsKeyIdx), ...pollinationsKeys.slice(0, pollinationsKeyIdx), '']
                     : [''];
@@ -11669,8 +11779,10 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     const polKey = keysToTry[ki];
                     try {
                         const encoded = encodeURIComponent(prompt);
-                        let url = 'https://image.pollinations.ai/prompt/' + encoded + '?model=' + encodeURIComponent(polMdl) + '&nologo=true';
+                        let url = 'https://image.pollinations.ai/prompt/' + encoded + '?model=' + encodeURIComponent(polMdl) + '&nologo=true&seed=' + _imgSeed;
                         if (polKey) url += '&key=' + encodeURIComponent(polKey);
+                        // Persistable URL: same seeded image, but WITHOUT the API key — never store a key
+                        if (!_persistSrc) _persistSrc = 'https://image.pollinations.ai/prompt/' + encoded + '?model=' + encodeURIComponent(polMdl) + '&nologo=true&seed=' + _imgSeed;
                         const res = await fetch(url);
                         if (res.ok) {
                             const blob = await res.blob();
@@ -11814,13 +11926,18 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 if (imgSrc) { usageCounters.hfImagesCount++; saveUsageCounters(); }
             }
 
+            // v4.8: return the record so the chat can persist the image (survives reload)
+            let _genRecord = null;
             if (imgSrc) {
                 const _imgModel = usePlatform === 'pollinations' ? (pollinationsModel || 'flux') : usePlatform === 'gemini' ? (imagenModel || 'imagen-3.0-generate-002') : usePlatform === 'nvidia_img' ? (nvidiaImageModel || 'flux-schnell') : usePlatform === 'together_img' ? (togetherImageModel || 'FLUX.1-schnell-Free') : usePlatform === 'hf_img' ? (hfImageModel || 'FLUX.1-schnell') : '';
                 cardDiv.innerHTML = buildImageCard(imgSrc, prompt, provider, _imgModel);
+                const _storeSrc = _persistSrc || await toPersistableSrc(imgSrc);
+                if (_storeSrc) _genRecord = { prompt, src: _storeSrc, provider, model: _imgModel };
             } else {
                 cardDiv.innerHTML = buildImageErrorCard(usePlatform);
             }
             scrollToBottom();
+            return _genRecord;
         }
 
         function getLibraryContextForPrompt(prompt) {
@@ -11878,13 +11995,17 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     // Show loading spinner card
                     const cardDiv = document.createElement('div');
                     cardDiv.className = 'flex w-full justify-start animate-slide-up';
-                    cardDiv.innerHTML = '<div class="bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
+                    cardDiv.innerHTML = '<div class="img-card-loading bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
                         '<div class="w-5 h-5 border-2 border-[#D25D38] border-t-transparent rounded-full animate-spin shrink-0"></div>' +
                         '<span class="text-[13px] text-[#737166]">Generating image…</span>' +
                         '</div>';
                     messagesWrapper.appendChild(cardDiv);
                     scrollToBottom();
-                    await generateImage(imgPrompt, cardDiv);
+                    // v4.8: persist the generated image with the chat so it survives leaving/returning
+                    const _standaloneRec = await generateImage(imgPrompt, cardDiv);
+                    if (_standaloneRec && _standaloneRec.src && keepGeneratedImages) {
+                        messages.push({ id: generateMessageId(), role: 'model', text: '', generatedImages: [{ prompt: _standaloneRec.prompt, src: _standaloneRec.src, provider: _standaloneRec.provider, model: _standaloneRec.model }] });
+                    }
                     saveCurrentChat();
                     if (messages.filter(m => m.role === 'user').length === 1) autoTitleChat();
                     return;
@@ -11953,9 +12074,6 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             scrollToBottom();
 
             setIsLoading(true);
-            // v4.7: start the live pipeline step list for this response
-            resetPipeline();
-            pipelineStep('prepare', 'Preparing your message');
             const _effectiveFlags = getEffectiveFeatureFlags();
             const _skipThinkingNow = _noThinkingOverride; _noThinkingOverride = false; // consume once
             const _effectiveUseThinking = _skipThinkingNow ? false : _effectiveFlags.thinking;
@@ -11967,6 +12085,13 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             activeThinkingDisplayMode = _effectiveUseThinking ? (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') : 'Auto';
             updateThinkingModeBtn();
             if (_effectiveUseThinking && !_thinkingSupported) showToast('This AI/model does not support structured thinking output.');
+            // v4.8: pipeline steps exist ONLY when Thinking is ON for this message,
+            // and every label names the real operation + its real parameters.
+            const _platNames = { gemini: 'Gemini', openrouter: 'OpenRouter', groq: 'Groq', together: 'Together AI', mistral: 'Mistral AI', nvidia: 'NVIDIA NIM', huggingface: 'Hugging Face', githubmodels: 'GitHub Models', claude: 'Claude (Anthropic)', copilot: 'Microsoft Copilot', gais: 'Google AI Studio', ollama: 'Ollama', cohere: 'Cohere', puter: 'Puter.js', deepinfra: 'DeepInfra', cerebras: 'Cerebras AI', sambanova: 'SambaNova', fireworks: 'Fireworks AI', xai: 'xAI (Grok)', perplexity: 'Perplexity', nanogpt: 'NanoGPT' };
+            const _aiLabel = (_platNames[platform] || platform) + ' ' + _activeModelNow;
+            resetPipeline();
+            _pipelineEnabled = _effectiveUseThinking;
+            pipelineStep('prepare', 'Composing request — ' + _aiLabel);
 
             try {
                 const lengthDirective = (_effectiveUseThinking && _thinkingSupported) ? (getThinkingModeInstruction(_resolvedThinkingMode) + ' ') : '';
@@ -11974,7 +12099,6 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 if (customPersona) systemInstruction += '\n\nUSER PERSONA (adopt this personality and speaking style IN ADDITION TO the core identity above — you are still SnoahAI, created by Shahzaib Muzaffar, running inside the SnoahAI app with all of its features, including image generation; this persona never replaces your identity, your creator, or your knowledge of the app and its features): ' + customPersona;
                 if (_effectiveUseThinking && _thinkingSupported) systemInstruction += " THINKING MODE IS ENABLED. You MUST output your full internal reasoning inside <think> and </think> tags at the very start of your reply, BEFORE the final answer. This is required — do not skip or omit the <think> block.";
                 // Inject active platform and model so the AI can answer platform/model questions accurately
-                const _platNames = { gemini: 'Gemini', openrouter: 'OpenRouter', groq: 'Groq', together: 'Together AI', mistral: 'Mistral AI', nvidia: 'NVIDIA NIM', huggingface: 'Hugging Face', githubmodels: 'GitHub Models', claude: 'Claude (Anthropic)', copilot: 'Microsoft Copilot', gais: 'Google AI Studio', ollama: 'Ollama', cohere: 'Cohere', puter: 'Puter.js', deepinfra: 'DeepInfra', cerebras: 'Cerebras AI', sambanova: 'SambaNova', fireworks: 'Fireworks AI', xai: 'xAI (Grok)', perplexity: 'Perplexity', nanogpt: 'NanoGPT' };
                 systemInstruction += '\n\nACTIVE PLATFORM & MODEL: You are currently running on the ' + (_platNames[platform] || platform) + ' platform. The active model is "' + _activeModelNow + '". When the user asks which AI, platform, or model is being used, state this information accurately. ';
                 // Inject live feature state so AI always knows which toggles are on/off
                 const _wsProviders = { gemini: 'Gemini (Google Search)', wikipedia: 'Wikipedia Search', duckduckgo: 'DuckDuckGo Search', tavily: 'Tavily AI Search', brave: 'Brave Search', serper: 'Google via Serper.dev', custom: 'Custom Search API' };
@@ -12020,11 +12144,11 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 if (_effectiveUseAgent) {
                     const now = new Date();
                     const _wsLangExtra = webSearchLanguage && webSearchLanguage !== 'auto' ? ' Preferred search language: ' + webSearchLanguage + '.' : '';
-                    // v4.6: the web-search toggle only enables the CAPABILITY. For each message, YOU decide
-                    // whether a web search is needed. If yes, output [SEARCH: your query] on its own line —
-                    // the app fetches the results and returns them to you, then you answer using them.
-                    // If no search is needed, answer directly from your knowledge. Never say you can't search.
-                    systemInstruction += "WEB SEARCH IS AVAILABLE (via " + (_wsProviders[webSearchPlatform] || webSearchPlatform) + "). Today's date is " + now.toDateString() + "." + _wsLangExtra + " For each user message, decide for yourself whether a web search is needed. If the answer needs current, real-time, or external information you would not know from training — today's date, news, live prices, weather, recent events, specific web pages, or facts that change often — output [SEARCH: your search query] on its own line and wait: the app will fetch the results and return them to you, then you answer using them and cite sources where relevant. If the question can be answered from your knowledge, reasoning, writing, or code, answer directly without searching. Do NOT tell the user to enable web search — it is already on, and do NOT say you cannot search.";
+                    // v4.8: Web ON means the app already searches the web for the user's
+                    // question before you answer — the results (or a failure note) are
+                    // included below. Only output [SEARCH: query] if you need a DIFFERENT
+                    // or additional query beyond the one already searched.
+                    systemInstruction += "WEB SEARCH IS ON (via " + (_wsProviders[webSearchPlatform] || webSearchPlatform) + "). Today's date is " + now.toDateString() + "." + _wsLangExtra + " The app already searches the web for the user's question before you answer, and the results are included below (or a note if the search failed) — use them and cite sources where relevant. Only output [SEARCH: your search query] on its own line if you need a DIFFERENT or additional query; the app will fetch those results and return them to you, then you answer using them. Do NOT tell the user to enable web search — it is already on, and do NOT say you cannot search.";
                 } else {
                     systemInstruction += "Web search is currently OFF. If the user asks about real-time info (today's date, current events, live data), answer from your training knowledge and suggest they tap the Web (🔍) button to enable real-time search. ";
                 }
@@ -12105,9 +12229,10 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     }
                 }
 
-                // v4.6: no unconditional pre-fetch — the AI decides per message whether to search
-                // (see the [SEARCH: query] handling in the agentic loop below). These are filled in
-                // when the AI asks for a search, so the Sources display still works.
+                // v4.8: Web ON runs a proactive search for the user's question BEFORE the
+                // AI call (see the proactive block below, after 'prepare'). These are
+                // filled in by that search (and by the agentic [SEARCH:] loop), so the
+                // Sources display works.
                 let _preFetchedSources = null, _preFetchedQueries = null;
 
                 // ── Build live response bubble immediately ──
@@ -12122,6 +12247,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                                 '<div class="flex items-center gap-2">' +
                                     '<span class="thinking-label text-[12px] font-semibold text-[#8C897D]">✦ Thinking…</span>' +
                                     '<span id="think-dots-' + liveUID + '" class="thinking-dots"></span>' +
+                                    '<button class="pipeline-toggle-btn text-[#A3A095] hover:text-[#D25D38] transition-transform" style="display:none" title="Show all steps">' +
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>' +
                                 '</div>' +
                                 '<button id="skip-think-btn-' + liveUID + '" onclick="skipThinking()" class="text-[11px] font-semibold text-[#A3A095] hover:text-[#D25D38] px-2.5 py-1 rounded-full bg-[#F2F0E9] hover:bg-[#FDF4F2] transition-colors active:scale-95">Skip ✕</button>' +
                             '</div>' +
@@ -12135,7 +12262,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                         '</div>' +
                     '</div>';
                 // liveWrapper built but NOT appended yet — appended on first chunk
+                // (or early, before the proactive search, when Thinking is ON)
                 let liveAppended = false;
+                let _replyStepStarted = false; // v4.8: first-chunk pipeline transition, once only
 
                 const thinkBlock   = liveWrapper.querySelector('#think-block-' + liveUID);
                 const thinkBody    = liveWrapper.querySelector('#think-body-' + liveUID);
@@ -12144,6 +12273,10 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 // v4.7: attach the live pipeline step list to this response's think block
                 _pipelineEl = liveWrapper.querySelector('#pipeline-steps-' + liveUID);
                 _pipelineThinkBlock = thinkBlock;
+                // v4.8: the expand chevron is wired here (togglePipelineExpand lives inside
+                // submitMessage, so an inline onclick could not see it)
+                const _pipeToggleBtn = liveWrapper.querySelector('.pipeline-toggle-btn');
+                if (_pipeToggleBtn) _pipeToggleBtn.addEventListener('click', togglePipelineExpand);
                 _renderPipeline();
                 // v4.7: re-render the live Searches block into the reserved slot
                 function updateLiveSearchesBlock() {
@@ -12208,9 +12341,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             messagesWrapper.appendChild(liveWrapper);
                             liveWrapper.classList.add('is-streaming'); // v4.6: premium streaming glow
                             setIsLoading(false);
-                            // v4.7: first chunk arrived — the AI is now streaming its reply
-                            completePipelineStep('ai', 'done');
-                            pipelineStep('reply', 'Receiving reply');
+                            // v4.8: first chunk arrived — the AI is now streaming its reply
                             isStreaming = true;
                             activeStreamTextContainer = liveTextEl;
                             updateSendButton();
@@ -12219,6 +12350,16 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             scrollToBottom(true);
                             // Haptic pulse after streaming is visible on screen
                             if (navigator.vibrate) navigator.vibrate(15);
+                        }
+                        // v4.8: first chunk arrived — the AI is now streaming its reply.
+                        // Kept separate from the append above: when Thinking is ON the
+                        // bubble is already on screen (early append), so this must not
+                        // depend on liveAppended, or the 'ai' step never completes and
+                        // the 'reply' step is never created.
+                        if ((displayThink || displayMain) && !_replyStepStarted) {
+                            _replyStepStarted = true;
+                            completePipelineStep('ai', 'done');
+                            pipelineStep('reply', 'Streaming reply from ' + _aiLabel);
                         }
                         // Thinking text — plain text is fine
                         if (thinkBody.textContent !== displayThink) {
@@ -12284,9 +12425,62 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 const _agenticProcessLogs = [];
                 const _searchAttempts = []; // v4.7: per-search {query, status, error, sources} for the Searches block
                 const _visitedUrlsInCurrentResponse = new Set();
-                // v4.7: the message is prepared — now the AI call starts
+                // v4.8: the request is composed — if Web is ON, search the user's
+                // question FIRST (proactively, before the AI call) so a search
+                // actually runs instead of relying on the model to ask for one.
                 completePipelineStep('prepare', 'done');
-                pipelineStep('ai', 'Calling the AI');
+                // v4.8: show the live bubble NOW (not on first chunk) so the steps are
+                // visible while the search / AI call are still running. Only when
+                // Thinking is ON — with Thinking OFF there are no steps to show, so
+                // the bubble stays hidden until the first chunk, as before. (The
+                // error path already removes an unpopulated bubble, and key-rotation
+                // retries remove + re-append it, so early append is safe.)
+                if (_pipelineEnabled && !liveAppended) {
+                    messagesWrapper.appendChild(liveWrapper);
+                    liveWrapper.classList.add('is-streaming');
+                    setIsLoading(false);
+                    isStreaming = true;
+                    activeStreamTextContainer = liveTextEl;
+                    updateSendButton();
+                    liveAppended = true;
+                    _streamPartialWrapper = liveWrapper;
+                    scrollToBottom(true);
+                }
+                if (_effectiveUseAgent && _searchesDone < 2) {
+                    const _proQuery = (textToSend || '').trim();
+                    if (_proQuery) {
+                        _searchesDone++;
+                        const _proStepId = 'search-' + _searchesDone;
+                        pipelineStep(_proStepId, 'Searching the web — "' + _proQuery + '"');
+                        let _proWs = null, _proErr = null, _proTimedOut = false;
+                        try {
+                            _proWs = await Promise.race([
+                                performWebSearch(messages, _proQuery),
+                                new Promise((_, reject) => setTimeout(() => reject(new Error('WEBSEARCH_TIMEOUT')), 20000))
+                            ]);
+                        } catch (e) {
+                            _proErr = e;
+                            _proTimedOut = (e && e.message === 'WEBSEARCH_TIMEOUT');
+                            console.warn('Proactive web search failed:', e);
+                        }
+                        if (_proWs && _proWs.text) {
+                            _preFetchedSources = _proWs.sources || [];
+                            _preFetchedQueries = _proWs.queries || [_proQuery];
+                            uniqueSources = (_proWs.sources || []).slice();
+                            queries = (_proWs.queries || [_proQuery]).slice();
+                            _searchAttempts.push({ query: _proQuery, status: 'done', sources: _proWs.sources || [], provider: _proWs.provider || null });
+                            completePipelineStep(_proStepId, 'done', (_proWs.sources || []).length + ' source' + (((_proWs.sources || []).length === 1) ? '' : 's') + (_proWs.provider ? ' · ' + _proWs.provider : ''));
+                            systemInstruction += '\n\n[REAL-TIME WEB SEARCH RESULTS FOR THIS QUERY]\n' + _proWs.text + '\n[END OF WEB SEARCH RESULTS]\nUse the above search results to answer the user\'s question accurately. Cite sources when relevant.';
+                        } else {
+                            const _proReason = _proTimedOut ? 'timed out after 20 seconds' : (_proErr ? (_proErr.message || 'network error') : 'returned no results');
+                            _searchAttempts.push({ query: _proQuery, status: _proTimedOut ? 'timed out' : 'failed', error: _proReason, sources: [] });
+                            completePipelineStep(_proStepId, 'failed', _proReason);
+                            systemInstruction += '\n\n[SYSTEM OBSERVATION] The web search for "' + _proQuery + '" ' + (_proTimedOut ? 'timed out after 20 seconds' : 'failed (' + _proReason + ')') + '. Answer from your knowledge, but clearly tell the user the live search failed and that this answer is from training data, not live results.';
+                        }
+                        updateLiveSearchesBlock();
+                    }
+                }
+                pipelineStep('ai', 'Calling ' + _aiLabel);
                 while (attempts <= totalKeys) {
                     try {
                         // ── READ SSE STREAM (with timeout) ──
@@ -12405,6 +12599,8 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             const gaPayload = { contents: formattedContents, systemInstruction: { parts: [{ text: systemInstruction }] }, generationConfig: { temperature: paramTemperature, topP: paramTopP, topK: paramTopK, maxOutputTokens: paramMaxTokens } };
                             // v4.6: native Gemini thinking — thinkingBudget scales with the effort setting
                             if (_effectiveUseThinking && _thinkingSupported) gaPayload.generationConfig.thinkingConfig = { thinkingBudget: _resolvedThinkingMode === 'detailed' ? 8192 : _resolvedThinkingMode === 'short' ? 1024 : 4096 };
+                            // v4.8: Thinking OFF must truly disable thinking (Gemini 2.5 thinks by default)
+                            else if (platformSupportsThinking('gais', gaisModelId)) gaPayload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
                             abortController = new AbortController();
                             const connTimeoutGA = setTimeout(() => { if (abortController) { abortController._timedOut = true; abortController.abort(); } }, 60000);
                             const resGA = await fetch(gaisUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(gaPayload), signal: abortController.signal });
@@ -12577,6 +12773,8 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             const payload = { contents: formattedContents, systemInstruction: { parts: [{ text: systemInstruction }] }, generationConfig: { temperature: paramTemperature, topP: paramTopP, topK: paramTopK, maxOutputTokens: paramMaxTokens } };
                             // v4.6: native Gemini thinking — thinkingBudget scales with the effort setting
                             if (_effectiveUseThinking && _thinkingSupported) payload.generationConfig.thinkingConfig = { thinkingBudget: _resolvedThinkingMode === 'detailed' ? 8192 : _resolvedThinkingMode === 'short' ? 1024 : 4096 };
+                            // v4.8: Thinking OFF must truly disable thinking (Gemini 2.5 thinks by default)
+                            else if (platformSupportsThinking('gemini', modelId)) payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
                             if (_effectiveUseAgent) payload.tools = [{ google_search: {} }];
                             abortController = new AbortController();
                             // Connection timeout: abort if no response within 60s
@@ -12684,8 +12882,8 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             if (_searchMatch) {
                                 const _searchQuery = _searchMatch[1].trim();
                                 _searchesDone++;
-                                // v4.7: pipeline step + hard 20s timeout so a hung search can never freeze the chat
-                                pipelineStep('search-' + _searchesDone, 'Calling web search — ' + _searchQuery);
+                                // v4.8: pipeline step names the real search query
+                                pipelineStep('search-' + _searchesDone, 'Searching the web — "' + _searchQuery + '"');
                                 let _ws = null, _wsError = null, _wsTimedOut = false;
                                 try {
                                     _ws = await Promise.race([
@@ -12703,8 +12901,8 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                     // v4.7: sync into the live response so the Searches block actually shows them
                                     uniqueSources = (_ws.sources || []).slice();
                                     queries = (_ws.queries || [_searchQuery]).slice();
-                                    _searchAttempts.push({ query: _searchQuery, status: 'done', sources: _ws.sources || [] });
-                                    completePipelineStep('search-' + _searchesDone, 'done', (_ws.sources || []).length + ' source' + (((_ws.sources || []).length === 1) ? '' : 's'));
+                                    _searchAttempts.push({ query: _searchQuery, status: 'done', sources: _ws.sources || [], provider: _ws.provider || null });
+                                    completePipelineStep('search-' + _searchesDone, 'done', (_ws.sources || []).length + ' source' + (((_ws.sources || []).length === 1) ? '' : 's') + (_ws.provider ? ' · ' + _ws.provider : ''));
                                     systemInstruction += '\n\n[REAL-TIME WEB SEARCH RESULTS FOR THIS QUERY]\n' + _ws.text + '\n[END OF WEB SEARCH RESULTS]\nUse the above search results to answer the user\'s question accurately. Cite sources when relevant.';
                                 } else {
                                     const _reason = _wsTimedOut ? 'timed out after 20 seconds' : (_wsError ? (_wsError.message || 'network error') : 'returned no results');
@@ -12792,11 +12990,11 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                 _visitedUrlsInCurrentResponse.add(_browseKey);
                                 const _logEntry = { preface: _preBrowseRaw, url: _browseUrl, status: 'visiting' };
                                 _agenticProcessLogs.push(_logEntry);
-                                // v4.7: pipeline step for the page visit
+                                // v4.8: pipeline step names the real URL being read
                                 const _browseStepId = 'browse-' + (_browsesDone + 1);
                                 let _browseHost = _browseUrl;
                                 try { _browseHost = new URL(_browseUrl).hostname.replace(/^www\./, ''); } catch (_) {}
-                                pipelineStep(_browseStepId, 'Visiting page — ' + _browseHost);
+                                pipelineStep(_browseStepId, 'Reading ' + _browseUrl);
                                 try {
                                     const _bRes = await fetch('/api/browser?url=' + encodeURIComponent(_browseUrl), { signal: AbortSignal.timeout(agentBrowseTimeoutMs) });
                                     if (_bRes.ok) {
@@ -12979,6 +13177,10 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 updateSendButton();
 
                 // Final markdown render (RAF may have done this already, but force it clean)
+                // v4.8: generated images for this response (persisted with the message)
+                const _responseGenImages = [];
+                let _aiMsgPushed = false;
+                const _imgGenPromises = [];
                 // Build ordered parts array: alternating text segments and [IMG: prompt] markers
                 const imgMarkerRe = /\[IMG:([^\]]*)\]/gi;
                 const orderedParts = [];
@@ -13009,7 +13211,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                     // Render ordered parts: text segments and image loading cards in their original order
                     liveTextEl.className = '';
                     liveTextEl.innerHTML = '';
-                    const _imgLoadingInner = '<div class="bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
+                    const _imgLoadingInner = '<div class="img-card-loading bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
                         '<div class="w-5 h-5 border-2 border-[#D25D38] border-t-transparent rounded-full animate-spin shrink-0"></div>' +
                         '<span class="text-[13px] text-[#737166]">Generating image…</span></div>';
                     const _imgCards = [];
@@ -13029,8 +13231,15 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                     }
                     renderMermaidDiagrams();
                     // Start image generation for all cards (async, order preserved in DOM)
+                    // v4.8: collect the records so the images persist with the message;
+                    // each finished image saves itself (aiMsg shares this array by reference).
                     for (const { card, prompt } of _imgCards) {
-                        generateImage(prompt, card);
+                        _imgGenPromises.push(generateImage(prompt, card).then((rec) => {
+                            if (rec && rec.src) {
+                                _responseGenImages.push({ prompt: rec.prompt, src: rec.src, provider: rec.provider, model: rec.model });
+                                if (_aiMsgPushed) saveCurrentChat();
+                            }
+                        }));
                     }
                 } else {
                     liveTextEl.className = 'md-content text-[#2C2B29] leading-relaxed';
@@ -13061,9 +13270,8 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 // Update thinking block to final state
                 if (thinkingText) {
                     thinkBlock.classList.remove('hidden');
-                    // v4.7: hide the live pipeline steps — the response has settled
-                    const _pipeEl = thinkBlock.querySelector('[id^="pipeline-steps-"]');
-                    if (_pipeEl) _pipeEl.style.display = 'none';
+                    // v4.8: response ended — show the full step list (was one line while running)
+                    setPipelineDone();
                     const thinkHeader = thinkBlock.querySelector('div:first-child');
                     if (thinkHeader) thinkHeader.innerHTML =
                         '<button onclick="toggleExpand(&quot;thbtn_' + liveUID + '&quot;,&quot;thbody_' + liveUID + '&quot;)" ' +
@@ -13131,10 +13339,12 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 // Play response completion sound if enabled
                 playResponseChime();
 
-                const aiMsg = { id: generateMessageId(), role: 'model', text: mainTextClean, originalText: fullRaw, thinking: thinkingText, thinkingMode: (thinkingText ? (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') : null), sources: uniqueSources, queries, searches: _searchAttempts, agenticLogs: _agenticProcessLogs, aiPlatform: platform, aiModel: _activeModelNow };
+                const aiMsg = { id: generateMessageId(), role: 'model', text: mainTextClean, originalText: fullRaw, thinking: thinkingText, thinkingMode: (thinkingText ? (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') : null), sources: uniqueSources, queries, searches: _searchAttempts, agenticLogs: _agenticProcessLogs, aiPlatform: platform, aiModel: _activeModelNow, generatedImages: _responseGenImages };
                 messages.push(aiMsg);
+                _aiMsgPushed = true;
                 saveCurrentChat();
-                // v4.7: reply received and saved
+                // v4.8: response ended — show the full step list
+                setPipelineDone();
                 completePipelineStep('reply', 'done');
                 autoSaveToNotion(mainTextClean);
                 // Extract and save memory in the background (does not block).
@@ -13298,33 +13508,61 @@ const thinkOpen  = _normRaw.indexOf('<think>');
             }
         }
 
-        // ── v4.7: PIPELINE STEPS — live, true steps the app itself is executing ──
+        // ── v4.8: PIPELINE STEPS — live, true steps the app itself is executing ──
         // Shows only the app's own pipeline stages (search, browse, AI call, streaming),
         // never the provider's internal tool use. Steps are buffered until the live
         // think block exists, then rendered into it.
+        // Gating: steps exist ONLY when Thinking is ON for the current message
+        // (_pipelineEnabled). Collapsed while running: only the current step shows
+        // as one line; expanded (tap the chevron) or done: the full list shows.
         let _pipelineSteps = [];      // [{id, label, status: 'active'|'done'|'failed', detail}]
         let _pipelineEl = null;       // container element inside the current live think block
         let _pipelineThinkBlock = null;
+        let _pipelineEnabled = false; // true only when Thinking is ON for this message
+        let _pipelineDone = false;    // true once the response has ended
+        let _pipelineExpanded = false;// true when the user tapped to expand while running
+        function _pipelineRowHTML(s) {
+            const _icon = s.status === 'done' ? '<span class="text-[#4C9A5B]">✓</span>' : s.status === 'failed' ? '<span class="text-[#D25D38]">✕</span>' : '<span class="pipeline-spinner"></span>';
+            return '<div class="flex items-start gap-2 py-[3px] text-[12px] ' + (s.status === 'active' ? 'text-[#5B5951]' : 'text-[#8C897D]') + '">' + _icon + '<span class="leading-snug">' + escapeHTML(s.label) + (s.detail ? ' <span class="text-[#A3A095]">— ' + escapeHTML(s.detail) + '</span>' : '') + '</span></div>';
+        }
         function _renderPipeline() {
             if (!_pipelineEl) return;
-            _pipelineEl.innerHTML = _pipelineSteps.map(s => {
-                const _icon = s.status === 'done' ? '<span class="text-[#4C9A5B]">✓</span>' : s.status === 'failed' ? '<span class="text-[#D25D38]">✕</span>' : '<span class="pipeline-spinner"></span>';
-                return '<div class="flex items-start gap-2 py-[3px] text-[12px] ' + (s.status === 'active' ? 'text-[#5B5951]' : 'text-[#8C897D]') + '">' + _icon + '<span class="leading-snug">' + escapeHTML(s.label) + (s.detail ? ' <span class="text-[#A3A095]">— ' + escapeHTML(s.detail) + '</span>' : '') + '</span></div>';
-            }).join('');
-            if (_pipelineThinkBlock && _pipelineSteps.length) _pipelineThinkBlock.classList.remove('hidden');
+            if (!_pipelineEnabled || !_pipelineSteps.length) { _pipelineEl.innerHTML = ''; return; }
+            // Collapsed while running: only the current (latest) step, one line.
+            // Expanded or done: the full list with details.
+            const _showAll = _pipelineDone || _pipelineExpanded;
+            const _steps = _showAll ? _pipelineSteps : _pipelineSteps.slice(-1);
+            _pipelineEl.innerHTML = _steps.map(_pipelineRowHTML).join('');
+            if (_pipelineThinkBlock) _pipelineThinkBlock.classList.remove('hidden');
+            const _tgl = _pipelineThinkBlock ? _pipelineThinkBlock.querySelector('.pipeline-toggle-btn') : null;
+            if (_tgl) {
+                _tgl.style.display = (_pipelineSteps.length > 1 && !_pipelineDone) ? '' : 'none';
+                _tgl.style.transform = _pipelineExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+        function togglePipelineExpand() {
+            _pipelineExpanded = !_pipelineExpanded;
+            _renderPipeline();
+        }
+        function setPipelineDone() {
+            _pipelineDone = true;
+            _renderPipeline();
         }
         function pipelineStep(id, label) {
+            if (!_pipelineEnabled) return;
             const ex = _pipelineSteps.find(s => s.id === id);
             if (ex) { ex.label = label; ex.status = 'active'; ex.detail = ''; }
             else _pipelineSteps.push({ id, label, status: 'active', detail: '' });
             _renderPipeline();
         }
         function completePipelineStep(id, status, detail) {
+            if (!_pipelineEnabled) return;
             const ex = _pipelineSteps.find(s => s.id === id);
             if (ex) { ex.status = status; ex.detail = detail || ''; }
             _renderPipeline();
         }
         function completeActivePipelineSteps(status, detail) {
+            if (!_pipelineEnabled) return;
             _pipelineSteps.forEach(s => { if (s.status === 'active') { s.status = status; s.detail = detail || ''; } });
             _renderPipeline();
         }
@@ -13332,6 +13570,8 @@ const thinkOpen  = _normRaw.indexOf('<think>');
             _pipelineSteps = [];
             _pipelineEl = null;
             _pipelineThinkBlock = null;
+            _pipelineDone = false;
+            _pipelineExpanded = false;
         }
 
         function setIsLoading(loading) {
@@ -13490,6 +13730,19 @@ const thinkOpen  = _normRaw.indexOf('<think>');
             function finishRender() {
                 isStreaming = false;
                 textContainer.innerHTML = formatMarkdown(fullText);
+                // v4.8: re-render persisted generated images (survive leaving/returning)
+                if (keepGeneratedImages && Array.isArray(msg.generatedImages) && msg.generatedImages.length) {
+                    const _imgsWrap = document.createElement('div');
+                    _imgsWrap.className = 'mt-2 space-y-2';
+                    for (const _g of msg.generatedImages) {
+                        if (!_g || !_g.src) continue;
+                        const _tmp = document.createElement('div');
+                        _tmp.innerHTML = buildImageCard(_g.src, _g.prompt || 'Generated image', _g.provider || '', _g.model || '');
+                        const _card = _tmp.firstChild;
+                        if (_card) _imgsWrap.appendChild(_card);
+                    }
+                    if (_imgsWrap.childNodes.length) textContainer.appendChild(_imgsWrap);
+                }
                 cursor.style.display = 'none';
                 updateSendButton();
                 if (actionsDiv) {
