@@ -1,11 +1,57 @@
 // SnoahAI — Browser Agent Proxy
 // Deployed as a Vercel serverless function at /api/browser
 // Fetches the full content of a URL via Jina AI Reader and returns clean Markdown.
-// Also supports DuckDuckGo Instant Answer search when ?q= is provided, and
-// Gemini-grounded search when ?q= is provided with &grounded=1 (uses the
-// server GEMINI_API_KEY with Google Search grounding — the reliable keyless
-// search path on the live site, since DuckDuckGo returns an empty body from
-// Vercel datacenter IPs and client-side provider calls need user keys).
+// Also supports DuckDuckGo search when ?q= is provided (via the DuckDuckGo
+// Instant Answer API, with a Jina Reader + DuckDuckGo HTML fallback that works
+// from Vercel datacenter IPs), and Gemini-grounded search when ?q= is provided
+// with &grounded=1 (uses the server GEMINI_API_KEY with Google Search
+// grounding — a higher-quality supplement when its quota allows).
+
+// Parse the Markdown Jina Reader returns for a DuckDuckGo HTML results page
+// (https://html.duckduckgo.com/html/?q=...). Results appear as:
+//   ## [Title](https://duckduckgo.com/l/?uddg=<real-url>&rut=...)
+//   [snippet text](https://duckduckgo.com/l/?uddg=...)
+// The real destination URL is URL-encoded in the `uddg` query parameter.
+// Returns [{ title, url, snippet }].
+function parseDdgHtmlMarkdown(md) {
+  const results = [];
+  const blocks = String(md || '').split(/\n## \[/);
+  for (let i = 1; i < blocks.length; i++) {
+    const block = blocks[i];
+    const closeBracket = block.indexOf('](');
+    if (closeBracket === -1) continue;
+    const title = block.slice(0, closeBracket).trim();
+    const closeParen = block.indexOf(')', closeBracket + 2);
+    if (closeParen === -1) continue;
+    let href = block.slice(closeBracket + 2, closeParen).trim();
+    try {
+      const u = new URL(href, 'https://duckduckgo.com');
+      const uddg = u.searchParams.get('uddg');
+      if (uddg) href = uddg;
+    } catch {}
+    if (!title || !href || href.includes('duckduckgo.com')) continue;
+    // Snippet: the longest bracketed link text in this block that reads like
+    // a sentence (not a bare domain or URL).
+    let snippet = '';
+    const linkRe = /\[([^\]]{40,600})\]\([^)]*\)/g;
+    let m;
+    while ((m = linkRe.exec(block)) !== null) {
+      const txt = m[1].replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+      if (txt.length > snippet.length && /[a-zA-Z]/.test(txt) && !/^https?:\/\//.test(txt)) snippet = txt;
+    }
+    if (!snippet) {
+      snippet = block
+        .replace(/\[[^\]]*\]\([^)]*\)/g, ' ')
+        .replace(/[#*_|>`]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 300);
+    }
+    results.push({ title, url: href, snippet: snippet.slice(0, 500) });
+    if (results.length >= 5) break;
+  }
+  return results;
+}
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -86,8 +132,14 @@ export default async function handler(req, res) {
     }
   }
 
-  // ── DuckDuckGo Instant Answer search mode ──────────────────────────────
+  // ── DuckDuckGo search mode ─────────────────────────────────────────────
+  // ?q=QUERY — first tries the DuckDuckGo Instant Answer API (fast when it
+  // works). From Vercel datacenter IPs it returns an empty body, so on any
+  // failure it falls back to Jina Reader fetching the DuckDuckGo HTML results
+  // page (r.jina.ai works from Vercel, and Jina — not Vercel — fetches DDG,
+  // so DDG does not block it). Returns { results: [{title, url, snippet}] }.
   if (query) {
+    // 1) DuckDuckGo Instant Answer API.
     try {
       const ddgUrl = 'https://api.duckduckgo.com/?q=' +
         encodeURIComponent(query) +
@@ -95,34 +147,47 @@ export default async function handler(req, res) {
 
       const r = await fetch(ddgUrl, {
         headers: { 'User-Agent': 'SnoahAI/1.0 (+https://snoah.vercel.app)' },
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(10000),
       });
-      if (!r.ok) throw new Error('DuckDuckGo HTTP ' + r.status);
-      const d = await r.json();
-
-      const results = [];
-
-      // Abstract (instant answer)
-      if (d.AbstractText) {
-        results.push({
-          title: d.Heading || query,
-          url: d.AbstractURL || 'https://duckduckgo.com/?q=' + encodeURIComponent(query),
-          snippet: d.AbstractText,
-        });
-      }
-
-      // Related topics
-      (d.RelatedTopics || []).slice(0, 6).forEach(t => {
-        if (t.Text && t.FirstURL) {
-          results.push({ title: t.Text.split(' - ')[0] || t.Text, url: t.FirstURL, snippet: t.Text });
+      if (r.ok) {
+        const d = await r.json();
+        const results = [];
+        if (d.AbstractText) {
+          results.push({
+            title: d.Heading || query,
+            url: d.AbstractURL || 'https://duckduckgo.com/?q=' + encodeURIComponent(query),
+            snippet: d.AbstractText,
+          });
         }
-      });
-
-      // Answer (e.g. calculations, definitions)
-      if (d.Answer && !results.some(r => r.snippet === d.Answer)) {
-        results.unshift({ title: 'DuckDuckGo Answer', url: 'https://duckduckgo.com/?q=' + encodeURIComponent(query), snippet: d.Answer });
+        (d.RelatedTopics || []).slice(0, 6).forEach(t => {
+          if (t.Text && t.FirstURL) {
+            results.push({ title: t.Text.split(' - ')[0] || t.Text, url: t.FirstURL, snippet: t.Text });
+          }
+        });
+        if (d.Answer && !results.some(x => x.snippet === d.Answer)) {
+          results.unshift({ title: 'DuckDuckGo Answer', url: 'https://duckduckgo.com/?q=' + encodeURIComponent(query), snippet: d.Answer });
+        }
+        if (results.length) return res.status(200).json({ results: results.slice(0, 5) });
       }
+    } catch (e) {
+      console.warn('DuckDuckGo Instant Answer failed, trying Jina HTML fallback:', e.message);
+    }
 
+    // 2) Fallback: Jina Reader + DuckDuckGo HTML results page.
+    try {
+      const jinaUrl = 'https://r.jina.ai/https://html.duckduckgo.com/html/?q=' + encodeURIComponent(query);
+      const r = await fetch(jinaUrl, {
+        headers: {
+          'Accept': 'text/plain',
+          'User-Agent': 'SnoahAI/1.0 (+https://snoah.vercel.app)',
+          'X-Return-Format': 'markdown',
+        },
+        signal: AbortSignal.timeout(25000),
+      });
+      if (!r.ok) throw new Error('Jina reader HTTP ' + r.status);
+      const md = await r.text();
+      const results = parseDdgHtmlMarkdown(md);
+      if (!results.length) throw new Error('DuckDuckGo search returned no results');
       return res.status(200).json({ results: results.slice(0, 5) });
     } catch (err) {
       console.error('DuckDuckGo search error:', err);
