@@ -175,18 +175,9 @@
             background: linear-gradient(120deg, rgba(139,92,246,.14), rgba(236,72,153,.12), rgba(249,115,22,.10), rgba(139,92,246,.14)); background-size: 220% 220%;
             animation: streamGlowShift 3s ease-in-out infinite; filter: blur(6px); }
         @keyframes streamGlowShift { 0%,100% { background-position: 0% 50%; opacity:.7; } 50% { background-position: 100% 50%; opacity:1; } }
-        /* v4.12: neon rainbow tail — vivid gradient border + glow while streaming (settles on completion) */
-        @keyframes rainbowBorderFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        /* v4.13: the rainbow border around the message bubble was removed (user
+           feedback) — the word shimmer below stays. */
         @keyframes streamTailFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
-        .stream-rainbow { position: relative; }
-        .stream-rainbow::before { content: ''; position: absolute; inset: -6px -9px; border-radius: 18px; padding: 2px; pointer-events: none;
-            background: linear-gradient(120deg, #EC4899, #8B5CF6, #3B82F6, #22C55E, #F97316, #EC4899); background-size: 300% 300%;
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude;
-            animation: rainbowBorderFlow 2.4s linear infinite; transition: opacity .6s ease; }
-        .stream-rainbow::after { content: ''; position: absolute; inset: -6px -9px; border-radius: 18px; pointer-events: none; z-index: -1;
-            background: linear-gradient(120deg, rgba(236,72,153,.22), rgba(139,92,246,.20), rgba(59,130,246,.18), rgba(34,197,94,.16), rgba(249,115,22,.18), rgba(236,72,153,.22)); background-size: 300% 300%;
-            filter: blur(10px); animation: rainbowBorderFlow 2.4s linear infinite; transition: opacity .6s ease; }
-        .stream-rainbow.stream-settle::before, .stream-rainbow.stream-settle::after { opacity: 0; }
         /* Rainbow tail — the newest words shimmer in gradient, then settle to normal text */
         .stream-tail { background: linear-gradient(90deg, #EC4899, #8B5CF6, #3B82F6, #22C55E, #F97316, #EC4899); background-size: 200% 100%;
             -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
@@ -227,12 +218,11 @@
         }
         /* Reduced motion: calm, static indicators */
         @media (prefers-reduced-motion: reduce) {
-            .streaming-cursor, #streaming-bar-indicator .bar-inner, .is-streaming::after, .thinking-active .thinking-label, .thinking-active .thinking-dots, .thinking-active, .img-card-reveal, .img-card-loading::after, .stream-rainbow::before, .stream-rainbow::after, .stream-tail { animation: none !important; }
+            .streaming-cursor, #streaming-bar-indicator .bar-inner, .is-streaming::after, .thinking-active .thinking-label, .thinking-active .thinking-dots, .thinking-active, .img-card-reveal, .img-card-loading::after, .stream-tail { animation: none !important; }
             .img-card:hover { transform: none; box-shadow: none; }
             .streaming-cursor { background: #D25D38; box-shadow: none; }
             .streaming-cursor::after { display: none; }
             .is-streaming::after { display: none; }
-            .stream-rainbow::before, .stream-rainbow::after { display: none; }
             .stream-tail { color: inherit; -webkit-text-fill-color: inherit; }
         }
         /* Message timestamp */
@@ -681,7 +671,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.12</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.13</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -1905,7 +1895,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.12</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.13</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2415,7 +2405,7 @@
                     <div class="text-center space-y-2">
                         <div class="w-14 h-14 rounded-2xl bg-[#D25D38] text-white flex items-center justify-center font-bold text-xl shadow-md mx-auto">S</div>
                         <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI</h3>
-                        <p class="text-[12px] text-[#A3A095]">Version 4.1.2 &middot; Built by Shahzaib Muzaffar</p>
+                        <p class="text-[12px] text-[#A3A095]">Version 4.1.3 &middot; Built by Shahzaib Muzaffar</p>
                     </div>
 
                     <div>
@@ -2742,13 +2732,19 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.12</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.13</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.12</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.13</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
-                             <li><strong>Neon Rainbow Tail 🌈</strong> — While a reply streams in, the message bubble now carries a vivid rainbow gradient border that shifts hue (pink → purple → blue → green → orange), and the newest words shimmer in rainbow colours before settling to normal text — just like the sample video. When the reply finishes, the border fades away to the normal border.</li>
+                             <li><strong>No More Rainbow Border 🌈</strong> — The rainbow border around the message bubble while streaming is gone. The newest words still shimmer in rainbow colours as they arrive — that part stays exactly as you liked it.</li>
+                             <li><strong>Thinking Now Works on Every Reasoning Model 🧠</strong> — Thinking is now captured from every format models use: OpenRouter reasoning fields, DeepSeek-style reasoning content, Gemini thought parts, and &lt;think&gt; tags in the reply. The "this model did not use thinking" message now only appears when a model genuinely produced no thinking in any of these formats. Free-mode reasoning is also fixed — the app now actually asks OpenRouter/Groq for the reasoning instead of dropping that request.</li>
+                             <li><strong>No More Duplicate Thinking 🧠</strong> — When a model thinks twice in one reply, both thinking blocks now go into the Thought Process section. Raw &lt;think&gt; tags never show in the answer any more.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.12 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Neon Rainbow Tail 🌈</strong> — While a reply streams in, the message bubble carried a vivid rainbow gradient border that shifted hue (pink → purple → blue → green → orange), and the newest words shimmered in rainbow colours before settling to normal text — just like the sample video. (The border was removed in v4.13 — the word shimmer stays.)</li>
                              <li><strong>Caret Fixed — Sits at the End of the Text ✏️</strong> — The streaming caret no longer sits at the bubble's left edge. It now appears inline right after the last streamed word and moves with the text as it streams.</li>
                              <li><strong>Smooth Streaming — No More Choppy Bursts ✨</strong> — Replies now reveal word by word at a steady, gentle pace, even when the AI sends text in big bursts. New words settle in smoothly instead of jumping in large blocks.</li>
                          </ul>
@@ -9050,11 +9046,6 @@ self.onmessage = async (event) => {
             updateSendButton();
             // Hide any visible streaming cursors
             document.querySelectorAll('.streaming-cursor').forEach(el => el.style.display = 'none');
-            // v4.12: settle any rainbow border and clear the streaming glow on stop
-            document.querySelectorAll('.stream-rainbow').forEach(function (b) {
-                b.classList.add('stream-settle');
-                setTimeout(function () { b.classList.remove('stream-rainbow', 'stream-settle'); }, 700);
-            });
             document.querySelectorAll('.is-streaming').forEach(function (el) { el.classList.remove('is-streaming'); });
             // Finalize any plaintext live container with markdown
             if (activeStreamTextContainer) {
@@ -10454,6 +10445,9 @@ self.onmessage = async (event) => {
         let _todoIdCounter = 0;
         function formatMarkdown(text) {
             if (!text) return '';
+            // v4.13: safety net — strip any thinking block a response path missed,
+            // so raw <think> tags can never render in a reply.
+            text = String(text).replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '');
             let html = '';
             const lines = text.split('\n');
             let inCode = false, codeLang = '', codeLines = [];
@@ -10600,7 +10594,7 @@ self.onmessage = async (event) => {
             (target || container).appendChild(cursor);
         }
 
-        // v4.12: rainbow tail — wrap the last few words of a rendered reply in a
+        // v4.12: word shimmer — wrap the last few words of a rendered reply in a
         // gradient span so the newest words shimmer, then settle to normal text as
         // more words arrive. Skips code blocks and links so they stay clean.
         // Safe to call on every render: it unwraps any previous tail first.
@@ -10911,6 +10905,46 @@ self.onmessage = async (event) => {
                 } catch (_) {}
                 return '<think>' + trimmed + '</think>';
             }).replace(/<\/tool_call>/gi, '');
+            return out;
+        }
+
+        // v4.13: extract EVERY <think>...</think> block from a reply. Some models
+        // emit thinking twice in one message — the old code only took the first
+        // block, so the second showed raw in the reply. All blocks are joined
+        // (in order) into `thinking`; all are stripped from `main`. An unclosed
+        // trailing block is captured to the end of the text.
+        function extractAllThinkBlocks(raw) {
+            const norm = normalizeThinkTagsForDisplay(raw);
+            const parts = [];
+            for (const m of norm.matchAll(/<think>([\s\S]*?)(?:<\/think>|$)/gi)) {
+                if (m[1] && m[1].trim()) parts.push(m[1].trim());
+            }
+            const main = norm.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '').trim();
+            return { thinking: parts.length ? parts.join('\n\n') : null, main };
+        }
+
+        // v4.13: reasoning text from any provider's delta/message shape.
+        // OpenRouter sends delta.reasoning (normalized) and/or
+        // delta.reasoning_details (array of {type, text|summary}); DeepSeek/Qwen
+        // use delta.reasoning_content; Claude (via /api/claude) uses
+        // reasoning_content; some providers use delta.thinking. Encrypted
+        // reasoning_details (reasoning.encrypted) carry no readable text and
+        // are skipped.
+        function reasoningTextFromDelta(d) {
+            if (!d || typeof d !== 'object') return '';
+            let out = '';
+            if (typeof d.reasoning_content === 'string') out += d.reasoning_content;
+            if (typeof d.reasoning === 'string') out += d.reasoning;
+            if (typeof d.thinking === 'string') out += d.thinking;
+            if (Array.isArray(d.reasoning_details)) {
+                for (const rd of d.reasoning_details) {
+                    if (!rd || typeof rd !== 'object') continue;
+                    if (rd.type === 'reasoning.text' && typeof rd.text === 'string') out += rd.text;
+                    else if (rd.type === 'reasoning.summary' && typeof rd.summary === 'string') out += rd.summary;
+                    else if (rd.type === 'reasoning.encrypted') { /* opaque — cannot display */ }
+                    else if (typeof rd.text === 'string') out += rd.text;
+                }
+            }
             return out;
         }
 
@@ -11307,7 +11341,7 @@ FEATURES:
 62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Groq TTS (free tier, multi-key pool stored as groqTtsApiKeys, voices: Arista-PlayAI/Atlas-PlayAI/Fritz-PlayAI), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.
 63. IMAGE GENERATION: Type /image <prompt> or include "generate image", "create image", or "draw" in your message to generate an image directly in chat. Supports 5 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.
 64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Groq TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().
-65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit delta.reasoning_content in the stream (e.g. DeepSeek, Qwen) all have their reasoning content captured and displayed in the collapsible "💭 Thought Process" dropdown, cleanly separated from the main answer.
+65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit reasoning in the stream (delta.reasoning, delta.reasoning_content, delta.reasoning_details, Gemini thought parts — e.g. DeepSeek, Qwen, Nemotron) all have their reasoning content captured, including when a model emits thinking twice in one reply and displayed in the collapsible "💭 Thought Process" dropdown, cleanly separated from the main answer.
 66. PLATFORM & MODEL AWARENESS: The AI always knows which platform and model it is running on (injected dynamically into the system prompt). When asked "which AI are you?", "what model is this?", or "which platform?" it gives the accurate answer based on the current selection.
 67. ARTIFACTS: When the AI responds with a code block (any language), it is shown as a compact "Artifact Card" instead of a raw code block. The card shows a file icon, filename (e.g. index.html, script.js), language badge, line count, and a 5-line code preview. A dark "Open Artifact" button at the bottom opens a full-screen Artifact Viewer. The viewer has: a header bar with back arrow, filename, language badge, and close (X) button; a Preview/Code pill tab switcher. Preview tab renders the artifact in a sandboxed iframe (for HTML, SVG, JavaScript, CSS, TypeScript, JSX/TSX) or as a Mermaid diagram. Code tab shows the raw syntax-highlighted code with Copy and Download buttons. The iframe uses sandbox="allow-scripts allow-same-origin" for security.
 68. FULL-SCREEN IMAGE VIEWER: Tap any AI-generated image to open it in a full-screen overlay viewer. Supports pinch-to-zoom (mobile) and scroll-wheel zoom (desktop). Pan the image when zoomed in. Double-tap to reset zoom. Top bar shows zoom +/− controls and a download button. Tap the background or × to close.
@@ -11446,7 +11480,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "streaming": "23. STOP STREAMING: Send button turns into a ■ stop button during AI response generation. Tap to cancel the current response.\n29. SMOOTH STREAMING: AI responses stream in real-time with a smooth animated cursor. A floating loading indicator appears above the input bar during generation.\n30. STREAM TIMEOUT PROTECTION: If the AI takes too long to respond (45+ seconds of no data), the request is automatically cancelled with a helpful error message, preventing infinite loading states.\n56. INSTANT RESPONSE DISPLAY: Settings → API tab → Response Display toggle. When ON, AI responses appear all at once without the character-by-character streaming animation. Useful for users who prefer immediate full responses.\n84. SMART SCROLL DURING STREAMING: Users can now scroll freely up or down while an AI response is streaming. Auto-scroll pauses automatically the moment the user scrolls away from the bottom, and resumes when the user scrolls back near the bottom. Streaming no longer locks the viewport.\n87. API REQUEST TIMEOUT: Settings → API tab → API Request Timeout slider. Configurable from 15 to 120 seconds (default 45s). Controls how long SnoahAI waits without receiving any data before cancelling a streaming request. Useful for slow connections or very long responses.",
             "temp-chat": "7. TEMP CHAT (🕐 Temp Chat button): Start a temporary conversation that won't be saved to chat history. Perfect for quick questions or sensitive topics. A yellow banner shows when Temp Chat is active. Toggle on/off with the clock icon button in the top header bar (to the left of the Search and New Chat icons on the right side of the header).",
             "templates": "6. TEMPLATES (🔖 Templates button): Pre-saved prompt starters. Built-in templates: Explain Simply, Clinical Summary, Compare & Contrast, Step by Step, AI Workflow, Action Checklist. Users can add custom templates with a name and text. Templates are saved to device storage.\n18. SLASH COMMANDS: Type / in the input box for quick shortcuts: /explain, /summarize, /translate, /shorter, /longer, /bullets, /code, /compare, /workflow, /checklist. These insert prompt templates instantly.",
-            "thinking": "1. THINKING MODE (🧠 Thinking button): AI reasons step-by-step. A live collapsible \"💭 Thinking…\" block streams in real-time. Best for complex problems, math, logic. Available on all platforms. While the AI is thinking, a \"Skip ✕\" button appears in the thinking block header — tapping it immediately stops the thinking stream and re-sends the message without thinking so the AI replies directly. The partial thought is discarded. If the AI responds without using <think> tags despite thinking being enabled, the thought-process block shows a message indicating the model does not support structured thinking.\n5. THINKING MODE PROFILE (🧠 Auto/Normal/Detailed/Short button): Controls hidden reasoning depth only. Auto lets model decide; Normal is balanced; Detailed is deeper; Short is concise.\n65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit delta.reasoning_content in the stream (e.g. DeepSeek, Qwen) all have their reasoning content captured and displayed in the collapsible \"💭 Thought Process\" dropdown, cleanly separated from the main answer.",
+            "thinking": "1. THINKING MODE (🧠 Thinking button): AI reasons step-by-step. A live collapsible \"💭 Thinking…\" block streams in real-time. Best for complex problems, math, logic. Available on all platforms. While the AI is thinking, a \"Skip ✕\" button appears in the thinking block header — tapping it immediately stops the thinking stream and re-sends the message without thinking so the AI replies directly. The partial thought is discarded. If the AI responds without using <think> tags despite thinking being enabled, the thought-process block shows a message indicating the model does not support structured thinking.\n5. THINKING MODE PROFILE (🧠 Auto/Normal/Detailed/Short button): Controls hidden reasoning depth only. Auto lets model decide; Normal is balanced; Detailed is deeper; Short is concise.\n65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit reasoning in the stream (delta.reasoning, delta.reasoning_content, delta.reasoning_details, Gemini thought parts — e.g. DeepSeek, Qwen, Nemotron) all have their reasoning content captured, including when a model emits thinking twice in one reply and displayed in the collapsible \"💭 Thought Process\" dropdown, cleanly separated from the main answer.",
             "tokens": "25. TOKEN USAGE TRACKING: Settings → Token Usage section. Tracks prompt tokens, completion tokens, total tokens, and request count per platform. View usage history and manage limits.\n64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Groq TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().",
             "voice": "20. TTS (Text-to-Speech): Every AI response has a 🔊 Read button to read the response aloud. If an ElevenLabs API key is configured in Settings → ElevenLabs TTS, it uses ElevenLabs high-quality AI voices (Rachel, Charlie, Aria, George, Liam, Charlotte, Alice, Brian). Falls back to device speech synthesis (preferring Google UK English Female) if ElevenLabs is not configured or fails. TTS automatically stops at the end — no repeat playback.\n21. VOICE INPUT: Mic 🎤 button next to the input for speech-to-text input. Speaks your message and converts to text.\n32. IMPROVED TTS VOICE: TTS selects the best available voice on the device (preferring Google UK English Female, Google US English, etc.) for a more natural reading experience.\n49. IMPROVED VOICE-TO-TEXT: Voice input uses continuous recognition with text accumulation. Tap the mic button to start (shows 🎤 Listening toast), speak, then tap again to stop. Interim and final results are accumulated progressively in the input field, so partial speech is visible in real-time. Works on Chrome, Safari, and other modern browsers.\n62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Groq TTS (free tier, multi-key pool stored as groqTtsApiKeys, voices: Arista-PlayAI/Atlas-PlayAI/Fritz-PlayAI), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.\n82. INSTANT TTS: Text-to-Speech now speaks immediately using the device's built-in WebSpeech API without waiting for the browser voice list to load. All TTS platforms (WebSpeech, ElevenLabs, OpenAI TTS, Groq TTS, Gemini TTS) respond faster. The default is WebSpeech (free, no key).\n83. FIXED VOICE INPUT (STT): The microphone speech-to-text now works reliably. It starts SpeechRecognition directly without a competing getUserMedia audio stream. Tap the mic 🎤 button, speak your message, and the transcribed text appears live in the input bar. Tap again to stop.\n110. VOICE CONVERSATION MODE: Separate dedicated voice mode with natural voice-to-voice dialogue. Tap the microphone icon in the header to activate. Features turn-taking, interruption handling, auto-response, and live transcript. Uses Web Speech API for STT and TTS with support for ElevenLabs, OpenAI, Groq, and Gemini TTS platforms.",
             "web-search": "2. WEB SEARCH (🔍 Web button): When enabled, all AI platforms can perform real-time web search. Gemini uses native Google Search grounding. All other platforms receive search results pre-fetched from the configured Web Search Platform (Tavily, Brave, Serper, Wikipedia, DuckDuckGo, Custom, or Gemini) and injected as context — so EVERY platform supports live web search. The web search provider is independent of the AI platform. Web search works on ALL 21+ AI platforms. You should NEVER tell the user that a non-Gemini platform cannot do web search — all platforms support it when the Web button is ON.\n77. WEB SEARCH PLATFORM: Settings → API tab → Web Search Platform. Choose the search engine that powers the Web (🔍) button. Options: Gemini (default, free — uses Google Search grounding, Gemini key required), Tavily AI Search (free 1000 searches/month), Brave Search (free 2000 queries/month), Google via Serper.dev (free 2500 searches/month), Custom (your own endpoint accepting POST {query, key} → {results:[{title, url, snippet}]}). ALL AI platforms support real-time web search — results are pre-fetched from the configured provider and injected as context. Non-Gemini platforms receive search results in their system context and respond with live data.\n78. UNIVERSAL WEB SEARCH: All 21+ AI platforms can now perform real-time web search. Web search is not limited to Gemini. When Web Search is ON, the app pre-fetches results from the configured Web Search Platform (Tavily/Brave/Serper/Custom/Gemini) and injects them into the selected AI's system context. The AI then answers using live data. The selected AI (Groq, NVIDIA, Claude, etc.) handles the actual response with web context.\n89. WIKIPEDIA & DUCKDUCKGO WEB SEARCH: Two new search platforms added to Web Search: (1) Wikipedia Search — uses Wikipedia's public API, no API key required, returns article summaries and excerpts. Great for factual and encyclopedic queries. (2) DuckDuckGo Search — uses DuckDuckGo's Instant Answers public API, no API key required, routed through the SnoahAI backend (/api/browser). Returns instant answers, definitions, and related topics.\n90. AGENTIC WEB SEARCH (LIVE BROWSER AGENT): When \"Agentic Web Search\" is toggled ON in Settings alongside Web Search, the AI can visit URLs and read full page content. The AI uses [BROWSE: url] command to trigger a page visit. The backend /api/browser serverless function uses Jina AI Reader to fetch and clean any URL into Markdown text. The full page content is fed back to the AI as a [SYSTEM OBSERVATION]. A collapsible \"🔍 Search Process\" block appears in chat showing: the AI's pre-browse reasoning text, a live \"🌐 Visiting…\" indicator, and a \"✅ Read\" confirmation once done. The block auto-collapses after the visit completes, then the final response appears below. Agentic mode is toggled per-session and stored in localStorage (snoah_agentic_ws). URL deduplication is normalized (http/https, www prefix, and trailing slashes are stripped before comparison) so the same page is never visited twice per response even if referenced with slightly different URL formats.\n91. AGENTIC BROWSE DEPTH + TIMEOUT: Settings → API tab → Agentic Web Search includes Browse Depth slider (1–3) and Browse Timeout slider (10–60s). Depth controls how many URLs the AI can visit per response; timeout controls max time per URL visit before aborting. Stored as snoah_agent_browse_depth and snoah_agent_browse_timeout. Agentic search logs saved to chat history are capped at 8 entries per response (each preface limited to 500 characters) to prevent localStorage overflow on long research sessions.\n99. WEB SEARCH LANGUAGE PREFERENCE: Settings → API tab → Web Search Language dropdown. Lets users bias web queries toward a preferred language (Auto/English/Spanish/French/German/Arabic/Chinese/Hindi/Japanese/Portuguese/Russian/Korean). Stored as snoah_websearch_lang.",
@@ -12431,7 +12465,6 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 liveCursor.className = 'streaming-cursor';
                 liveCursor.id = 'cursor-live-' + liveUID;
                 liveCursor.style.display = 'none';
-                const liveBubble = liveWrapper.firstElementChild; // v4.12: rainbow border target
                 // v4.7: attach the live pipeline step list to this response's think block
                 _pipelineEl = liveWrapper.querySelector('#pipeline-steps-' + liveUID);
                 _pipelineThinkBlock = thinkBlock;
@@ -12520,31 +12553,33 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                         const _normRaw = _normalizeThinkTags(_shownRaw);
                         let displayThink = '';
                         let displayMain  = _normRaw;
-const thinkOpen  = _normRaw.indexOf('<think>');
-                        const thinkClose = _normRaw.indexOf('</think>');
-                        // Handle skip thinking - hide thinking block, show main content
+                        // v4.13: extract EVERY <think> block (a model can emit thinking
+                        // twice in one reply) — the old code only took the first block,
+                        // so the second showed raw in the reply. Thinking is still live
+                        // while the last <think> has no matching </think> yet.
+                        const _liveEx = extractAllThinkBlocks(_normRaw);
+                        const _openThink = /<think>(?:(?!<\/think>)[\s\S])*$/i.test(_normRaw);
                         const isSkipThink = _skipThinkFlag;
-                        if (thinkOpen !== -1) {
-                            if (isSkipThink && thinkClose === -1) {
+                        if (_liveEx.thinking !== null) {
+                            if (isSkipThink && _openThink) {
                                 // User wants to skip, hide thinking block, show only main content
                                 thinkBlock.classList.add('hidden');
-                                displayMain = _normRaw.replace(/<think>[\s\S]*$/, '');
+                                displayThink = '';
+                                displayMain = _liveEx.main;
                             } else {
                                 thinkBlock.classList.remove('hidden');
-                                if (thinkClose !== -1) {
-                                    displayThink = _normRaw.slice(thinkOpen + 7, thinkClose);
-                                    displayMain  = _normRaw.slice(thinkClose + 8).trimStart();
-                                    const dots = liveWrapper.querySelector('#think-dots-' + liveUID);
+                                displayThink = _liveEx.thinking;
+                                displayMain = _liveEx.main;
+                                const dots = liveWrapper.querySelector('#think-dots-' + liveUID);
+                                const skipBtn = liveWrapper.querySelector('#skip-think-btn-' + liveUID);
+                                if (_openThink) {
+                                    // v4.6: shimmer + glow while reasoning is live (Gemini/Claude style)
+                                    thinkBlock.classList.add('thinking-active');
+                                } else {
                                     if (dots) dots.style.display = 'none';
-                                    const skipBtn = liveWrapper.querySelector('#skip-think-btn-' + liveUID);
                                     if (skipBtn) skipBtn.style.display = 'none';
                                     // Thinking done — settle into the static Thought Process style
                                     thinkBlock.classList.remove('thinking-active');
-                                } else {
-                                    displayThink = _shownRaw.slice(thinkOpen + 7);
-                                    displayMain  = '';
-                                    // v4.6: shimmer + glow while reasoning is live (Gemini/Claude style)
-                                    thinkBlock.classList.add('thinking-active');
                                 }
                             }
                         }
@@ -12552,7 +12587,6 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                         if (!liveAppended && (displayThink || displayMain)) {
                             messagesWrapper.appendChild(liveWrapper);
                             liveWrapper.classList.add('is-streaming'); // v4.6: premium streaming glow
-                            if (liveBubble) liveBubble.classList.add('stream-rainbow'); // v4.12: neon rainbow tail
                             setIsLoading(false);
                             // v4.8: first chunk arrived — the AI is now streaming its reply
                             isStreaming = true;
@@ -12616,7 +12650,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             if (_effectiveCanvasMode && _canvasAutoOpened) {
                                 _updateCanvasViewer(displayMain);
                             }
-                            // v4.12: caret + rainbow tail — the caret sits INSIDE the text,
+                            // v4.12: caret + word shimmer — the caret sits INSIDE the text,
                             // right after the last word (never at the bubble's left edge);
                             // the newest words shimmer in gradient and settle as more arrive.
                             // Visible while the reply streams OR the smooth reveal is still
@@ -12665,7 +12699,6 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 if (_pipelineEnabled && !liveAppended) {
                     messagesWrapper.appendChild(liveWrapper);
                     liveWrapper.classList.add('is-streaming');
-                    if (liveBubble) liveBubble.classList.add('stream-rainbow'); // v4.12: neon rainbow tail
                     setIsLoading(false);
                     isStreaming = true;
                     activeStreamTextContainer = liveTextEl;
@@ -12722,6 +12755,10 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             let streamTimeoutId = null;
                             // Track whether we are currently inside a reasoning_content block
                             let _inReasoningBlock = false;
+                            // v4.13: did any reasoning arrive as stream deltas, and did a
+                            // provider send reasoning only on the final message object?
+                            let _deltaReasoningSeen = false;
+                            let _lastMessageReasoning = '';
                             try {
                             while (true) {
                                 // Race between read and timeout
@@ -12772,12 +12809,18 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                                 completionTokens: chunk.usageMetadata.candidatesTokenCount || 0
                                             };
                                         }
-                                        // reasoning_content (DeepSeek, some OpenRouter models) — wrap as <think>...</think>
-                                        const reasoningDelta = chunk.choices?.[0]?.delta?.reasoning_content;
+                                        // v4.13: reasoning in ANY provider format — wrap as <think>...</think>
+                                        // (delta.reasoning, delta.reasoning_content, delta.reasoning_details,
+                                        // delta.thinking). Some providers send reasoning only on the message
+                                        // object of the final chunk — remember it as a fallback.
+                                        const reasoningDelta = reasoningTextFromDelta(chunk.choices?.[0]?.delta);
                                         if (reasoningDelta) {
+                                            _deltaReasoningSeen = true;
                                             if (!_inReasoningBlock) { fullRaw += '<think>'; _inReasoningBlock = true; }
                                             fullRaw += reasoningDelta;
                                         }
+                                        const _msgReason = reasoningTextFromDelta(chunk.choices?.[0]?.message);
+                                        if (_msgReason) _lastMessageReasoning = _msgReason;
                                         // OpenRouter / OpenAI-compatible SSE format
                                         const delta = chunk.choices?.[0]?.delta?.content;
                                         if (delta) {
@@ -12802,6 +12845,11 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                 if (streamTimeoutId) clearTimeout(streamTimeoutId);
                                 // Close any open reasoning block if stream ended mid-reasoning
                                 if (_inReasoningBlock) { fullRaw += '</think>'; _inReasoningBlock = false; }
+                                // v4.13: some providers send reasoning only on the message object
+                                // of the final chunk — keep it if no delta reasoning arrived.
+                                if (!_deltaReasoningSeen && _lastMessageReasoning && _lastMessageReasoning.trim()) {
+                                    fullRaw += '<think>' + _lastMessageReasoning.trim() + '</think>';
+                                }
                             }
                         }
 
@@ -12954,10 +13002,14 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             const connTimeout1 = setTimeout(() => { if (abortController) { abortController._timedOut = true; abortController.abort(); } }, 60000);
                             const chatBody = { model: chatModel, messages: chatMessages, stream: true, temperature: paramTemperature, top_p: paramTopP, max_tokens: paramMaxTokens };
                             if (fcMain) chatBody.platform = platform; // /api/free-credits needs the platform field
-                            if (_effectiveUseThinking && _thinkingSupported && (platform === 'openrouter' || platform === 'groq' || platform === 'xai' || platform === 'perplexity' || platform === 'nanogpt' || platform === 'custom')) {
+                            if (_effectiveUseThinking && _thinkingSupported && (platform === 'openrouter' || platform === 'groq' || platform === 'xai' || platform === 'perplexity' || platform === 'nanogpt' || platform === 'custom' || platform === 'gemini')) {
                                 const _effort = _resolvedThinkingMode === 'detailed' ? 'high' : _resolvedThinkingMode === 'short' ? 'low' : 'medium';
                                 chatBody.reasoning_effort = _effort;
                                 chatBody.include_reasoning = true;
+                                // v4.13: OpenRouter's unified reasoning control (the legacy
+                                // include_reasoning flag alone does not set effort; the
+                                // free-credits proxy forwards this through to OpenRouter).
+                                if (platform === 'openrouter') chatBody.reasoning = { effort: _effort };
                             }
                             // v4.6: native Claude extended thinking — the /api/claude proxy forwards this
                             // to Anthropic. Budget scales with the effort setting; must stay below max_tokens.
@@ -13043,7 +13095,12 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                 abortController = null;
                                 const data = await res.json();
                                 const gParts = data.candidates?.[0]?.content?.parts || [];
-                                const webRaw = gParts.map(p => p.text || '').join('');
+                                // v4.13: Gemini thought parts are the model's reasoning — route
+                                // them into the <think> block instead of leaking them into the
+                                // visible answer.
+                                const _gThought = gParts.filter(p => p.thought && p.text).map(p => p.text).join('\n');
+                                const webRaw = gParts.filter(p => !p.thought).map(p => p.text || '').join('');
+                                const webRawFull = (_gThought ? '<think>' + _gThought + '</think>\n\n' : '') + webRaw;
                                 const meta = data.candidates?.[0]?.groundingMetadata || {};
                                 // Capture token usage from Gemini non-streaming response
                                 if (data.usageMetadata) {
@@ -13066,19 +13123,19 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                 await new Promise(resolve => {
                                     function webStream() {
                                         webIdx += WEB_CHUNK;
-                                        if (webIdx >= webRaw.length) {
-                                            fullRaw = webRaw;
+                                        if (webIdx >= webRawFull.length) {
+                                            fullRaw = webRawFull;
                                             renderDirty = true; // ensure RAF paints the final chunk
                                             resolve();
                                         } else {
-                                            fullRaw = webRaw.slice(0, webIdx);
+                                            fullRaw = webRawFull.slice(0, webIdx);
                                             renderDirty = true;
                                             requestAnimationFrame(webStream);
                                         }
                                     }
                                     requestAnimationFrame(webStream);
                                 });
-                                fullRaw = webRaw;
+                                fullRaw = webRawFull;
                             } else {
                                 await readStream(res);
                                 abortController = null;
@@ -13323,11 +13380,6 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 }
                 if (displayedLen < fullRaw.length) { displayedLen = fullRaw.length; renderDirty = true; }
                 liveWrapper.classList.remove('is-streaming'); // v4.6: streaming glow off once done
-                // v4.12: rainbow border settles — fade out, then remove the class
-                if (liveBubble) {
-                    liveBubble.classList.add('stream-settle');
-                    setTimeout(function () { if (liveBubble) liveBubble.classList.remove('stream-rainbow', 'stream-settle'); }, 700);
-                }
                 // Don't cancel RAF yet — let extraFrames drain for final paint
                 await new Promise(r => setTimeout(r, 50)); // small wait for RAF to paint
                 if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
@@ -13335,19 +13387,12 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 const _normFullRaw = _normalizeThinkTags(fullRaw);
                 // Do one final RAF render pass to flush remaining content
                 renderDirty = true;
-                let displayThinkFinal = '';
-                let displayMainFinal = _normFullRaw;
-                const tOF = _normFullRaw.indexOf('<think>'), tCF = _normFullRaw.indexOf('</think>');
-                if (tOF !== -1 && tCF !== -1) { displayThinkFinal = _normFullRaw.slice(tOF+7,tCF); displayMainFinal = _normFullRaw.slice(tCF+8).trimStart(); }
-                else if (tOF !== -1) { displayThinkFinal = _normFullRaw.slice(tOF+7); displayMainFinal = ''; }
-// Extract think vs main text
-                let mainText = _normFullRaw;
-                let thinkingText = null;
-                const thinkMatch = _normFullRaw.match(/<think>([\s\S]*?)(?:<\/think>|$)/i);
-                if (thinkMatch) {
-                    thinkingText = thinkMatch[1].trim();
-                    mainText = _normFullRaw.replace(/<think>[\s\S]*?(?:<\/think>|$)/i, '').trim();
-                }
+                // v4.13: extract EVERY <think> block — a model can emit thinking twice
+                // in one reply, and the old first-only match left the second block
+                // visible with raw tags.
+                const _finalEx = extractAllThinkBlocks(_normFullRaw);
+                let mainText = _finalEx.main;
+                let thinkingText = _finalEx.thinking;
                 // If user skipped thinking, hide the thinking text
                 if (_skipThinkFlag && thinkingText) {
                     thinkingText = null;
@@ -13356,7 +13401,8 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                     if (!_thinkingSupported) {
                         thinkingText = 'Thinking is not supported by the active model (' + _activeModelNow + ').';
                     } else {
-                        // Model is listed as supported but did not produce <think> tags — notify user
+                        // v4.13: no thinking arrived in ANY recognised format (native
+                        // reasoning fields, <think> tags, Gemini thought parts) — notify user
                         thinkingText = 'This model did not produce thinking output. Structured thinking may not be supported for ' + _activeModelNow + '. Try a model known to support reasoning (e.g. DeepSeek R1, Qwen3, or a reasoning-enabled OpenRouter model).';
                         showToast('⚠️ Thinking enabled but this model did not use it. It may not be supported.');
                     }
@@ -13616,7 +13662,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             if (innerCol) {
                                 // Save partial response without thinking
                                 const _normPartial = _normalizeThinkTags(_streamPartialRaw);
-                                let mainText = _normPartial.replace(/<think>[\s\S]*?(?:<\/think>|$)/i, '').trim();
+                                let mainText = extractAllThinkBlocks(_normPartial).main;
                                 const mainTextClean = mainText.replace(/\[IMG:[^\]]*\]/gi, '').trim();
                                 if (mainTextClean) {
                                     messages.push({ id: generateMessageId(), role: 'model', text: mainTextClean, originalText: _streamPartialRaw, isPartial: true });
@@ -13654,8 +13700,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                     if (_streamPartialRaw && _streamPartialRaw.trim() && _streamPartialWrapper && _streamPartialWrapper.isConnected) {
                         const _normPartial = _normalizeThinkTags(_streamPartialRaw);
                         let mainText = _normPartial;
-                        const thinkMatch = _normPartial.match(/<think>([\s\S]*?)(?:<\/think>|$)/i);
-                        if (thinkMatch) mainText = _normPartial.replace(/<think>[\s\S]*?(?:<\/think>|$)/i, '').trim();
+                        mainText = extractAllThinkBlocks(_normPartial).main;
                         const mainTextClean = mainText.replace(/\[IMG:[^\]]*\]/gi, '').trim();
                         if (mainTextClean) {
                             // Save partial response to message history (isPartial: true marks it as incomplete,
@@ -13726,8 +13771,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 const _errHasPartial = _streamPartialRaw && _streamPartialRaw.trim() && _streamPartialWrapper && _streamPartialWrapper.isConnected;
                 if (_errHasPartial) {
                     let _errMainText = _normalizeThinkTags(_streamPartialRaw);
-                    const _errThinkMatch = _errMainText.match(/<think>([\s\S]*?)(?:<\/think>|$)/i);
-                    if (_errThinkMatch) _errMainText = _errMainText.replace(/<think>[\s\S]*?(?:<\/think>|$)/i, '').trim();
+                    _errMainText = extractAllThinkBlocks(_errMainText).main;
                     const _errTextClean = _errMainText.replace(/\[IMG:[^\]]*\]/gi, '').trim();
                     if (_errTextClean) {
                         messages.push({ role: 'model', text: _errTextClean, originalText: _streamPartialRaw, isPartial: true });
@@ -13911,18 +13955,12 @@ const thinkOpen  = _normRaw.indexOf('<think>');
             const msgIdx = Number.isInteger(msgIdxHint) ? msgIdxHint : messages.indexOf(msg);
 
             // Resolve thinking content — use stored thinking field, or extract from text for legacy messages
-            const THINK_RE = /<think>([\s\S]*?)(?:<\/think>|$)/i;
-            let thinkingContent = msg.thinking || null;
+            // v4.13: strip EVERY think block from replayed text (a model can emit
+            // thinking twice); use the extracted blocks when no thinking was stored.
             let displayText = msg.text || '';
-            if (!thinkingContent) {
-                // Normalize alternative reasoning tags before extraction
-                const _normDisplay = normalizeThinkTagsForDisplay(displayText);
-                const legacyMatch = _normDisplay.match(THINK_RE);
-                if (legacyMatch) {
-                    thinkingContent = legacyMatch[1].trim();
-                    displayText = _normDisplay.replace(THINK_RE, '').trim();
-                }
-            }
+            const _legacyEx = extractAllThinkBlocks(displayText);
+            let thinkingContent = msg.thinking || _legacyEx.thinking;
+            displayText = _legacyEx.main;
 
             if (thinkingContent) {
                 // v4.7: soft borderless Thought Process (matches the live settled style)
@@ -14010,9 +14048,6 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                 updateSendButton();
                 activeStreamTextContainer = textContainer;
                 activeStreamFullText = fullText;
-                // v4.12: rainbow border while the replay streams in
-                const _replayBubble = wrapper.firstElementChild;
-                if (_replayBubble) _replayBubble.classList.add('stream-rainbow');
                 const intervalId = setInterval(() => {
                     _replayTick++;
                     // v4.12: advance by whole words (never cut mid-word) for a smooth reveal
@@ -14023,11 +14058,6 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                         clearInterval(intervalId);
                         activeStreamInterval = null;
                         activeStreamTextContainer = null;
-                        // v4.12: rainbow border settles
-                        if (_replayBubble) {
-                            _replayBubble.classList.add('stream-settle');
-                            setTimeout(function () { if (_replayBubble) _replayBubble.classList.remove('stream-rainbow', 'stream-settle'); }, 700);
-                        }
                         finishRender();
                         scrollToBottom();
                     } else {
