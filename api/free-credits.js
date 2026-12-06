@@ -160,10 +160,25 @@ export default async function handler(req, res) {
     if (m.role !== 'user' && m.role !== 'assistant' && m.role !== 'system') {
       return res.status(400).json({ error: 'Message roles must be user, assistant or system.' });
     }
-    if (typeof m.content !== 'string' || m.content.length === 0 || m.content.length > MAX_MESSAGE_CHARS) {
+    // v4.11: content may be an array of parts (image_url + text) when the user
+    // attaches an image. Count only the TEXT parts toward the limit; image
+    // parts are data URLs, not text. The old check rejected any non-string
+    // content with the misleading "under 100,000 characters" error.
+    let msgChars = 0;
+    if (typeof m.content === 'string') {
+      msgChars = m.content.length;
+    } else if (Array.isArray(m.content)) {
+      for (const part of m.content) {
+        if (part && typeof part.text === 'string') msgChars += part.text.length;
+      }
+      if (m.content.length === 0) return res.status(400).json({ error: 'Each message must have a role and content.' });
+    } else {
+      return res.status(400).json({ error: 'Each message must have a role and content.' });
+    }
+    if (msgChars === 0 || msgChars > MAX_MESSAGE_CHARS) {
       return res.status(400).json({ error: 'Each message must be text under 100,000 characters.' });
     }
-    totalChars += m.content.length;
+    totalChars += msgChars;
     if (totalChars > MAX_TOTAL_CHARS) {
       return res.status(400).json({ error: 'Conversation is too long. Start a new chat.' });
     }

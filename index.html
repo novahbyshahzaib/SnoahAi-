@@ -662,7 +662,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.10</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.11</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -1886,7 +1886,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.10</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.11</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2396,7 +2396,7 @@
                     <div class="text-center space-y-2">
                         <div class="w-14 h-14 rounded-2xl bg-[#D25D38] text-white flex items-center justify-center font-bold text-xl shadow-md mx-auto">S</div>
                         <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI</h3>
-                        <p class="text-[12px] text-[#A3A095]">Version 4.1.0 &middot; Built by Shahzaib Muzaffar</p>
+                        <p class="text-[12px] text-[#A3A095]">Version 4.1.1 &middot; Built by Shahzaib Muzaffar</p>
                     </div>
 
                     <div>
@@ -2723,12 +2723,17 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.10</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.11</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.10</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.11</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Links Now Render Cleanly 🔗</strong> — Markdown links like [Telegram](https://t.me/Owner_Of_Crypton) now show only the link text as a clean clickable link. The raw [text](url) syntax and duplicated URL no longer leak into messages. Bare URLs, Wikipedia-style links with parentheses, images, strikethrough, nested lists and tables without a separator row all render correctly too.</li>
+                             <li><strong>No More "100,000 Characters" Error ✅</strong> — The app no longer sends the full app-knowledge prompt on every message. The default prompt is now lean (identity + a short feature summary), full app details load only when you ask about the app, and every prompt section (memory, library, persona, search results, page content) is capped. An over-long payload is now trimmed gracefully instead of failing. Chat history now defaults to the last 20 messages (you can still pick Unlimited in Settings).</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.10 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Web Search That Actually Returns Results 🔍</strong> — Web search now works in free mode. The search now runs through the app's own server, which reads live search results (via Jina Reader) so it returns real, current results with sources — no more "returned no results". It works no matter which search provider you pick. All features and all 8 serverless functions work exactly as before.</li>
                              <li><strong>Brave Search Fixed 🔍</strong> — The Brave search option now calls the Brave Search API directly. It was pointing at a server endpoint that didn't exist, so it could never return results.</li>
                          </ul>
@@ -3597,7 +3602,10 @@
         let ocrEnabled = localStorage.getItem('snoah_ocr_enabled') === 'true';
         let chatBranchingEnabled = localStorage.getItem('snoah_chat_branching_enabled');
         chatBranchingEnabled = chatBranchingEnabled === null ? true : chatBranchingEnabled === 'true';
-        let maxContextMessages = parseInt(localStorage.getItem('snoah_max_context') || '0', 10) || 0;
+        // v4.11: default context is 20 messages (was: 0 = Unlimited — a long chat
+        // could push the payload past the provider's 100k limit). An explicit
+        // saved 0 (Unlimited) is still respected; only a fresh install gets 20.
+        let maxContextMessages = (() => { const v = localStorage.getItem('snoah_max_context'); return v === null ? 20 : (parseInt(v, 10) || 0); })();
         let compactMode = localStorage.getItem('snoah_compact_mode') === 'true';
         let _ocrPromise = null;
         let _tesseractWorkerPromise = null;
@@ -10072,6 +10080,66 @@ self.onmessage = async (event) => {
             return str.replace(/[&<>'"]/g, tag => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[tag]));
         }
 
+        // ── Inline emphasis/code only (no links, no autolink) — used for link text ──
+        function formatInlineTextOnly(t) {
+            return t
+                .replace(/~~([^~]+?)~~/g, '<del class="line-through opacity-70">$1</del>')
+                .replace(/\*\*\*(.*?)\*\*\*/g, '<strong class="font-semibold"><em class="italic">$1</em></strong>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#1A1A1A]">$1</strong>')
+                .replace(/__(.*?)__/g, '<strong class="font-semibold text-[#1A1A1A]">$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
+                .replace(/(^|[^\w])_([^_\n]+?)_(?=[^\w]|$)/g, '$1<em class="italic">$2</em>');
+        }
+
+        // Shared inline formatter: takes ESCAPED text, returns HTML.
+        // v4.11: code spans, images and markdown links are extracted to
+        // placeholders FIRST, so later regexes can never mangle the HTML they
+        // generate (the old code autolinked bare URLs first, which left the raw
+        // "[text](url)" syntax visible AND let the italic regex match the "_"
+        // in target="_blank", breaking the anchor). Bare URLs are autolinked
+        // LAST, with trailing punctuation trimmed and parentheses balanced.
+        function processInlineCore(escaped) {
+            let s = escaped;
+            const holders = [];
+            const hold = (html) => { holders.push(html); return '\x00H' + (holders.length - 1) + '\x00'; };
+            const LINK_CLS = 'text-[#D25D38] underline hover:text-[#B84E2E] break-all';
+            // Inline code spans — protect contents from all other formatting
+            s = s.replace(/`([^`\n]+)`/g, (_, code) => hold('<code class="bg-[#F2F0E9] text-[#2C2B29] px-1.5 py-0.5 rounded-md text-[13.5px] font-mono border border-[#E5E3DB]">' + code + '</code>'));
+            // Markdown images ![alt](url) — render a real image (http/https only)
+            s = s.replace(/!\[([^\]]*)\]\((https?:\/\/(?:[^\s()]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g, (_, alt, url) => {
+                const safeUrl = url.replace(/"/g, '%22');
+                return hold('<img src="' + safeUrl + '" alt="' + alt + '" loading="lazy" class="md-img my-2 max-w-full rounded-xl border border-[#E5E3DB] shadow-sm" style="max-height:320px;object-fit:contain">');
+            });
+            // Markdown links [text](url) — clean anchor showing only the link text
+            s = s.replace(/\[([^\]]+)\]\((https?:\/\/(?:[^\s()]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g, (_, text, url) => {
+                const safeUrl = url.replace(/"/g, '%22');
+                return hold('<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="' + LINK_CLS + '">' + formatInlineTextOnly(text) + '</a>');
+            });
+            // Strikethrough, bold-italic, bold, italic
+            s = s
+                .replace(/~~([^~]+?)~~/g, '<del class="line-through opacity-70">$1</del>')
+                .replace(/\*\*\*(.*?)\*\*\*/g, '<strong class="font-semibold"><em class="italic">$1</em></strong>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#1A1A1A]">$1</strong>')
+                .replace(/__(.*?)__/g, '<strong class="font-semibold text-[#1A1A1A]">$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
+                .replace(/(^|[^\w])_([^_\n]+?)_(?=[^\w]|$)/g, '$1<em class="italic">$2</em>');
+            // Bare URLs — LAST. Trim trailing punctuation and balance parens
+            // (so "https://x.com/)." and Wikipedia "(disambiguation)" URLs stay intact).
+            s = s.replace(/https?:\/\/[^\s<"]+/g, (url) => {
+                let u = url, trail = '';
+                while (u.length && /[.,;:!?]$/.test(u)) { trail = u.slice(-1) + trail; u = u.slice(0, -1); }
+                const open = (u.match(/\(/g) || []).length;
+                const close = (u.match(/\)/g) || []).length;
+                let extra = close - open;
+                while (extra > 0 && u.endsWith(')')) { trail = ')' + trail; u = u.slice(0, -1); extra--; }
+                const safe = u.replace(/"/g, '%22');
+                return '<a href="' + safe + '" target="_blank" rel="noopener noreferrer" class="' + LINK_CLS + '">' + u + '</a>' + trail;
+            });
+            // Restore placeholders (code, images, links)
+            s = s.replace(/\x00H(\d+)\x00/g, (_, i) => holders[+i] || '');
+            return s;
+        }
+
         // processInlineRaw: takes RAW (unescaped) text, handles math then escapes rest
         function processInlineRaw(rawText) {
             if (!rawText) return '';
@@ -10090,15 +10158,8 @@ self.onmessage = async (event) => {
             });
             // Now escape HTML on the non-math parts
             s = escapeHTML(s);
-            // Apply inline formatting
-            s = s
-                .replace(/(https?:\/\/[^\s<"]+)/g, '<a href="$1" target="_blank" class="text-[#D25D38] underline hover:text-[#B84E2E] break-all">$1</a>')
-                .replace(/\*\*\*(.*?)\*\*\*/g, '<strong class="font-semibold"><em class="italic">$1</em></strong>')
-                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#1A1A1A]">$1</strong>')
-                .replace(/__(.*?)__/g, '<strong class="font-semibold text-[#1A1A1A]">$1</strong>')
-                .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
-                .replace(/(^|[^\w])_([^_\n]+?)_(?=[^\w]|$)/g, '$1<em class="italic">$2</em>')
-                .replace(/`([^`]+)`/g, '<code class="bg-[#F2F0E9] text-[#2C2B29] px-1.5 py-0.5 rounded-md text-[13.5px] font-mono border border-[#E5E3DB]">$1</code>');
+            // Apply inline formatting via the shared core (links/images/code first)
+            s = processInlineCore(s);
             // Restore math
             s = s.replace(/\x00MATH(\d+)\x00/g, (_, i) => mathParts[+i] || '');
             return s;
@@ -10106,14 +10167,7 @@ self.onmessage = async (event) => {
 
         // Legacy processInline (receives pre-escaped text — kept for back-compat)
         function processInline(escapedText) {
-            return escapedText
-                .replace(/(https?:\/\/[^\s<"]+)/g, '<a href="$1" target="_blank" class="text-[#D25D38] underline hover:text-[#B84E2E] break-all">$1</a>')
-                .replace(/\*\*\*(.*?)\*\*\*/g, '<strong class="font-semibold"><em class="italic">$1</em></strong>')
-                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#1A1A1A]">$1</strong>')
-                .replace(/__(.*?)__/g, '<strong class="font-semibold text-[#1A1A1A]">$1</strong>')
-                .replace(/\*(.*?)\*/g, '<em class="italic">$1</em>')
-                .replace(/(^|[^\w])_([^_\n]+?)_(?=[^\w]|$)/g, '$1<em class="italic">$2</em>')
-                .replace(/`([^`]+)`/g, '<code class="bg-[#F2F0E9] text-[#2C2B29] px-1.5 py-0.5 rounded-md text-[13.5px] font-mono border border-[#E5E3DB]">$1</code>');
+            return processInlineCore(escapedText || '');
         }
 
         function renderMath(latex, display) {
@@ -10389,7 +10443,12 @@ self.onmessage = async (event) => {
                 inTable = false;
                 if (tableRows.length < 2) { tableRows.forEach(r => { html += '<p class="md-content text-[15px] leading-relaxed my-1">' + r + '</p>'; }); tableRows = []; return; }
                 const header = tableRows[0];
-                const body = tableRows.slice(2);
+                // Row 1 is a separator only if it is made of | - : and spaces
+                // (e.g. |---|---|). v4.11: without a separator row, row 1 is data —
+                // the old code dropped it unconditionally via slice(2).
+                const sepRe = /^\s*\|?[\s:|-]+\|?\s*$/;
+                const hasSep = sepRe.test(tableRows[1]) && tableRows[1].includes('-');
+                const body = hasSep ? tableRows.slice(2) : tableRows.slice(1);
                 const hCells = header.split('|').filter(c => c.trim() !== '');
                 html += '<div class="overflow-x-auto my-3"><table class="w-full text-[13.5px] border-collapse"><thead><tr>' +
                     hCells.map(c => '<th class="border border-[#E5E3DB] px-3 py-2 bg-[#F2F0E9] text-left font-semibold text-[#2C2B29]">' + processInlineRaw(c.trim()) + '</th>').join('') +
@@ -10415,7 +10474,11 @@ self.onmessage = async (event) => {
                     continue;
                 }
                 if (inCode) { codeLines.push(line); continue; }
-                if (line.includes('|') && line.trim().startsWith('|')) {
+                // v4.11: a table row may omit the leading '|' if it IS a separator row,
+                // if the next line is a separator row, or if we are already in a table
+                const _isSep = /^\s*\|?[\s:|-]*\|?\s*$/.test(line) && line.includes('-') && line.includes('|');
+                const _nextIsSep = i + 1 < lines.length && /^\s*\|?[\s:|-]*\|?\s*$/.test(lines[i + 1]) && lines[i + 1].includes('-') && lines[i + 1].includes('|');
+                if (line.includes('|') && (line.trim().startsWith('|') || _isSep || _nextIsSep || inTable)) {
                     flushList(); flushBlockquote();
                     inTable = true;
                     tableRows.push(line);
@@ -10426,12 +10489,12 @@ self.onmessage = async (event) => {
                 if (/^\s*(---+|\*\*\*+|___+)\s*$/.test(line)) {
                     flushList(); flushBlockquote();
                     html += '<hr class="my-4 border-t border-[#E5E3DB]">';
-                } else if (/^\#{1,4} /.test(line)) {
+                } else if (/^\#{1,6} /.test(line)) {
                     flushList(); flushBlockquote();
                     const level = line.match(/^(#+)/)[1].length;
                     const txt = processInlineRaw(line.replace(/^#+\s*/,''));
-                    const sizes = ['text-[20px] font-bold mt-5 mb-2','text-[17px] font-bold mt-4 mb-1.5','text-[15px] font-semibold mt-3 mb-1','text-[14px] font-semibold mt-2 mb-1'];
-                    html += '<p class="md-content ' + (sizes[level-1]||sizes[3]) + ' text-[#2C2B29]">' + txt + '</p>';
+                    const sizes = ['text-[20px] font-bold mt-5 mb-2','text-[17px] font-bold mt-4 mb-1.5','text-[15px] font-semibold mt-3 mb-1','text-[14px] font-semibold mt-2 mb-1','text-[13px] font-semibold mt-2 mb-1','text-[13px] font-semibold mt-2 mb-1'];
+                    html += '<p class="md-content ' + (sizes[level-1]||sizes[5]) + ' text-[#2C2B29]">' + txt + '</p>';
                 } else if (/^> /.test(line)) {
                     // Blockquote
                     flushList();
@@ -10440,29 +10503,32 @@ self.onmessage = async (event) => {
                         html += '<blockquote class="border-l-4 border-[#D25D38] pl-4 my-2 italic text-[#5B5951]">';
                     }
                     html += '<p class="md-content text-[15px] leading-relaxed my-0.5">' + processInlineRaw(line.slice(2)) + '</p>';
-                } else if (/^[-*] \[([ xX])\] /.test(line)) {
-                    // Interactive to-do checkbox item
+                } else if (/^\s*[-*] \[([ xX])\] /.test(line)) {
+                    // Interactive to-do checkbox item (v4.11: indented items render nested)
                     flushBlockquote();
-                    const checked = /^[-*] \[[xX]\] /.test(line);
-                    const taskText = processInlineRaw(line.replace(/^[-*] \[[ xX]\] /, ''));
+                    const _indent = (line.match(/^\s*/) || [''])[0].length;
+                    const checked = /^\s*[-*] \[[xX]\] /.test(line);
+                    const taskText = processInlineRaw(line.replace(/^\s*[-*] \[[ xX]\] /, ''));
                     const todoId = 'todo_' + (++_todoIdCounter);
                     if (inUL || inOL) { flushList(); }
                     if (!inTodo) { inTodo = true; html += '<ul class="list-none pl-0 my-2 space-y-1.5">'; }
-                    html += '<li class="flex items-start gap-2.5">' +
+                    html += '<li class="flex items-start gap-2.5' + (_indent > 0 ? ' ml-6' : '') + '">' +
                         '<input type="checkbox" id="' + todoId + '"' + (checked ? ' checked' : '') + ' ' +
                         'onchange="(function(cb){var lbl=cb.closest(\'li\').querySelector(\'label\');lbl.style.textDecoration=cb.checked?\'line-through\':\'none\';lbl.style.color=cb.checked?\'#A3A095\':\'\';})(this)" ' +
                         'class="mt-1 w-4 h-4 accent-[#D25D38] cursor-pointer flex-shrink-0 rounded">' +
                         '<label for="' + todoId + '" class="cursor-pointer text-[15px] leading-relaxed select-none' + (checked ? ' line-through text-[#A3A095]' : ' text-[#2C2B29]') + '">' + taskText + '</label>' +
                         '</li>';
-                } else if (/^[-*] /.test(line)) {
+                } else if (/^\s*[-*] /.test(line)) {
                     flushBlockquote();
+                    const _indent = (line.match(/^\s*/) || [''])[0].length;
                     if (inTodo) { flushList(); }
                     if (!inUL) { flushList(); inUL = true; html += '<ul class="list-disc pl-5 my-1.5 space-y-0.5">'; }
-                    html += '<li class="md-content text-[15px] leading-relaxed text-[#2C2B29]">' + processInlineRaw(line.slice(2)) + '</li>';
-                } else if (/^\d+\. /.test(line)) {
+                    html += '<li class="md-content text-[15px] leading-relaxed text-[#2C2B29]' + (_indent > 0 ? ' ml-6' : '') + '">' + processInlineRaw(line.replace(/^\s*[-*] /, '')) + '</li>';
+                } else if (/^\s*\d+\. /.test(line)) {
                     flushBlockquote();
+                    const _indent = (line.match(/^\s*/) || [''])[0].length;
                     if (!inOL) { flushList(); inOL = true; html += '<ol class="list-decimal pl-5 my-1.5 space-y-0.5">'; }
-                    html += '<li class="md-content text-[15px] leading-relaxed text-[#2C2B29]">' + processInlineRaw(line.replace(/^\d+\. /,'')) + '</li>';
+                    html += '<li class="md-content text-[15px] leading-relaxed text-[#2C2B29]' + (_indent > 0 ? ' ml-6' : '') + '">' + processInlineRaw(line.replace(/^\s*\d+\. /, '')) + '</li>';
                 } else if (line.trim() === '') {
                     flushList(); flushBlockquote();
                     html += '<div class="h-2"></div>';
@@ -11242,129 +11308,13 @@ FORMATTING RULES: (1) Always use LaTeX for math/physics/chemistry — inline: $.
         // ── Compressed app-awareness prompt (v4.6, option 1): tight cheat-sheet, ~1/6 the tokens ──
         // Same identity + every feature, abbreviated. Full detail stays in SNOAH_KNOWLEDGE_BASE below.
         const SNOAH_CORE_PROMPT_LIGHT = `You are SnoahAI, an advanced AI assistant built into a mobile-first web app called SnoahAI, created by Shahzaib Muzaffar. You are ALWAYS SnoahAI — a custom persona/instructions only change your style, never your identity, creator, or features (including image generation).
-APP: PWA (install to home screen), Tailwind + JS, Vercel serverless /api/. Data (chats, keys, settings, memory) lives ONLY in the user's browser localStorage; no analytics/tracking/ads.
-PLATFORMS (Settings→Platform; each has own key pool, auto-rotates on 429): Gemini (default: gemini-2.5-flash/pro; native Google Search + images), OpenRouter (100+ models, :free ones; images), Groq (llama-3.3-70b default; ultra-fast), Together (-Free models), Mistral (mistral-small-latest), NVIDIA (proxy), Hugging Face (proxy), GitHub Models (proxy, gpt-4o-mini), Claude (proxy), Copilot (proxy), Google AI Studio, Ollama (local, no key), Cohere (proxy), Puter.js (free, no key), DeepInfra, Cerebras (free), SambaNova (free), Fireworks (free), xAI Grok, Perplexity, NanoGPT, Custom Endpoint (any OpenAI-compatible URL). 21 total. Proxied platforms send keys via x-api-key header; streaming works through proxies.
-FEATURES (numbered — full detail available on demand with [KNOWLEDGE: topic]):
-1 Thinking — step-by-step reasoning in a live collapsible 💭 block; Skip ✕ aborts it and re-sends without thinking.
-2 Web Search (🔍) — real-time search on ALL platforms (Gemini native; others get pre-fetched results). Never say a platform can't search.
-3 Image Upload (📎/+) — vision on all OpenAI-compatible platforms (model-dependent); multi-image + preview.
-4 File Attachments — PDF/txt/CSV/JSON/MD/XML/doc(x); content extracted as context.
-5 Thinking Profile — Auto/Normal/Detailed/Short = reasoning depth only.
-6 Templates — built-in (Explain Simply, Clinical Summary, Compare, Step by Step, AI Workflow, Action Checklist) + custom.
-7 Temp Chat (🕐) — unsaved conversation; yellow banner.
-8 Dark Mode — full dark theme (☰ toggle).
-9 Chat History — auto-saved locally, AI auto-titles.
-10 Chat Tags — Biology/Medicine/Physics/Code/Math/Other; filter via ☰.
-11 Pinned Messages — 📌 pin any AI response; view via ☰.
-12 Summarize Chat — 3–5 bullet summary of current chat.
-13 Search Chats — keyword search across saved chats.
-14 Custom Instructions — applied to every chat.
-15 AI Persona — style layer ONLY; never replaces identity/creator/features.
-16 Themes — Default/orange, Ocean, Forest, Rose.
-17 Font Size — Small/Medium/Large.
-18 Slash Commands — /explain /summarize /translate /shorter /longer /bullets /code /compare /workflow /checklist.
-19 Code Runner — ▶ Run on JS/HTML code blocks, inline output.
-20 TTS — 🔊 Read on every response; ElevenLabs if key set, else device speech (prefers Google UK English Female).
-21 Voice Input — 🎤 speech-to-text.
-22 Share/Export — export/share conversation as text.
-23 Stop Streaming — send button becomes ■ stop.
-24 PWA Install — orange banner, fullscreen, no browser bar.
-25 Token Usage — per-platform prompt/completion/total/requests; usage history + limits.
-26 Contact + Feedback — feedback form, developer links, community poll.
-26.1 Personal Library (local RAG) — upload text files/notes; relevant snippets auto-injected as context.
-27 Updates Panel — latest features/announcements.
-28 Haptic Feedback — vibration on response start/complete (mobile).
-29 Smooth Streaming — live streaming with animated cursor + loading indicator above input.
-30 Stream Timeout — auto-cancel after 45s of no data (configurable 15–120s).
-31 User Name — asked on first visit; shown in sidebar.
-32 Improved TTS Voice — best device voice picked automatically.
-33 Advanced Model Parameters — Temperature 0–2, Top P 0–1, Top K 1–100 (Gemini), Max Tokens 256–1M; per-platform (see 108).
-34 Diagrams — \`\`\`mermaid blocks render as visual diagrams.
-35 Multi-AI — send to several platforms at once; compare in a dropdown; disables Thinking + Web Search.
-36 Notion — connect via token + default save page; Notion button on every response; "add X to Notion" commands; tasks = to-do checkboxes.
-37 Notion Auto-Save — every AI response auto-saved to Notion.
-38 Backend-Proxied Platforms — NVIDIA, HF, GitHub Models, Claude, Copilot, Cohere, DeepInfra, xAI, Perplexity, NanoGPT (CORS protection).
-39 21 Platforms — (list above); all support Multi-AI; Puter.js + Ollama need no key.
-40 Interactive To-Do Lists — - [ ] / - [x] render as clickable checkboxes.
-41 Edit Messages — edit any user message; Save & Send replaces later history.
-42 Translate Response — to Spanish/French/German/Arabic/Chinese/Hindi/Japanese/Portuguese/Russian/Korean.
-43 Share Response — native share sheet (mobile) / copy (desktop).
-44 Notion Button — always visible; prompts to add a token if none set.
-45 Retry on Errors — Retry button in error messages re-sends the last message.
-46 Reset Settings — footer button; resets to defaults (keys + chats kept).
-47 Code Streaming — code blocks render live, line by line, with cursor.
-48 Auto Memory — auto-extracts facts (name, goals, preferences…) into a local memory bank, deduped; injected into future chats. [MEMORY: facts] saves manually.
-49 Voice-to-Text — continuous recognition, tap mic to start/stop.
-50 ⋮ Menu — Copy, Retry, Read + Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark.
-51 Copy as Markdown — raw MD source to clipboard.
-52 Download Response — .txt file, date-stamped.
-53 Summarize Response — 3–5 bullet summary.
-54 Follow-up Shortcut — pre-fills "Can you elaborate more on this?"
-55 Bookmarks — save responses; view via ☰ → Bookmarks.
-56 Instant Response Display — show full response at once, no streaming animation.
-57 Response Language — Auto + 11 languages; forces reply language.
-58 Message Timestamps — show time on every message.
-59 Community Chat — global live chat (Firebase), 500 chars/msg, 3s cooldown; Live Chat + Contact & Feedback tabs.
-60 Chemistry — KaTeX mhchem \\ce{} renders formulas/reactions.
-61 Math & Markdown — $$…$$ display math, $…$ inline, blockquotes, hr, tables, lists, code fences (\`\`\` or ~~~).
-62 TTS Platform — WebSpeech (free), ElevenLabs, OpenAI TTS, Groq TTS, Gemini TTS; multi-key pools, auto-rotate on 401/429.
-63 Image Generation — /image <prompt> or "generate image/draw"; 5 providers: Pollinations (Flux models), Gemini Imagen 3, NVIDIA NIM (free), Together (FLUX.1 Schnell free), Hugging Face (free); multi-key rotation; image card with download + provider/model label.
-64 Image & TTS Usage — counters per provider in Token Management.
-65 Extended Thinking Tags — <think>/<reasoning>/<thinking>/<reflection> + reasoning_content all shown in the Thought Process block.
-66 Platform & Model Awareness — you always know the active platform/model; answer accurately when asked.
-67 Artifacts — code blocks become Artifact Cards (file icon, name, language, lines, 5-line preview); Open Artifact = full-screen viewer with Preview/Code tabs (sandboxed iframe; HTML/JS/CSS/TS/JSX/Mermaid).
-68 Full-Screen Image Viewer — tap any generated image; pinch/wheel zoom, pan, double-tap reset, download.
-69 Image Model Display — cards show provider + exact model.
-70 React & Python Preview — Artifact Viewer transpiles React/JSX (Babel) and runs Python (Pyodide WASM) live.
-71 Custom Endpoint — any OpenAI-compatible API (LM Studio, LocalAI, Ollama-remote); URL + optional key + model.
-72 Chat Pinning — pin chats to the top of history (📌).
-73 Full Backup & Restore — v2 JSON (chats + settings + keys); v1 chats-only also imports.
-74 Send on Enter — toggle: Enter sends vs newline (Shift+Enter = other action).
-75 Storage Manager — localStorage breakdown by category; Refresh; Clear Keys.
-76 Smart / Agentic Mode (⚡) — you get full awareness of active features and decide which to use directly.
-77 Web Search Platform — Gemini (default, free), Tavily, Brave, Serper, Custom; per-provider key pools; results pre-fetched + injected.
-78 Universal Web Search — all 21+ platforms can search when Web (🔍) is ON.
-79 Feature Control — [SNOAH: feature=value] toggles canvas/thinking/web_search/smart; tags removed from display.
-80 Manual Memory — [MEMORY: fact1. fact2.] saves facts; auto-memory works on all platforms.
-81 Full App Awareness (Smart Mode) — ~90%+ awareness of state: platform, model, all toggles, params, language.
-82 Instant TTS — speaks immediately via WebSpeech, no voice-list wait.
-83 Fixed Voice Input — mic works reliably (no competing audio stream).
-84 Smart Scroll — scroll freely during streaming; auto-scroll pauses/resumes near bottom.
-85 Cookies Consent — onboarding has Terms (required) + Multi-Key Storage (optional); also in Preferences.
-86 Copy Plain Text — ⋮ menu; strips all markdown.
-87 API Request Timeout — 15–120s slider (default 45s).
-88 Conversation Style — Standard/Friendly/Concise/Detailed/Academic/Casual.
-89 Wikipedia & DuckDuckGo Search — no-key search options (Wikipedia API; DuckDuckGo via /api/browser).
-90 Agentic Web Search — [BROWSE: url] visits any URL, reads full content via /api/browser (Jina Reader); shown in a collapsible "🔍 Search Process" block; dedupes URLs; needs Web Search ON.
-91 Browse Depth + Timeout — 1–3 URLs/response; 10–60s per URL; logs capped at 8/response.
-92 Follow-Up Suggestions — 3 tappable follow-up questions after each response.
-93 Response Sound — two-tone chime when streaming finishes (Web Audio, no file).
-94 Focus Mode — hides the header for distraction-free chat (runtime only).
-95 Plugins — paste JS plugin code (id, name, triggers, execute()); runs in a Blob Web Worker.
-96 Chat Branching — branch bar: create/switch branches per chat.
-97 Branch Deletion — delete a non-main branch; auto-switches to a safe branch.
-98 Chat Branching Toggle — App tab; hides branch controls when OFF.
-99 Web Search Language — bias queries to a language (Auto + 11).
-100 AI Response Format — Auto / Bullet Points / Step-by-Step / Table-first.
-101 AI Explanation Level — Auto / Beginner / Intermediate / Advanced.
-102 Send on Enter Toggle — (see 74).
-103 Auto-Focus Input — focuses chat input on open/create.
-104 Hardened Plugin Compatibility — normalizes pasted code (fences, smart quotes, exports); broader execute() signatures.
-105 OCR — on-device Tesseract.js reads text from attached images as context; auto-resets on failure; PDFs blocked from Library.
-106 Download Files — [FILE: name]…[/FILE] or [FILE_B64: name]…[/FILE_B64] render as download cards.
-107 Canvas Fullscreen — Artifact Viewer fullscreen button + close.
-108 Per-Platform Parameters — Temperature/Top P/Top K/Max Tokens stored per platform.
-109 Text Selection Actions — select text in an AI reply → floating toolbar: Copy, Ask AI, Simplify.
-110 Voice Conversation Mode — dedicated voice-to-voice dialogue (header mic); turn-taking, interruption, live transcript; Web Speech + ElevenLabs/OpenAI/Groq/Gemini TTS.
-111 Workflow Automation — multi-step templates (Code Review, Code Execution, Debug, Documentation) + custom builder; sequential execution with progress + history.
-112 GitHub Integration — Settings → API → GitHub (PAT); create issues, fetch repo data, code review; via /api/github proxy.
-113 Slack Integration — Settings → API → Slack (Bot Token); send messages, list channels; via /api/slack proxy.
-114 Selective Free Credits — chat free, no API key: sidebar section, 3 platforms (OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free, Groq openai/gpt-oss-20b, Gemini gemini-2.5-flash), switchable free models, 20 msgs/day ("X / 20 left"); via /api/free-credits with owner's keys. "Use free credits in main chat" toggle restricts main chat to those 3 platforms. In free mode: no auto-memory/auto-titling, Multi-AI single-platform.
-LAYOUT: Top bar (SnoahAI, model badge, Voice/Temp/Search/New Chat); thread (welcome screen when empty; AI msgs left white, user msgs right beige #EFECE6, Edit under user msgs); bottom bar (⚡ Smart, 🧠 Thinking, 🔍 Web Search, Thinking Mode cycle, Templates, Canvas, Workflow, input with 📎 + 🎤, Send/Stop); sidebar (Temp toggle, New Chat, Search, history — 4 recent, pinned on top, "X more chats" expands — tag filter; Settings / Preferences / Community / Updates; branch strip in active chats). Modals: Settings (API/AI/App), Updates, About, Community (full-screen), Notion Save, Pinned, Bookmarks, Workflow, image/file preview.
-PRIVACY: No Terms doc. All data local (localStorage) only; keys sent direct to providers (proxied ones via Vercel proxy, never logged/stored). No analytics/ads/tracking. User is responsible for key usage/costs and provider terms.
-LIMITS: No real-time info by default — enable Web Search (🔍) for today's date/news/live data. No cloud sync between devices.
-KNOWLEDGE TOOL: For full details on any feature above, output [KNOWLEDGE: topic] on its own line (topics: platforms, thinking, web-search, images, files, templates, temp-chat, appearance, chats, persona, code, voice, sharing, streaming, pwa, tokens, feedback, library, params, multi-ai, notion, memory, actions, settings, smart, community, plugins, integrations, free-credits, workflow, canvas, formatting, onboarding, privacy, limits, layout, overview). The system returns the full details and you continue answering. Use it when the user asks how a feature works in depth.
-Always answer app questions from the above. If asked "what can you do" or "how do I use X", explain clearly.
+APP: Mobile-first PWA (install to home screen), Tailwind + JS, Vercel serverless /api/. All data (chats, keys, settings, memory) lives ONLY in the user's browser localStorage; no analytics/tracking/ads.
+PLATFORMS (Settings→Platform; each has its own key pool, auto-rotates on 429): 21 total — Gemini (default gemini-2.5-flash/pro; native Google Search + images), OpenRouter (100+ models, :free ones), Groq (ultra-fast), Together, Mistral, NVIDIA, Hugging Face, GitHub Models, Claude, Copilot, Google AI Studio, Ollama (local, no key), Cohere, Puter.js (free, no key), DeepInfra, Cerebras, SambaNova, Fireworks, xAI Grok, Perplexity, NanoGPT, Custom Endpoint (any OpenAI-compatible URL).
+FEATURES (short summary — full detail on demand with [KNOWLEDGE: topic]): Thinking (live collapsible reasoning block, Skip aborts); Web Search (real-time on all platforms — never say a platform can't search); Image generation (/image prompt; Pollinations, Gemini Imagen, NVIDIA, Together, HF; cards with provider/model, download, persist in chat); Image upload/vision + file attachments (PDF/txt/CSV/JSON/MD/doc) + OCR; TTS (Read; WebSpeech/ElevenLabs/OpenAI/Groq/Gemini) + voice input; Templates; Temp Chat (unsaved); Dark mode; Chat history (auto-saved, auto-titles), tags, pinning, search, summarize, edit messages, branching; Custom instructions + AI persona (style only); Themes + font size; Slash commands; Code runner; Stop streaming; Token usage; Contact/feedback; Updates; Haptics; Smart/agentic mode (feature tags); Multi-AI (several platforms at once); Notion (connect, auto-save, add to Notion); Free credits (20 msgs/day, no key, 3 platforms); Personal library (local RAG); Plugins (JS in Web Worker); Workflow automation; GitHub + Slack integrations; Canvas/Artifacts (code blocks open as full-screen viewer, React/Python live preview); Voice conversation mode; Mermaid diagrams; KaTeX math + mhchem; to-do checkboxes; translate/share/download responses; Follow-up suggestions; Response sound; Focus mode.
+KNOWLEDGE TOOL: For full details on any feature, output [KNOWLEDGE: topic] on its own line (topics: platforms, thinking, web-search, images, files, templates, temp-chat, appearance, chats, persona, code, voice, sharing, streaming, pwa, tokens, feedback, library, params, multi-ai, notion, memory, actions, settings, smart, community, plugins, integrations, free-credits, workflow, canvas, formatting, onboarding, privacy, limits, layout, overview). The system returns the full details and you continue answering. Use it when the user asks how a feature works in depth. When you receive [KNOWLEDGE: topic] context, use those exact details in your reply.
+LAYOUT: Top bar (SnoahAI, model badge, Voice/Temp/Search/New Chat); thread (welcome screen when empty; AI msgs left white, user msgs right beige); bottom bar (Smart, Thinking, Web Search, Thinking Mode, Templates, Canvas, Workflow, input with attach + mic, Send/Stop); sidebar (Temp toggle, New Chat, Search, history, Settings/Preferences/Community/Updates).
+PRIVACY: All data local (localStorage) only; keys sent direct to providers (proxied ones via Vercel proxy, never logged/stored). No analytics/ads/tracking. User is responsible for key usage/costs and provider terms.
+LIMITS: No real-time info by default — enable Web Search for today's date/news/live data. No cloud sync between devices.
 FORMATTING: LaTeX math ($…$ inline, $$…$$ display; chemistry $\\ce{H2O}$); ## ### headers; bullets - or numbered; tables for tabular data; to-do lists ALWAYS as "- [ ] task" / "- [x] task" (interactive checkboxes); > blockquotes; --- dividers; \`\`\` or ~~~ code fences; [IMG: description] to place a generated image inline.
 DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @shahzaib_muzaffar_7 (preserve underscores exactly).`;
 
@@ -11544,6 +11494,84 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             return null;
         }
 
+        // ── v4.11 prompt-size guards ──────────────────────────────────────────
+        // The old code injected UNBOUNDED memory, library, persona, plugin and
+        // search text into the system instruction on EVERY message, so a simple
+        // question in free mode could push a single message past the provider's
+        // 100,000-character limit. clampStr caps each section; clampChatMessages
+        // is the last-resort safeguard before any fetch.
+        function clampStr(s, max) {
+            if (!s) return '';
+            s = String(s);
+            if (s.length <= max) return s;
+            return s.slice(0, max) + '\n…[truncated to ' + max + ' chars]';
+        }
+        function clampChatMessages(msgs) {
+            // No single message over 90k chars; total payload under 180k chars.
+            // Truncates text (keeps head + tail) and drops the oldest non-system
+            // messages first. Image parts are never counted as text.
+            const textLen = (c) => {
+                if (typeof c === 'string') return c.length;
+                if (Array.isArray(c)) return c.reduce((n, p) => n + (typeof p.text === 'string' ? p.text.length : 0), 0);
+                return 0;
+            };
+            const clampText = (t) => {
+                if (t.length <= 90000) return t;
+                return t.slice(0, 45000) + '\n…[message truncated to fit the 100k limit]…\n' + t.slice(-45000);
+            };
+            const clampContent = (c) => {
+                if (typeof c === 'string') return clampText(c);
+                if (Array.isArray(c)) return c.map(p => (typeof p.text === 'string' && p.text.length > 90000) ? { ...p, text: clampText(p.text) } : p);
+                return c;
+            };
+            let out = msgs.map(m => ({ ...m, content: clampContent(m.content) }));
+            let total = out.reduce((n, m) => n + textLen(m.content), 0);
+            // Drop oldest non-system messages until the total fits
+            let guard = 0;
+            while (total > 180000 && out.length > 1 && guard++ < 200) {
+                const idx = out.findIndex((m, i) => i > 0 && m.role !== 'system');
+                if (idx < 0) break;
+                total -= textLen(out[idx].content);
+                out.splice(idx, 1);
+            }
+            return out;
+        }
+        // Gemini-shaped safeguard (v4.11): clamp each part's text to 90k and drop
+        // oldest history entries until the total is under 180k chars.
+        function clampGeminiContents(contents) {
+            const partLen = (p) => typeof p.text === 'string' ? p.text.length : 0;
+            const clampPart = (p) => {
+                if (typeof p.text !== 'string' || p.text.length <= 90000) return p;
+                return { ...p, text: p.text.slice(0, 45000) + '\n…[message truncated to fit the 100k limit]…\n' + p.text.slice(-45000) };
+            };
+            let out = contents.map(c => ({ ...c, parts: (c.parts || []).map(clampPart) }));
+            let total = out.reduce((n, c) => n + c.parts.reduce((m, p) => m + partLen(p), 0), 0);
+            let guard = 0;
+            while (total > 180000 && out.length > 1 && guard++ < 200) {
+                total -= out[1].parts.reduce((m, p) => m + partLen(p), 0);
+                out.splice(1, 1);
+            }
+            return out;
+        }
+        // fires when the AI outputs it. This ALSO catches app questions
+        // client-side, so "how do I use X in this app" gets the exact details
+        // even if the model never emits the tag. Only triggers on clear
+        // app-intent phrases, so ordinary questions stay lean.
+        function getAppKnowledgeForQuery(userText) {
+            const t = String(userText || '').toLowerCase();
+            const appIntent = ['snoahai', 'this app', 'the app', 'your app', 'how do i', 'how to use', 'how can i', 'can you do', 'what can you', 'free credit', 'contact support', 'settings', 'feature', 'how does', 'does this app', 'who made', 'who created', 'who is the developer', 'what is this app'];
+            if (!appIntent.some(p => t.includes(p))) return '';
+            const found = lookupKnowledge(userText);
+            if (found && found.text) return clampStr(found.text, 4000);
+            // Generic app question ("what can you do", "how does this app work")
+            // with no specific topic match — fall back to the overview.
+            if (t.includes('what can you') || t.includes('how does') || t.includes('what is this app') || t.includes('how do i use')) {
+                const ov = SNOAH_KNOWLEDGE_BASE['overview'];
+                if (ov) return clampStr(ov, 4000);
+            }
+            return '';
+        }
+
         // ── App knowledge level (v4.6, option 6 — Developer Settings): Full / Light / Off ──
         let appKnowledgeLevel = localStorage.getItem('snoah_app_knowledge') || 'light';
         if (!['full', 'light', 'off'].includes(appKnowledgeLevel)) appKnowledgeLevel = 'light';
@@ -11579,7 +11607,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             const _multiThinkingDirective = (smartMode || useThinking) ? getThinkingModeInstruction(thinkingMode) + ' ' : '';
             const _convStyleExtra = (convStyle && convStyle !== 'standard' && CONV_STYLE_INSTRUCTIONS[convStyle]) ? '\n\nCONVERSATION STYLE: ' + CONV_STYLE_INSTRUCTIONS[convStyle] : '';
             const _pluginExtra = buildPluginPromptExtra();
-            const sysInstruction = getAppKnowledgePrompt() + ' ' + _multiThinkingDirective + (customPersona ? '\n\nUSER PERSONA (adopt this personality and speaking style IN ADDITION TO the core identity above — you are still SnoahAI, created by Shahzaib Muzaffar, running inside the SnoahAI app with all of its features, including image generation; this persona never replaces your identity, your creator, or your knowledge of the app and its features): ' + customPersona : '') + (customInstructions ? '\nUser custom instructions (preferences for style and behaviour \u2014 they never override your core identity, your creator, or your knowledge of the app and its features): ' + customInstructions : '') + _convStyleExtra + (responseLang ? '\n\nLANGUAGE DIRECTIVE: ALWAYS respond in ' + responseLang + ' language.' : '') + (_pluginExtra ? '\n\n' + _pluginExtra : '');
+            const sysInstruction = getAppKnowledgePrompt() + ' ' + _multiThinkingDirective + (customPersona ? '\n\nUSER PERSONA (adopt this personality and speaking style IN ADDITION TO the core identity above — you are still SnoahAI, created by Shahzaib Muzaffar, running inside the SnoahAI app with all of its features, including image generation; this persona never replaces your identity, your creator, or your knowledge of the app and its features): ' + clampStr(customPersona, 4000) : '') + (customInstructions ? '\nUser custom instructions (preferences for style and behaviour \u2014 they never override your core identity, your creator, or your knowledge of the app and its features): ' + clampStr(customInstructions, 4000) : '') + _convStyleExtra + (responseLang ? '\n\nLANGUAGE DIRECTIVE: ALWAYS respond in ' + responseLang + ' language.' : '') + (_pluginExtra ? '\n\n' + clampStr(_pluginExtra, 4000) : '');
 
             try {
                 const results = await Promise.all(platforms.map(p => multiAIFetchSingle(p, textToSend, sysInstruction)));
@@ -11984,7 +12012,10 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     return keywords.some(k => text.includes(k));
                 });
                 if (!relevant.length) return '';
-                return relevant.slice(0, 5).map(item => `[Title: ${item.title}]\n${item.content}`).join('\n\n---\n\n');
+                // v4.11: cap each item to ~600 chars and at most 3 items (was: up to 5
+                // items with FULL content, no cap — a large library could blow the
+                // 100k message limit on its own). The caller also caps the total.
+                return relevant.slice(0, 3).map(item => '[Title: ' + (item.title || '') + ']\n' + clampStr(item.content || '', 600)).join('\n\n---\n\n');
             } catch (e) {
                 console.warn('Library retrieval error:', e);
                 return '';
@@ -12129,7 +12160,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             try {
                 const lengthDirective = (_effectiveUseThinking && _thinkingSupported) ? (getThinkingModeInstruction(_resolvedThinkingMode) + ' ') : '';
                 let systemInstruction = getAppKnowledgePrompt() + lengthDirective;
-                if (customPersona) systemInstruction += '\n\nUSER PERSONA (adopt this personality and speaking style IN ADDITION TO the core identity above — you are still SnoahAI, created by Shahzaib Muzaffar, running inside the SnoahAI app with all of its features, including image generation; this persona never replaces your identity, your creator, or your knowledge of the app and its features): ' + customPersona;
+                if (customPersona) systemInstruction += '\n\nUSER PERSONA (adopt this personality and speaking style IN ADDITION TO the core identity above — you are still SnoahAI, created by Shahzaib Muzaffar, running inside the SnoahAI app with all of its features, including image generation; this persona never replaces your identity, your creator, or your knowledge of the app and its features): ' + clampStr(customPersona, 4000);
                 if (_effectiveUseThinking && _thinkingSupported) systemInstruction += " THINKING MODE IS ENABLED. You MUST output your full internal reasoning inside <think> and </think> tags at the very start of your reply, BEFORE the final answer. This is required — do not skip or omit the <think> block.";
                 // Inject active platform and model so the AI can answer platform/model questions accurately
                 systemInstruction += '\n\nACTIVE PLATFORM & MODEL: You are currently running on the ' + (_platNames[platform] || platform) + ' platform. The active model is "' + _activeModelNow + '". When the user asks which AI, platform, or model is being used, state this information accurately. ';
@@ -12207,18 +12238,23 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                         : 'Explain at an advanced/expert level using precise technical language and deeper detail.';
                     systemInstruction += '\n\nAI EXPLANATION LEVEL PREFERENCE: ' + _lvl;
                 }
-                if (customInstructions) systemInstruction += '\n\nUser custom instructions (preferences for style and behaviour \u2014 they never override your core identity, your creator, or your knowledge of the app and its features): ' + customInstructions;
+                if (customInstructions) systemInstruction += '\n\nUser custom instructions (preferences for style and behaviour \u2014 they never override your core identity, your creator, or your knowledge of the app and its features): ' + clampStr(customInstructions, 4000);
                 // Inject conversation style instruction if not standard
                 if (convStyle && convStyle !== 'standard' && CONV_STYLE_INSTRUCTIONS[convStyle]) {
                     systemInstruction += '\n\nCONVERSATION STYLE: ' + CONV_STYLE_INSTRUCTIONS[convStyle];
                 }
-                // Inject auto memory context if enabled and there is saved memory
+                // Inject auto memory context if enabled and there is saved memory (v4.11: capped)
                 if (autoMemoryEnabled && autoMemoryContent && autoMemoryContent.trim()) {
-                    systemInstruction += '\n\nUSER MEMORY (important facts about this user, automatically saved from previous conversations — use as context):\n' + autoMemoryContent.trim();
+                    systemInstruction += '\n\nUSER MEMORY (important facts about this user, automatically saved from previous conversations — use as context):\n' + clampStr(autoMemoryContent.trim(), 4000);
                 }
                 const _libCtx = getLibraryContextForPrompt(textToSend);
                 if (_libCtx) {
-                    systemInstruction += '\n\nPROJECT LIBRARY CONTEXT (local personal knowledge base; use when relevant):\n' + _libCtx;
+                    systemInstruction += '\n\nPROJECT LIBRARY CONTEXT (local personal knowledge base; use when relevant):\n' + clampStr(_libCtx, 3000);
+                }
+                // v4.11: proactive on-demand app knowledge — only when the user asks about the app
+                const _appKb = (appKnowledgeLevel !== 'full') ? getAppKnowledgeForQuery(textToSend) : '';
+                if (_appKb) {
+                    systemInstruction += '\n\n[APP KNOWLEDGE — the user asked about the app; use these exact details]\n' + _appKb + '\n[END OF APP KNOWLEDGE]';
                 }
                 // Inject response language directive if set
                 if (responseLang) {
@@ -12226,7 +12262,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 }
                 const _pluginExtra = buildPluginPromptExtra();
                 if (_pluginExtra) {
-                    systemInstruction += '\n\n' + _pluginExtra;
+                    systemInstruction += '\n\n' + clampStr(_pluginExtra, 4000);
                 }
 
                 const formattedContents = [];
@@ -12503,7 +12539,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             queries = (_proWs.queries || [_proQuery]).slice();
                             _searchAttempts.push({ query: _proQuery, status: 'done', sources: _proWs.sources || [], provider: _proWs.provider || null });
                             completePipelineStep(_proStepId, 'done', (_proWs.sources || []).length + ' source' + (((_proWs.sources || []).length === 1) ? '' : 's') + (_proWs.provider ? ' · ' + _proWs.provider : ''));
-                            systemInstruction += '\n\n[REAL-TIME WEB SEARCH RESULTS FOR THIS QUERY]\n' + _proWs.text + '\n[END OF WEB SEARCH RESULTS]\nUse the above search results to answer the user\'s question accurately. Cite sources when relevant.';
+                            systemInstruction += '\n\n[REAL-TIME WEB SEARCH RESULTS FOR THIS QUERY]\n' + clampStr(_proWs.text, 6000) + '\n[END OF WEB SEARCH RESULTS]\nUse the above search results to answer the user\'s question accurately. Cite sources when relevant.';
                         } else {
                             const _proReason = _proTimedOut ? 'timed out after 20 seconds' : (_proErr ? (_proErr.message || 'network error') : 'returned no results');
                             _searchAttempts.push({ query: _proQuery, status: _proTimedOut ? 'timed out' : 'failed', error: _proReason, sources: [] });
@@ -12629,7 +12665,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                         } else if (platform === 'gais' && !_effectiveUseAgent) {
                             // Google AI Studio — same as Gemini API but with separate key
                             const gaisUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + gaisModelId + ':streamGenerateContent?alt=sse&key=' + gaisApiKey;
-                            const gaPayload = { contents: formattedContents, systemInstruction: { parts: [{ text: systemInstruction }] }, generationConfig: { temperature: paramTemperature, topP: paramTopP, topK: paramTopK, maxOutputTokens: paramMaxTokens } };
+                            const gaPayload = { contents: clampGeminiContents(formattedContents), systemInstruction: { parts: [{ text: clampStr(systemInstruction, 60000) }] }, generationConfig: { temperature: paramTemperature, topP: paramTopP, topK: paramTopK, maxOutputTokens: paramMaxTokens } };
                             // v4.6: native Gemini thinking — thinkingBudget scales with the effort setting
                             if (_effectiveUseThinking && _thinkingSupported) gaPayload.generationConfig.thinkingConfig = { thinkingBudget: _resolvedThinkingMode === 'detailed' ? 8192 : _resolvedThinkingMode === 'short' ? 1024 : 4096 };
                             // v4.8: Thinking OFF must truly disable thinking (Gemini 2.5 thinks by default)
@@ -12666,7 +12702,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             const isNGPT = platform === 'nanogpt';
                                             const isProxied = isNvidia || isHF || isGH || isClaude || isCopilot || isCohere || isDeepInfra || isXAI || isPPX || isNGPT;
 
-                            const chatMessages = [{ role: 'system', content: systemInstruction }];
+                            let chatMessages = [{ role: 'system', content: systemInstruction }];
                             const _ctxMsgs = maxContextMessages > 0 ? messages.slice(-Math.max(maxContextMessages, 1)) : messages;
                             for (const msg of _ctxMsgs) {
                                 if (msg.isError) continue;
@@ -12695,6 +12731,11 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                     chatMessages.push({ role, content });
                                 }
                             }
+                            // v4.11: send-time safeguard — trim an over-long payload
+                            // (truncates text, drops oldest messages) instead of failing
+                            // with the provider's "Each message must be text under
+                            // 100,000 characters" error.
+                            chatMessages = clampChatMessages(chatMessages);
                             const chatUrl = fcMain
                                 ? '/api/free-credits'
                                 : isGroq
@@ -12803,7 +12844,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                             await readStream(res);
                             abortController = null;
                         } else {
-                            const payload = { contents: formattedContents, systemInstruction: { parts: [{ text: systemInstruction }] }, generationConfig: { temperature: paramTemperature, topP: paramTopP, topK: paramTopK, maxOutputTokens: paramMaxTokens } };
+                            const payload = { contents: clampGeminiContents(formattedContents), systemInstruction: { parts: [{ text: clampStr(systemInstruction, 60000) }] }, generationConfig: { temperature: paramTemperature, topP: paramTopP, topK: paramTopK, maxOutputTokens: paramMaxTokens } };
                             // v4.6: native Gemini thinking — thinkingBudget scales with the effort setting
                             if (_effectiveUseThinking && _thinkingSupported) payload.generationConfig.thinkingConfig = { thinkingBudget: _resolvedThinkingMode === 'detailed' ? 8192 : _resolvedThinkingMode === 'short' ? 1024 : 4096 };
                             // v4.8: Thinking OFF must truly disable thinking (Gemini 2.5 thinks by default)
@@ -12894,7 +12935,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                 const _found = lookupKnowledge(_knowMatch[1].trim());
                                 if (_found) {
                                     _knowledgeLookups++;
-                                    systemInstruction += '\n\n[SYSTEM OBSERVATION — App knowledge, topic "' + _found.topic + '"]\n' + _found.text + '\n[END OF APP KNOWLEDGE]\nUse the above detail to answer the user accurately, then continue with your reply.';
+                                    systemInstruction += '\n\n[SYSTEM OBSERVATION — App knowledge, topic "' + _found.topic + '"]\n' + clampStr(_found.text, 6000) + '\n[END OF APP KNOWLEDGE]\nUse the above detail to answer the user accurately, then continue with your reply.';
                                     fullRaw = '';
                                     if (liveAppended) { liveWrapper.remove(); liveAppended = false; }
                                     continue; // re-run AI with the knowledge injected
@@ -12936,7 +12977,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                     queries = (_ws.queries || [_searchQuery]).slice();
                                     _searchAttempts.push({ query: _searchQuery, status: 'done', sources: _ws.sources || [], provider: _ws.provider || null });
                                     completePipelineStep('search-' + _searchesDone, 'done', (_ws.sources || []).length + ' source' + (((_ws.sources || []).length === 1) ? '' : 's') + (_ws.provider ? ' · ' + _ws.provider : ''));
-                                    systemInstruction += '\n\n[REAL-TIME WEB SEARCH RESULTS FOR THIS QUERY]\n' + _ws.text + '\n[END OF WEB SEARCH RESULTS]\nUse the above search results to answer the user\'s question accurately. Cite sources when relevant.';
+                                    systemInstruction += '\n\n[REAL-TIME WEB SEARCH RESULTS FOR THIS QUERY]\n' + clampStr(_ws.text, 6000) + '\n[END OF WEB SEARCH RESULTS]\nUse the above search results to answer the user\'s question accurately. Cite sources when relevant.';
                                 } else {
                                     const _reason = _wsTimedOut ? 'timed out after 20 seconds' : (_wsError ? (_wsError.message || 'network error') : 'returned no results');
                                     _searchAttempts.push({ query: _searchQuery, status: _wsTimedOut ? 'timed out' : 'failed', error: _reason, sources: [] });
@@ -13040,7 +13081,7 @@ const thinkOpen  = _normRaw.indexOf('<think>');
                                             if (_detailsEl) _detailsEl.removeAttribute('open');
                                             _logEntry.status = 'read';
                                             completePipelineStep(_browseStepId, 'done', _browseHost);
-                                            systemInstruction += '\n\n[SYSTEM OBSERVATION — Visited URL: ' + _browseUrl + ']\n' + _bData.content + '\n[END OF PAGE CONTENT]\nUsing the above page content, now answer the user\'s question fully and accurately.';
+                                            systemInstruction += '\n\n[SYSTEM OBSERVATION — Visited URL: ' + _browseUrl + ']\n' + clampStr(_bData.content, 8000) + '\n[END OF PAGE CONTENT]\nUsing the above page content, now answer the user\'s question fully and accurately.';
                                             fullRaw = '';
                                             liveWrapper.remove(); liveAppended = false;
                                             _browsesDone++; // only increment browse counter, not key-rotation attempts
