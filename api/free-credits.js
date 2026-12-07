@@ -248,6 +248,9 @@ function clampNumber(v, fallback, min, max) {
 }
 
 function safeUpstreamMessage(data, fallback) {
+  // v4.16: some providers (Gemini's OpenAI-compatible endpoint) wrap the
+  // error in an array: [{error: {...}}]. Unwrap it first.
+  if (Array.isArray(data) && data.length > 0) data = data[0];
   if (data && typeof data === 'object') {
     const err = data.error;
     if (typeof err === 'string' && err) return err.slice(0, 300);
@@ -375,9 +378,13 @@ export default async function handler(req, res) {
     // return thinking (the client sets these when Thinking is ON; previously
     // they were dropped here, so free-mode reasoning models returned no
     // reasoning and the app wrongly reported that the model did not think).
-    ...(body.include_reasoning === true ? { include_reasoning: true } : {}),
-    ...(typeof body.reasoning_effort === 'string' ? { reasoning_effort: body.reasoning_effort } : {}),
-    ...(body.reasoning && typeof body.reasoning === 'object' ? { reasoning: body.reasoning } : {}),
+    // v4.16: reasoning params are provider-specific — forwarding
+    // include_reasoning to Gemini made Google reject the request with a 400
+    // ("Unknown name include_reasoning"). OpenRouter gets include_reasoning +
+    // reasoning {effort}; Groq gets reasoning_effort only; Gemini gets none.
+    ...(platform === 'openrouter' && body.include_reasoning === true ? { include_reasoning: true } : {}),
+    ...(platform === 'groq' && typeof body.reasoning_effort === 'string' ? { reasoning_effort: body.reasoning_effort } : {}),
+    ...(platform === 'openrouter' && body.reasoning && typeof body.reasoning === 'object' ? { reasoning: body.reasoning } : {}),
   };
 
   countUse(deviceId, ip);
@@ -399,6 +406,14 @@ export default async function handler(req, res) {
     });
 
     if (upstreamBody.stream) {
+      // v4.16: never pipe an upstream error body into the SSE stream — a
+      // 400 from the provider used to reach the client as raw JSON, which
+      // the app then dumped into the chat. Return a clean JSON error instead.
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        console.error(`Free Credits ${platform}/${model} upstream ${response.status}`);
+        return res.status(response.status).json({ error: safeUpstreamMessage(errData, 'The AI platform returned an error. Please try again.') });
+      }
       res.writeHead(response.status, {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
