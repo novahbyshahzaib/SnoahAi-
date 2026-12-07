@@ -204,6 +204,27 @@
         .img-card-reveal { animation: imgCardReveal .45s cubic-bezier(.22,.8,.35,1) both; }
         .img-card { transition: transform .25s ease, box-shadow .25s ease; }
         .img-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.10); }
+        /* v4.14: richer image card — gradient border sweeps in on arrival then
+           settles to a neutral border, twinkling sparkles, a "Generated" badge
+           that pops in, a soft glow pulse, and a footer that slides up after
+           the image. Loading state gets bouncing dots + a subtitle. */
+        @keyframes imgCardBorderSweep { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        @keyframes imgCardFrameSettle { from { opacity: 0; } to { opacity: 1; } }
+        .img-card-frame { position: relative; border-radius: 22px; padding: 2px; background: linear-gradient(110deg, #F472B6, #A78BFA, #60A5FA, #34D399, #FBBF24, #F472B6); background-size: 200% 200%; animation: imgCardBorderSweep 2.2s ease-out both; }
+        .img-card-frame::after { content: ''; position: absolute; inset: 0; border-radius: 22px; background: #E5E3DB; opacity: 0; animation: imgCardFrameSettle .8s 1.6s ease-out both; pointer-events: none; }
+        .img-card-frame .img-card { position: relative; z-index: 1; border: none; border-radius: 20px; margin: 0; }
+        @keyframes imgCardGlow { 0% { box-shadow: 0 0 0 0 rgba(244,114,182,.35), 0 2px 20px -3px rgba(0,0,0,.08); } 60% { box-shadow: 0 0 24px 2px rgba(167,139,250,.28), 0 8px 24px rgba(0,0,0,.10); } 100% { box-shadow: 0 2px 20px -3px rgba(0,0,0,.08); } }
+        .img-card-glow { animation: imgCardGlow 1.4s ease-out both; }
+        @keyframes imgCardSparkle { 0%,100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+        .img-card-sparkle { position: absolute; color: #FDE68A; text-shadow: 0 0 6px rgba(251,191,36,.9); animation: imgCardSparkle 1.8s ease-in-out infinite; pointer-events: none; z-index: 2; }
+        @keyframes imgCardFooterUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .img-card-footer { animation: imgCardFooterUp .5s .25s cubic-bezier(.22,.8,.35,1) both; }
+        @keyframes imgCardBadgePop { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+        .img-card-badge { animation: imgCardBadgePop .4s .15s cubic-bezier(.22,.8,.35,1) both; }
+        @keyframes imgCardDots { 0%,80%,100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+        .img-card-dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #D25D38; animation: imgCardDots 1.2s ease-in-out infinite; }
+        .img-card-dots span:nth-child(2) { animation-delay: .15s; }
+        .img-card-dots span:nth-child(3) { animation-delay: .3s; }
         /* v4.7: Effort slider (range 0–3: Auto / Short / Normal / Detailed) */
         .effort-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px; background: linear-gradient(to right, #D25D38 var(--effort-fill, 0%), #EAE8E0 var(--effort-fill, 0%)); outline: none; cursor: pointer; }
         .effort-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 10px; background: #fff; border: 2px solid #E5E3DB; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: pointer; }
@@ -218,7 +239,7 @@
         }
         /* Reduced motion: calm, static indicators */
         @media (prefers-reduced-motion: reduce) {
-            .streaming-cursor, #streaming-bar-indicator .bar-inner, .is-streaming::after, .thinking-active .thinking-label, .thinking-active .thinking-dots, .thinking-active, .img-card-reveal, .img-card-loading::after, .stream-tail { animation: none !important; }
+            .streaming-cursor, #streaming-bar-indicator .bar-inner, .is-streaming::after, .thinking-active .thinking-label, .thinking-active .thinking-dots, .thinking-active, .img-card-reveal, .img-card-loading::after, .stream-tail, .img-card-frame, .img-card-frame::after, .img-card-glow, .img-card-sparkle, .img-card-footer, .img-card-badge, .img-card-dots span { animation: none !important; }
             .img-card:hover { transform: none; box-shadow: none; }
             .streaming-cursor { background: #D25D38; box-shadow: none; }
             .streaming-cursor::after { display: none; }
@@ -671,7 +692,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.13</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.14</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -1895,7 +1916,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.13</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.14</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2105,27 +2126,40 @@
                         <!-- Streaming progress bar -->
                         <div id="streaming-bar-indicator" class="hidden"><div class="bar-inner"></div></div>
                         
-                        <!-- Toggle Buttons -->
-                        <div class="flex items-center gap-1.5 px-3 pt-3 pb-1.5 border-b border-[#F2F0E9] bg-white flex-wrap">
-                            <button id="btn-smart" onclick="toggleSmartMode()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                <i data-lucide="zap" class="w-3.5 h-3.5"></i> Smart
-                            </button>
-                            <button id="btn-thinking" onclick="toggleFeature('thinking')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                <i data-lucide="brain" class="w-3.5 h-3.5"></i> Thinking
-                            </button>
-                            <button id="btn-agent" onclick="toggleFeature('agent')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                <i data-lucide="search" class="w-3.5 h-3.5"></i> Web
-                            </button>
-                            <button id="btn-length" onclick="toggleEffortPopover(event)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                <i data-lucide="brain" class="w-3.5 h-3.5"></i> <span id="thinking-mode-label">Auto</span>
-                            </button>
-                            <button onclick="openTemplatesModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Templates
-                            </button>
-                            <button id="btn-canvas" onclick="toggleCanvasMode()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                <i data-lucide="layout-panel-right" class="w-3.5 h-3.5"></i> Canvas
-                            </button>
+                        <!-- Toggle Buttons — v4.14: grouped into AI / Think / Tools with dividers, so the bar reads cleanly instead of one flat row -->
+                        <div class="flex items-center gap-2 px-3 pt-3 pb-1.5 border-b border-[#F2F0E9] bg-white flex-wrap">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] font-bold uppercase tracking-widest text-[#C5C3BB] select-none">AI</span>
+                                <button id="btn-smart" onclick="toggleSmartMode()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
+                                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Smart
+                                </button>
+                            </div>
+                            <div class="w-px h-5 bg-[#E5E3DB] shrink-0"></div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] font-bold uppercase tracking-widest text-[#C5C3BB] select-none">Think</span>
+                                <button id="btn-thinking" onclick="toggleFeature('thinking')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
+                                    <i data-lucide="brain" class="w-3.5 h-3.5"></i> Thinking
+                                </button>
+                                <button id="btn-length" onclick="toggleEffortPopover(event)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
+                                    <i data-lucide="brain" class="w-3.5 h-3.5"></i> <span id="thinking-mode-label">Auto</span>
+                                </button>
+                            </div>
+                            <div class="w-px h-5 bg-[#E5E3DB] shrink-0"></div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] font-bold uppercase tracking-widest text-[#C5C3BB] select-none">Tools</span>
+                                <button id="btn-agent" onclick="toggleFeature('agent')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
+                                    <i data-lucide="search" class="w-3.5 h-3.5"></i> Web
+                                </button>
+                                <button id="btn-canvas" onclick="toggleCanvasMode()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
+                                    <i data-lucide="layout-panel-right" class="w-3.5 h-3.5"></i> Canvas
+                                </button>
+                                <button onclick="openTemplatesModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
+                                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Templates
+                                </button>
+                            </div>
                         </div>
+                        <!-- Smart live hint — v4.14: what Smart will do for the text being typed (Smart ON only) -->
+                        <div id="smart-hint" class="hidden px-3 pt-1.5 pb-1.5 bg-[#FFFBEB] border-b border-[#FDE68A] text-[11px] leading-relaxed text-[#92400E]"></div>
 
                         <!-- Multi-Image Preview Strip -->
                         <div id="image-preview-container" class="hidden px-3 pt-2 pb-1.5 border-b border-[#F2F0E9] bg-white">
@@ -2405,7 +2439,7 @@
                     <div class="text-center space-y-2">
                         <div class="w-14 h-14 rounded-2xl bg-[#D25D38] text-white flex items-center justify-center font-bold text-xl shadow-md mx-auto">S</div>
                         <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI</h3>
-                        <p class="text-[12px] text-[#A3A095]">Version 4.1.3 &middot; Built by Shahzaib Muzaffar</p>
+                        <p class="text-[12px] text-[#A3A095]">Version 4.1.4 &middot; Built by Shahzaib Muzaffar</p>
                     </div>
 
                     <div>
@@ -2732,12 +2766,19 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.13</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.14</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.13</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.14</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Free Credits Now Follow Your Device 🔒</strong> — The 20 free messages a day now follow the device, not the browser. Clearing storage, switching browsers, or deleting the account no longer restores the limit — the server recognises the device and enforces it. There is also spam and bot protection: rate limits, burst limits, and repeated-message detection. (Honest note: no web-only system is 100% unbreakable without accounts — a determined user can spoof a fingerprint or use a VPN — but casual abuse is now much harder.)</li>
+                             <li><strong>Smart Mode Is Actually Smart Now ⚡</strong> — Smart now really analyses each question before answering: it switches on web search for live/current questions, thinking (with the right effort) for questions that need reasoning, and canvas for code and building — and it shows you what it decided and why, right under your message and while you type. Your own toggles always win.</li>
+                             <li><strong>Livelier Image Cards 🖼️</strong> — Generated images now arrive with a gradient border that sweeps in and settles, twinkling sparkles, a "Generated" badge that pops in, a soft glow, and a footer that slides up. The "Generating image…" card is livelier too, with bouncing dots.</li>
+                             <li><strong>Cleaner Text Bar ⌨️</strong> — The toolbar under the input is now grouped into AI / Think / Tools with dividers, so the features are organised and easy to find instead of one flat row.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.13 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>No More Rainbow Border 🌈</strong> — The rainbow border around the message bubble while streaming is gone. The newest words still shimmer in rainbow colours as they arrive — that part stays exactly as you liked it.</li>
                              <li><strong>Thinking Now Works on Every Reasoning Model 🧠</strong> — Thinking is now captured from every format models use: OpenRouter reasoning fields, DeepSeek-style reasoning content, Gemini thought parts, and &lt;think&gt; tags in the reply. The "this model did not use thinking" message now only appears when a model genuinely produced no thinking in any of these formats. Free-mode reasoning is also fixed — the app now actually asks OpenRouter/Groq for the reasoning instead of dropping that request.</li>
                              <li><strong>No More Duplicate Thinking 🧠</strong> — When a model thinks twice in one reply, both thinking blocks now go into the Thought Process section. Raw &lt;think&gt; tags never show in the answer any more.</li>
@@ -3597,6 +3638,9 @@
         let useThinking = false;
         let useAgent = false;
         let smartMode = false;
+        // v4.14: client-side send throttle (spam protection) — timestamps of
+        // recent sends; more than 5 in 5s is bot-like and is slowed down.
+        let _sendStamps = [];
         let webSearchPlatform = localStorage.getItem('snoah_websearch_platform') || 'gemini';
         let webSearchResultLimit = Math.min(10, Math.max(3, parseInt(localStorage.getItem('snoah_websearch_limit') || '5', 10) || 5));
         let webSearchLanguage = localStorage.getItem('snoah_websearch_lang') || 'auto';
@@ -4166,19 +4210,183 @@
             fcUpdateMainChip();
         });
 
+        // ── v4.14: DEVICE FINGERPRINT + REDUNDANT STORAGE ──────────────
+        // The 20/day free limit follows the DEVICE, not the browser profile.
+        // The fingerprint is built from device-level signals (screen, timezone,
+        // hardware, GPU) that do not change when the user clears storage,
+        // switches browsers, or deletes the account — so the same device
+        // recomputes the same id and the server still enforces its 20/day.
+        // The id is also stored redundantly (localStorage + cookie + IndexedDB)
+        // so clearing any one store does not lose it. Honest limit: a
+        // determined user can spoof signals or change IP/VPN; this stops
+        // casual abuse, it is not bulletproof without accounts.
+        function snoahCyrb53(str, seed) {
+            let h1 = 0xdeadbeef ^ (seed || 0), h2 = 0x41c6ce57 ^ (seed || 0);
+            for (let i = 0, ch; i < str.length; i++) {
+                ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+        }
+        function snoahGetCookie(name) {
+            try {
+                const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
+                return m ? decodeURIComponent(m[1]) : null;
+            } catch (e) { return null; }
+        }
+        function snoahSetCookie(name, value, days) {
+            try {
+                const d = new Date();
+                d.setTime(d.getTime() + (days || 365) * 24 * 60 * 60 * 1000);
+                document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + d.toUTCString() + '; path=/; SameSite=Lax';
+            } catch (e) {}
+        }
+        function computeDeviceFingerprint() {
+            try {
+                const parts = [];
+                const scr = window.screen || {};
+                parts.push('scr:' + (scr.width || 0) + 'x' + (scr.height || 0) + 'x' + (scr.colorDepth || 0));
+                parts.push('tz:' + (new Date().getTimezoneOffset()) + ':' + (Intl.DateTimeFormat().resolvedOptions().timeZone || ''));
+                parts.push('lang:' + (navigator.language || '') + ':' + ((navigator.languages || []).join(',')));
+                parts.push('plat:' + (navigator.platform || ''));
+                parts.push('hw:' + (navigator.hardwareConcurrency || 0) + ':' + (navigator.deviceMemory || 0) + ':' + (navigator.maxTouchPoints || 0));
+                try {
+                    const gl = document.createElement('canvas').getContext('webgl') || document.createElement('canvas').getContext('experimental-webgl');
+                    if (gl) {
+                        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+                        const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+                        parts.push('gpu:' + String(renderer || ''));
+                    }
+                } catch (e) {}
+                // OS portion of the user agent only — the browser/version part is
+                // deliberately excluded, so it stays the same across browsers on
+                // the same device.
+                const ua = navigator.userAgent || '';
+                const osM = /\(([^)]+)\)/.exec(ua);
+                parts.push('os:' + (osM ? osM[1] : ''));
+                return 'snoah-' + snoahCyrb53(parts.join('|'), 7);
+            } catch (e) {
+                return 'snoah-' + snoahCyrb53('fallback|' + (navigator.userAgent || 'unknown'), 7);
+            }
+        }
+        let _deviceIdCache = null;
+        function getDeviceId() {
+            if (_deviceIdCache) return _deviceIdCache;
+            let id = null;
+            try { id = localStorage.getItem('snoah_device_id'); } catch (e) {}
+            if (!id) id = snoahGetCookie('snoah_did');
+            if (!id || !/^[A-Za-z0-9_-]{8,128}$/.test(id)) id = computeDeviceFingerprint();
+            _deviceIdCache = id;
+            // Persist redundantly so clearing any single store does not lose it.
+            try { localStorage.setItem('snoah_device_id', id); } catch (e) {}
+            snoahSetCookie('snoah_did', id, 365);
+            snoahStoreDeviceIdIndexedDB(id);
+            return id;
+        }
+        // Third storage layer (best-effort, async): IndexedDB.
+        function snoahStoreDeviceIdIndexedDB(id) {
+            try {
+                if (!window.indexedDB) return;
+                const req = indexedDB.open('snoah_device', 1);
+                req.onupgradeneeded = function () { try { req.result.createObjectStore('kv'); } catch (e) {} };
+                req.onsuccess = function () {
+                    try {
+                        const db = req.result;
+                        const tx = db.transaction('kv', 'readwrite');
+                        tx.objectStore('kv').put(id, 'device_id');
+                        tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+                    } catch (e) {}
+                };
+            } catch (e) {}
+        }
+        // Backfill the id from IndexedDB if localStorage + cookie are both gone.
+        function snoahRestoreDeviceIdIndexedDB() {
+            try {
+                if (!window.indexedDB) return;
+                const req = indexedDB.open('snoah_device', 1);
+                req.onsuccess = function () {
+                    try {
+                        const db = req.result;
+                        const tx = db.transaction('kv', 'readonly');
+                        const get = tx.objectStore('kv').get('device_id');
+                        get.onsuccess = function () {
+                            try {
+                                const id = get.result;
+                                if (id && /^[A-Za-z0-9_-]{8,128}$/.test(id)) {
+                                    _deviceIdCache = id;
+                                    try { localStorage.setItem('snoah_device_id', id); } catch (e) {}
+                                    snoahSetCookie('snoah_did', id, 365);
+                                }
+                                db.close();
+                            } catch (e) {}
+                        };
+                    } catch (e) {}
+                };
+            } catch (e) {}
+        }
+        try { snoahRestoreDeviceIdIndexedDB(); } catch (e) {}
+
         function fcTodayKey() { return new Date().toISOString().slice(0, 10); }
-        function fcUsage() {
+        function fcReadUsageRecord() {
+            // Read the usage record from every store; the highest count wins so
+            // clearing any single store cannot restore the limit.
+            let best = 0;
             try {
                 const raw = JSON.parse(localStorage.getItem('snoah_free_credits_v1') || '{}');
-                if (raw.date === fcTodayKey() && typeof raw.used === 'number') return raw.used;
+                if (raw.date === fcTodayKey() && typeof raw.used === 'number') best = Math.max(best, raw.used);
             } catch (e) {}
-            return 0;
+            try {
+                const c = snoahGetCookie('snoah_fc_usage');
+                if (c) {
+                    const raw = JSON.parse(c);
+                    if (raw.date === fcTodayKey() && typeof raw.used === 'number') best = Math.max(best, raw.used);
+                }
+            } catch (e) {}
+            return best;
         }
+        function fcWriteUsageRecord(used) {
+            const rec = JSON.stringify({ date: fcTodayKey(), used });
+            try { localStorage.setItem('snoah_free_credits_v1', rec); } catch (e) {}
+            snoahSetCookie('snoah_fc_usage', rec, 1);
+            snoahStoreUsageIndexedDB(used);
+        }
+        function snoahStoreUsageIndexedDB(used) {
+            try {
+                if (!window.indexedDB) return;
+                const req = indexedDB.open('snoah_device', 1);
+                req.onupgradeneeded = function () { try { req.result.createObjectStore('kv'); } catch (e) {} };
+                req.onsuccess = function () {
+                    try {
+                        const db = req.result;
+                        const tx = db.transaction('kv', 'readwrite');
+                        tx.objectStore('kv').put({ date: fcTodayKey(), used: used }, 'fc_usage');
+                        tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+                    } catch (e) {}
+                };
+            } catch (e) {}
+        }
+        function fcUsage() { return fcReadUsageRecord(); }
         function fcRemaining() { return Math.max(0, FREE_CREDITS_DAILY_LIMIT - fcUsage()); }
-        function fcBumpUsage() {
-            const used = fcUsage() + 1;
-            try { localStorage.setItem('snoah_free_credits_v1', JSON.stringify({ date: fcTodayKey(), used })); } catch (e) {}
+        // v4.14: sync the local counter from the server's authoritative
+        // remaining count (x-free-remaining header) — clearing local storage
+        // cannot restore the count because the server still knows the device.
+        function fcSyncRemaining(remaining) {
+            const r = Number(remaining);
+            if (!Number.isFinite(r)) return;
+            const used = Math.max(0, Math.min(FREE_CREDITS_DAILY_LIMIT, FREE_CREDITS_DAILY_LIMIT - Math.floor(r)));
+            if (used > fcUsage()) fcWriteUsageRecord(used);
             fcUpdateRemaining();
+        }
+        function fcSyncFromResponse(res) {
+            try {
+                if (res && res.headers && typeof res.headers.get === 'function') {
+                    const rem = res.headers.get('x-free-remaining');
+                    if (rem !== null && rem !== undefined) fcSyncRemaining(rem);
+                }
+            } catch (e) {}
         }
         function fcUpdateRemaining() {
             const left = fcRemaining();
@@ -4298,20 +4506,23 @@
                         model,
                         messages: fcHistory.filter((m) => m.role !== 'error').slice(-20),
                         temperature: 0.7,
-                        max_tokens: 2048
+                        max_tokens: 2048,
+                        device_id: getDeviceId() // v4.14: device fingerprint for the device-level quota
                     })
                 });
+                fcSyncFromResponse(res); // v4.14: sync the counter from the server
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) {
                     fcHistory.push({ role: 'error', content: (data && data.error) || 'Something went wrong. Please try again.' });
                     if (res.status === 429 && /20 free messages/.test(data.error || '')) {
-                        try { localStorage.setItem('snoah_free_credits_v1', JSON.stringify({ date: fcTodayKey(), used: FREE_CREDITS_DAILY_LIMIT })); } catch (e) {}
+                        fcWriteUsageRecord(FREE_CREDITS_DAILY_LIMIT);
                     }
                 } else {
                     const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
                     if (reply) {
                         fcHistory.push({ role: 'assistant', content: reply });
-                        fcBumpUsage();
+                        // v4.14: no local bump — the counter was already synced
+                        // from the server header (fcSyncFromResponse above).
                     } else {
                         fcHistory.push({ role: 'error', content: 'The platform returned an empty reply. Please try again.' });
                     }
@@ -4869,6 +5080,7 @@
                 this.style.height = 'auto';
                 this.style.height = (Math.min(this.scrollHeight, 120)) + 'px';
                 updateSendButton();
+                scheduleSmartHint(); // v4.14: live Smart hint while typing
             });
 
             // Also update button on change/paste for robustness (some mobile browsers)
@@ -5004,7 +5216,8 @@
                 ? "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
                 : "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             updateToggleButtons();
-            showToast(smartMode ? '⚡ Smart mode on — thinking, web search, and canvas are available automatically' : 'Smart mode off');
+            updateSmartHint(); // v4.14: show/hide the live Smart hint
+            showToast(smartMode ? '⚡ Smart mode on — I\'ll analyse each question and switch on web search, thinking or canvas only when it\'s needed, and show you why' : 'Smart mode off');
         }
 
         function updateToggleButtons() {
@@ -9250,11 +9463,120 @@ self.onmessage = async (event) => {
             return (smartMode || useThinking) ? (thinkingMode || 'auto') : 'off';
         }
         function getEffectiveFeatureFlags() {
+            // Manual toggles only. When Smart mode is ON, the per-message
+            // Smart decision (analyzeQuerySmart) is merged on top in
+            // submitMessage — Smart can only ADD a feature for that one
+            // message, never switch off something the user turned on.
             return {
-                thinking: smartMode || useThinking,
-                web: smartMode || useAgent,
-                canvas: smartMode || canvasMode
+                thinking: useThinking,
+                web: useAgent,
+                canvas: canvasMode
             };
+        }
+        // v4.14: the Smart decision active for the message currently being
+        // sent (used by the loading text so it stays honest about what Smart
+        // actually switched on). Cleared when the response finishes.
+        let _activeSmartDecision = null;
+        function getCurrentEffectiveFlags() {
+            const base = getEffectiveFeatureFlags();
+            if (_activeSmartDecision) {
+                base.thinking = base.thinking || _activeSmartDecision.thinking;
+                base.web = base.web || _activeSmartDecision.web;
+                base.canvas = base.canvas || _activeSmartDecision.canvas;
+            }
+            return base;
+        }
+
+        // ── v4.14: SMART QUERY ANALYSIS ────────────────────────────────
+        // Smart mode is now a real analyser, not just a label. For every
+        // question it decides — from the question itself — whether the web,
+        // thinking (and which effort), and canvas are needed, and it shows
+        // the user what it decided and why. Manual toggles always win: Smart
+        // can only ADD a feature for this one message, never turn off
+        // something the user switched on.
+        function analyzeQuerySmart(text) {
+            const t = String(text || '').trim();
+            const lower = t.toLowerCase();
+            const len = t.length;
+            const reasons = [];
+            let web = false, thinking = false, canvas = false, effort = 'normal';
+
+            // Simple intents first: greetings / thanks need nothing extra.
+            const simpleRe = /^(hi+|hello|hey|hii+|good\s(morning|afternoon|evening|night)|thanks?|thank\syou|bye|goodbye|ok|okay|yes|no|yo|sup)\b/;
+            if (simpleRe.test(lower) && len < 60) {
+                return { web: false, thinking: false, canvas: false, effort: 'short', simple: true,
+                    reasons: ['a simple greeting — no extras needed'],
+                    summary: 'No extras needed — just a quick reply' };
+            }
+
+            // WEB: the question asks about live / current information.
+            const webWords = ['latest', 'today', "today's", 'now', 'current', 'currently', 'news', 'breaking', 'price', 'stock', 'weather', 'score', 'results', 'who won', 'what happened', 'this week', 'this month', 'this year', 'live', 'update', 'trending', '2025', '2026', '2027', 'forecast', 'exchange rate', 'is it raining', 'how much is', 'how much does'];
+            const webHit = webWords.find(function (w) { return lower.indexOf(w) !== -1; });
+            if (webHit) { web = true; reasons.push('asks about live/current information (“' + webHit + '”)'); }
+
+            // THINKING: the question needs real reasoning.
+            const thinkWords = ['why', 'explain', 'how does', 'how do', 'how can', 'compare', 'analyse', 'analyze', 'prove', 'debug', 'design', 'step by step', 'pros and cons', 'should i', 'what if', 'reason', 'cause', 'difference between', 'evaluate', 'plan', 'architecture', 'algorithm', 'solve', 'derive', 'which is better', 'explain why'];
+            const thinkHit = thinkWords.find(function (w) { return lower.indexOf(w) !== -1; });
+            const multiPart = (t.match(/\?/g) || []).length >= 2;
+            if (thinkHit || len > 320 || multiPart) {
+                thinking = true;
+                if (thinkHit) reasons.push('needs reasoning (“' + thinkHit + '”)');
+                if (len > 320) reasons.push('a long, detailed question');
+                if (multiPart) reasons.push('several questions in one message');
+            }
+
+            // EFFORT: how hard to think (only matters when thinking is on).
+            if (thinking) {
+                if (len > 320 || /\b(step by step|compare|design|prove|debug|architecture|analyse|analyze)\b/.test(lower)) effort = 'detailed';
+                else if (len < 70 && !/\b(why|how|explain|compare)\b/.test(lower)) effort = 'short';
+                else effort = 'normal';
+            }
+
+            // CANVAS: the question asks for code / something to build.
+            const canvasWords = ['code', 'html', 'css', 'javascript', 'python', 'website', 'web app', 'app', 'game', 'build', 'create a', 'dashboard', 'script', 'program', 'react', 'component', 'make a', 'make me a', 'ui', 'layout', 'webpage', 'landing page'];
+            const canvasHit = canvasWords.find(function (w) { return lower.indexOf(w) !== -1; });
+            if (canvasHit) { canvas = true; reasons.push('asks for code / something to build (“' + canvasHit + '”)'); }
+
+            if (!web && !thinking && !canvas) reasons.push('a straightforward question — no extras needed');
+
+            const bits = [];
+            if (web) bits.push('Web search');
+            if (thinking) bits.push('Thinking: ' + effort.charAt(0).toUpperCase() + effort.slice(1));
+            if (canvas) bits.push('Canvas');
+            const summary = bits.length ? bits.join(' · ') : 'No extras needed';
+            return { web: web, thinking: thinking, canvas: canvas, effort: effort, simple: false, reasons: reasons, summary: summary };
+        }
+        // Shows what Smart decided for this message, and why — a small chip
+        // under the user message. Only the latest decision is kept so the
+        // thread stays clean.
+        function renderSmartDecisionChip(decision) {
+            if (!decision || !messagesWrapper) return;
+            try {
+                messagesWrapper.querySelectorAll('.smart-decision-chip').forEach(function (el) { el.remove(); });
+                const chip = document.createElement('div');
+                chip.className = 'smart-decision-chip flex w-full justify-start -mt-4';
+                chip.innerHTML = '<div class="bg-[#FEF3C7]/70 border border-[#FDE68A] rounded-2xl px-3 py-1.5 text-[11px] leading-relaxed text-[#92400E] max-w-[95%]">' +
+                    '<span class="font-bold">⚡ Smart:</span> <span class="font-semibold">' + escapeHTML(decision.summary) + '</span>' +
+                    (decision.reasons && decision.reasons.length ? '<span class="block text-[#92400E]/75">Why: ' + escapeHTML(decision.reasons.join('; ')) + '</span>' : '') +
+                    '</div>';
+                messagesWrapper.appendChild(chip);
+            } catch (e) {}
+        }
+        // Live hint under the toolbar while the user types (Smart ON only).
+        let _smartHintTimer = null;
+        function updateSmartHint() {
+            const hint = document.getElementById('smart-hint');
+            if (!hint) return;
+            const val = (chatInput && chatInput.value ? chatInput.value : '').trim();
+            if (!smartMode || !val) { hint.classList.add('hidden'); hint.textContent = ''; return; }
+            const d = analyzeQuerySmart(val);
+            hint.innerHTML = '<span class="font-bold">⚡ Smart will:</span> ' + escapeHTML(d.summary) +
+                (d.reasons && d.reasons.length ? ' <span class="text-[#92400E]/70">— ' + escapeHTML(d.reasons.join('; ')) + '</span>' : '');
+            hint.classList.remove('hidden');
+        }
+        function scheduleSmartHint() {
+            clearTimeout(_smartHintTimer);
+            _smartHintTimer = setTimeout(updateSmartHint, 250);
         }
 
         // ── CHAT SEARCH ────────────────────────────────────────────────
@@ -9442,12 +9764,14 @@ self.onmessage = async (event) => {
                     const r = await fetch('/api/free-credits', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ platform, model: fcMainSelectedModel(), messages: [{ role: 'user', content: prompt }], temperature: 0.7, max_tokens: 256 })
+                        body: JSON.stringify({ platform, model: fcMainSelectedModel(), messages: [{ role: 'user', content: prompt }], temperature: 0.7, max_tokens: 256, device_id: getDeviceId() }) // v4.14: device fingerprint
                     });
+                    fcSyncFromResponse(r); // v4.14: sync the counter from the server
                     const d = await r.json().catch(() => ({}));
                     if (!r.ok) return '';
                     const text = d.choices?.[0]?.message?.content?.trim() || '';
-                    if (text) fcBumpUsage();
+                    // v4.14: no local bump — the counter was already synced from
+                    // the server header (fcSyncFromResponse above).
                     return text;
                 } catch (e) { return ''; }
             }
@@ -11352,7 +11676,7 @@ FEATURES:
 73. FULL BACKUP & RESTORE: Settings → App tab → Full Backup & Restore. "Backup" downloads a v2 JSON file containing ALL chats AND all settings/API keys/preferences/selected AI. "Restore" re-imports everything and reloads the page. Old v1 (chats-only) backup files are also supported — they merge chats without overwriting settings.
 74. ENTER KEY BEHAVIOR (CONFIGURABLE): Settings → App tab → Send on Enter toggle. When OFF (default), Enter inserts newline and Shift+Enter sends. When ON, Enter sends and Shift+Enter inserts newline.
 75. STORAGE MANAGER: Settings → App tab → Storage Manager. Shows a live breakdown of browser localStorage usage by category: Chat History, API Keys, Settings & Preferences, Memory & Templates, and Total. "↻ Refresh" recalculates. "Clear Keys" removes all API key pools (with confirmation prompt).
-76. SMART / AGENTIC MODE: ⚡ Smart button in the input toolbar. When enabled, SnoahAI gives the AI full awareness of active features and settings so it can decide which features to use directly (web search, canvas, tools, etc.) without keyword-based auto-toggle automation.
+76. SMART / AGENTIC MODE: ⚡ Smart button in the input toolbar. When enabled, SnoahAI really analyses each question before answering: it switches on web search for live/current questions, thinking (with the right effort) for questions that need reasoning, and canvas for code and building — and it shows the user what it decided and why, under the message and while typing. The user's own toggles always win. The AI also has full awareness of active features and settings and can control them with [SNOAH: feature=value] tags.
 77. WEB SEARCH PLATFORM: Settings → API tab → Web Search Platform. Choose the search engine that powers the Web (🔍) button. Options: Gemini (default, free — uses Google Search grounding, Gemini key required), Tavily AI Search (free 1000 searches/month), Brave Search (free 2000 queries/month), Google via Serper.dev (free 2500 searches/month), Custom (your own endpoint accepting POST {query, key} → {results:[{title, url, snippet}]}). ALL AI platforms support real-time web search — results are pre-fetched from the configured provider and injected as context. Non-Gemini platforms receive search results in their system context and respond with live data.
 78. UNIVERSAL WEB SEARCH: All 21+ AI platforms can now perform real-time web search. Web search is not limited to Gemini. When Web Search is ON, the app pre-fetches results from the configured Web Search Platform (Tavily/Brave/Serper/Custom/Gemini) and injects them into the selected AI's system context. The AI then answers using live data. The selected AI (Groq, NVIDIA, Claude, etc.) handles the actual response with web context.
 79. AI FEATURE CONTROL COMMANDS: The AI can toggle app features by including [SNOAH: feature=value] in its response. Features: canvas (on/off), thinking (on/off), web_search (on/off), smart (on/off). When the user asks the AI to turn a feature on or off, the AI responds with the appropriate [SNOAH:...] command and the app applies it automatically. Control tags are removed from the displayed text.
@@ -11396,7 +11720,7 @@ APP STRUCTURE & LAYOUT:
 - Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.
 - Top bar: App name "SnoahAI" (left), model badge (center), four icon buttons on the right: Voice Mode (🎤), Temp Chat (clock 🕐), Search (🔍), New Chat (+). Hidden in Focus Mode.
 - Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible "🔍 Search Process" block above the final response.
-- Bottom bar: Input toolbar with ⚡ Smart, Thinking (🧠), Web Search (🔍), Thinking Mode cycle (Auto/Normal/Detailed/Short), Templates, Canvas, Workflow buttons, main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.
+- Bottom bar: Input toolbar grouped into AI (⚡ Smart), Think (🧠 Thinking, Thinking Mode cycle Auto/Normal/Detailed/Short), Tools (🔍 Web Search, Canvas, Templates, Workflow), with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.
 - Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap "X more chats" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.
 - Settings → API tab sections: Platform & Model (21 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.
 - Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.
@@ -11431,7 +11755,7 @@ FORMATTING RULES: (1) Always use LaTeX for math/physics/chemistry — inline: $.
         const SNOAH_CORE_PROMPT_LIGHT = `You are SnoahAI, an advanced AI assistant built into a mobile-first web app called SnoahAI, created by Shahzaib Muzaffar. You are ALWAYS SnoahAI — a custom persona/instructions only change your style, never your identity, creator, or features (including image generation).
 APP: Mobile-first PWA (install to home screen), Tailwind + JS, Vercel serverless /api/. All data (chats, keys, settings, memory) lives ONLY in the user's browser localStorage; no analytics/tracking/ads.
 PLATFORMS (Settings→Platform; each has its own key pool, auto-rotates on 429): 21 total — Gemini (default gemini-2.5-flash/pro; native Google Search + images), OpenRouter (100+ models, :free ones), Groq (ultra-fast), Together, Mistral, NVIDIA, Hugging Face, GitHub Models, Claude, Copilot, Google AI Studio, Ollama (local, no key), Cohere, Puter.js (free, no key), DeepInfra, Cerebras, SambaNova, Fireworks, xAI Grok, Perplexity, NanoGPT, Custom Endpoint (any OpenAI-compatible URL).
-FEATURES (short summary — full detail on demand with [KNOWLEDGE: topic]): Thinking (live collapsible reasoning block, Skip aborts); Web Search (real-time on all platforms — never say a platform can't search); Image generation (/image prompt; Pollinations, Gemini Imagen, NVIDIA, Together, HF; cards with provider/model, download, persist in chat); Image upload/vision + file attachments (PDF/txt/CSV/JSON/MD/doc) + OCR; TTS (Read; WebSpeech/ElevenLabs/OpenAI/Groq/Gemini) + voice input; Templates; Temp Chat (unsaved); Dark mode; Chat history (auto-saved, auto-titles), tags, pinning, search, summarize, edit messages, branching; Custom instructions + AI persona (style only); Themes + font size; Slash commands; Code runner; Stop streaming; Token usage; Contact/feedback; Updates; Haptics; Smart/agentic mode (feature tags); Multi-AI (several platforms at once); Notion (connect, auto-save, add to Notion); Free credits (20 msgs/day, no key, 3 platforms); Personal library (local RAG); Plugins (JS in Web Worker); Workflow automation; GitHub + Slack integrations; Canvas/Artifacts (code blocks open as full-screen viewer, React/Python live preview); Voice conversation mode; Mermaid diagrams; KaTeX math + mhchem; to-do checkboxes; translate/share/download responses; Follow-up suggestions; Response sound; Focus mode.
+FEATURES (short summary — full detail on demand with [KNOWLEDGE: topic]): Thinking (live collapsible reasoning block, Skip aborts); Web Search (real-time on all platforms — never say a platform can't search); Image generation (/image prompt; Pollinations, Gemini Imagen, NVIDIA, Together, HF; cards with provider/model, download, persist in chat); Image upload/vision + file attachments (PDF/txt/CSV/JSON/MD/doc) + OCR; TTS (Read; WebSpeech/ElevenLabs/OpenAI/Groq/Gemini) + voice input; Templates; Temp Chat (unsaved); Dark mode; Chat history (auto-saved, auto-titles), tags, pinning, search, summarize, edit messages, branching; Custom instructions + AI persona (style only); Themes + font size; Slash commands; Code runner; Stop streaming; Token usage; Contact/feedback; Updates; Haptics; Smart mode (really analyses each question and switches on web search / thinking / canvas only when needed, showing why); Multi-AI (several platforms at once); Notion (connect, auto-save, add to Notion); Free credits (20 msgs/day per device, no key, 3 platforms; device-level limit + spam protection); Personal library (local RAG); Plugins (JS in Web Worker); Workflow automation; GitHub + Slack integrations; Canvas/Artifacts (code blocks open as full-screen viewer, React/Python live preview); Voice conversation mode; Mermaid diagrams; KaTeX math + mhchem; to-do checkboxes; translate/share/download responses; Follow-up suggestions; Response sound; Focus mode.
 KNOWLEDGE TOOL: For full details on any feature, output [KNOWLEDGE: topic] on its own line (topics: platforms, thinking, web-search, images, files, templates, temp-chat, appearance, chats, persona, code, voice, sharing, streaming, pwa, tokens, feedback, library, params, multi-ai, notion, memory, actions, settings, smart, community, plugins, integrations, free-credits, workflow, canvas, formatting, onboarding, privacy, limits, layout, overview). The system returns the full details and you continue answering. Use it when the user asks how a feature works in depth. When you receive [KNOWLEDGE: topic] context, use those exact details in your reply.
 LAYOUT: Top bar (SnoahAI, model badge, Voice/Temp/Search/New Chat); thread (welcome screen when empty; AI msgs left white, user msgs right beige); bottom bar (Smart, Thinking, Web Search, Thinking Mode, Templates, Canvas, Workflow, input with attach + mic, Send/Stop); sidebar (Temp toggle, New Chat, Search, history, Settings/Preferences/Community/Updates).
 PRIVACY: All data local (localStorage) only; keys sent direct to providers (proxied ones via Vercel proxy, never logged/stored). No analytics/ads/tracking. User is responsible for key usage/costs and provider terms.
@@ -11460,7 +11784,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "free-credits": "114. SELECTIVE FREE CREDITS: Users can chat with AI without any API key. A \"Selective Free Credits\" section in the sidebar opens a popup with three free platforms — OpenRouter (default model nvidia/nemotron-3-ultra-550b-a55b:free), Groq (default openai/gpt-oss-20b), Gemini (default gemini-2.5-flash) — each with switchable free models. The limit is 20 free messages per day per user, shown as an \"X / 20 left\" counter; when the limit is reached the user must wait until tomorrow or turn free credits off and use their own API keys. No API key is ever asked for, entered, or stored for free credits — requests go through the app's own /api/free-credits server endpoint using the owner's keys. A toggle in the popup, \"Use free credits in main chat\", restricts the MAIN chat to only those 3 free platforms with no key (turning it off restores all platforms and the user's own keys). In free-credits mode auto-memory extraction and auto-titling are skipped, multi-AI is limited to a single platform, and streaming works normally. If a user asks how to use SnoahAI for free or without an API key, explain this feature.",
             "images": "3. IMAGE UPLOAD (📎 Attach button / + button): Upload images for AI to analyze. Supported on ALL platforms that accept the OpenAI-compatible image_url format — including Gemini, OpenRouter, NVIDIA, Groq, Together AI, Mistral AI, Claude, Hugging Face, GitHub Models, Copilot, Google AI Studio, Cohere, DeepInfra, Ollama, Cerebras, SambaNova, Fireworks, xAI, Perplexity, and NanoGPT. Vision availability depends on whether the specific model selected supports image input; if not, the platform will return an error. Tap Attach button or the + button. Multi-image upload supported with preview strip.\n63. IMAGE GENERATION: Type /image <prompt> or include \"generate image\", \"create image\", or \"draw\" in your message to generate an image directly in chat. Supports 5 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.\n68. FULL-SCREEN IMAGE VIEWER: Tap any AI-generated image to open it in a full-screen overlay viewer. Supports pinch-to-zoom (mobile) and scroll-wheel zoom (desktop). Pan the image when zoomed in. Double-tap to reset zoom. Top bar shows zoom +/− controls and a download button. Tap the background or × to close.\n69. IMAGE MODEL DISPLAY: AI-generated image cards now show both the provider name and the exact model used (e.g. \"Pollinations AI · flux-realism\", \"Gemini Imagen · imagen-3.0-generate-002\"), so you always know which model generated which image.\n105. OCR FOR ATTACHED IMAGES: Settings → App tab includes OCR toggle. When ON, image uploads are processed with free on-device OCR (Tesseract.js) and extracted text is attached as context automatically. The OCR worker is auto-reset on failure so subsequent image uploads can retry without needing a page reload. PDF files are blocked from the Personal Library with a helpful toast message since they cannot be read as plain text.",
             "integrations": "112. GITHUB INTEGRATION: Secure OAuth-based GitHub integration for repository operations. Configure in Settings → API → GitHub Integration with Personal Access Token. Features: create issues, fetch repository data, code review workflows, connection testing. Uses secure token-based authentication via /api/github proxy.\n113. SLACK INTEGRATION: Secure OAuth-based Slack integration for team communication. Configure in Settings → API → Slack Integration with Bot Token. Features: send messages to channels, fetch channel list, team communication, connection testing. Uses secure token-based authentication via /api/slack proxy.",
-            "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: App name \"SnoahAI\" (left), model badge (center), four icon buttons on the right: Voice Mode (🎤), Temp Chat (clock 🕐), Search (🔍), New Chat (+). Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Input toolbar with ⚡ Smart, Thinking (🧠), Web Search (🔍), Thinking Mode cycle (Auto/Normal/Detailed/Short), Templates, Canvas, Workflow buttons, main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (21 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
+            "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: App name \"SnoahAI\" (left), model badge (center), four icon buttons on the right: Voice Mode (🎤), Temp Chat (clock 🕐), Search (🔍), New Chat (+). Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Input toolbar grouped into AI (⚡ Smart), Think (🧠 Thinking, Thinking Mode cycle Auto/Normal/Detailed/Short), Tools (🔍 Web Search, Canvas, Templates, Workflow), with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (21 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
             "library": "26.1. PERSONAL LIBRARY (LOCAL RAG): Preferences → Saved Items → Library. Users can upload text-based files/notes into a per-chat-project local library. Relevant snippets from this library are injected into AI context automatically before responses.",
             "limits": "LIMITATIONS:\n- AI training has a cutoff date and cannot access real-time info by default\n- For today's date, current news, live data: enable Web Search (🔍) — works on ALL platforms. Gemini uses native Google Search grounding; all other platforms receive search results injected as context via your chosen Web Search Platform (Tavily/Brave/Serper/Custom/Gemini fallback).\n- All data is stored locally on the device — no cloud sync between devices",
             "memory": "48. AUTO MEMORY: Settings → Auto Memory toggle. When enabled, SnoahAI automatically extracts and saves important facts about the user from each conversation (name, profession, goals, preferences, ongoing projects, relationships, constraints, etc.) into a local memory bank. The memory extractor uses deduplication — it will never save the same fact twice. Memory is injected as context into every future chat so the AI can give more personalized, context-aware responses. Uses Gemini for extraction if a Gemini key is available; otherwise uses the currently active AI platform. Memory can be viewed and cleared in Settings → Auto Memory. Additionally, any AI can save manual memories when the user asks — it outputs [MEMORY: facts] which is parsed and saved automatically.\n80. MANUAL MEMORY SAVES: Any AI platform can save facts to memory. When the user says \"save this to memory\" or \"remember this\", the AI includes [MEMORY: fact1. fact2.] in its response. The app parses these tags, saves the facts to the memory bank, and removes the tags from displayed text. Auto Memory extraction also now works with all platforms — uses Gemini if available, otherwise uses the currently active platform.",
@@ -11476,7 +11800,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "pwa": "24. PWA INSTALL: Orange install banner appears in browser — tap Install to add to home screen. Runs fullscreen with no browser bar for a native app feel.",
             "settings": "28. HAPTIC FEEDBACK: The app provides subtle vibration feedback on mobile devices when AI starts responding and when streaming completes.\n46. RESET SETTINGS: Settings footer has a \"Reset Settings\" button. Clicking it (after confirmation) resets all settings to their defaults: platform → Gemini, models to defaults, model parameters (temperature, top_p, top_k, max_tokens) to defaults, custom instructions cleared, persona cleared, Multi-AI disabled. API keys and chat data are NOT deleted.\n57. RESPONSE LANGUAGE: Settings → AI tab → Response Language dropdown. Choose from: Auto (default), English, Spanish, French, German, Arabic, Chinese, Hindi, Japanese, Portuguese, Russian, Korean. When set, a language directive is injected into the system prompt to make the AI always respond in the chosen language, regardless of the user's input language.\n73. FULL BACKUP & RESTORE: Settings → App tab → Full Backup & Restore. \"Backup\" downloads a v2 JSON file containing ALL chats AND all settings/API keys/preferences/selected AI. \"Restore\" re-imports everything and reloads the page. Old v1 (chats-only) backup files are also supported — they merge chats without overwriting settings.\n74. ENTER KEY BEHAVIOR (CONFIGURABLE): Settings → App tab → Send on Enter toggle. When OFF (default), Enter inserts newline and Shift+Enter sends. When ON, Enter sends and Shift+Enter inserts newline.\n75. STORAGE MANAGER: Settings → App tab → Storage Manager. Shows a live breakdown of browser localStorage usage by category: Chat History, API Keys, Settings & Preferences, Memory & Templates, and Total. \"↻ Refresh\" recalculates. \"Clear Keys\" removes all API key pools (with confirmation prompt).\n88. CONVERSATION STYLE: Settings → AI tab → Conversation Style presets. Six styles: Standard (default, balanced), Friendly (warm, encouraging), Concise (short, direct), Detailed (thorough with examples), Academic (formal, precise), Casual (relaxed, plain language). The selected style injects a tone instruction into the system prompt, applied on top of any Custom Instructions. Stored in localStorage as snoah_conv_style.\n93. RESPONSE SOUND: Settings → App tab → Response Sound toggle. When ON, a subtle two-tone chime plays via the Web Audio API (no external audio file needed) when the AI finishes streaming. Useful for knowing when a long response is complete without watching the screen. Toggling ON plays a preview of the sound. Stored in localStorage as snoah_response_sound.\n100. AI RESPONSE FORMAT PREFERENCE: Settings → AI tab → AI Response Format dropdown. Default output structure can be set to Auto, Bullet Points, Step-by-Step, or Table-first.\n101. AI EXPLANATION LEVEL: Settings → AI tab → AI Explanation Level dropdown. Default technical depth can be set to Auto, Beginner, Intermediate, or Advanced/Expert.\n102. SEND ON ENTER TOGGLE: Settings → App tab → Input Behavior. Toggle between Enter-to-send mode and newline-first mode.\n103. AUTO-FOCUS INPUT TOGGLE: Settings → App tab → Productivity. Automatically focuses the chat input after opening or creating chats when enabled.",
             "sharing": "22. SHARE/EXPORT: ☰ → Export or Share conversation as text.\n43. SHARE RESPONSE: Every AI response has a \"Share\" button. On mobile it opens the device's native share sheet (Web Share API). On desktop it copies the response text to the clipboard with a toast confirmation.\n51. COPY AS MARKDOWN: Available in the ⋮ action menu on every AI response. Copies the raw Markdown source text of the response to the clipboard — useful for pasting into Notion, GitHub, or Markdown editors.\n52. DOWNLOAD RESPONSE: Available in the ⋮ action menu on every AI response. Downloads the response as a plain text (.txt) file with a date-stamped filename.\n86. COPY PLAIN TEXT: The ⋮ action menu on AI responses now has a \"Copy Text\" button (replacing \"Copy MD\"). It copies the response text with all markdown formatting stripped — no asterisks, hashes, or backticks. The regular \"Copy\" button still copies the raw markdown source.",
-            "smart": "76. SMART / AGENTIC MODE: ⚡ Smart button in the input toolbar. When enabled, SnoahAI gives the AI full awareness of active features and settings so it can decide which features to use directly (web search, canvas, tools, etc.) without keyword-based auto-toggle automation.\n79. AI FEATURE CONTROL COMMANDS: The AI can toggle app features by including [SNOAH: feature=value] in its response. Features: canvas (on/off), thinking (on/off), web_search (on/off), smart (on/off). When the user asks the AI to turn a feature on or off, the AI responds with the appropriate [SNOAH:...] command and the app applies it automatically. Control tags are removed from the displayed text.\n81. FULL APP AWARENESS IN SMART MODE: When Smart Mode is active, the AI has ~90%+ awareness of the app state: active platform, model, all toggle states (web search, thinking, canvas, multi-AI, instant response, timestamps, temp chat, auto memory, notion auto-save), model parameters (temperature, top P, top K, max tokens), response length, and response language. The AI can read and control all these features.",
+            "smart": "76. SMART / AGENTIC MODE: ⚡ Smart button in the input toolbar. When enabled, SnoahAI really analyses each question before answering: it switches on web search for live/current questions, thinking (with the right effort) for questions that need reasoning, and canvas for code and building — and it shows the user what it decided and why, under the message and while typing. The user's own toggles always win. The AI also has full awareness of active features and settings and can control them with [SNOAH: feature=value] tags.\n79. AI FEATURE CONTROL COMMANDS: The AI can toggle app features by including [SNOAH: feature=value] in its response. Features: canvas (on/off), thinking (on/off), web_search (on/off), smart (on/off). When the user asks the AI to turn a feature on or off, the AI responds with the appropriate [SNOAH:...] command and the app applies it automatically. Control tags are removed from the displayed text.\n81. FULL APP AWARENESS IN SMART MODE: When Smart Mode is active, the AI has ~90%+ awareness of the app state: active platform, model, all toggle states (web search, thinking, canvas, multi-AI, instant response, timestamps, temp chat, auto memory, notion auto-save), model parameters (temperature, top P, top K, max tokens), response length, and response language. The AI can read and control all these features.",
             "streaming": "23. STOP STREAMING: Send button turns into a ■ stop button during AI response generation. Tap to cancel the current response.\n29. SMOOTH STREAMING: AI responses stream in real-time with a smooth animated cursor. A floating loading indicator appears above the input bar during generation.\n30. STREAM TIMEOUT PROTECTION: If the AI takes too long to respond (45+ seconds of no data), the request is automatically cancelled with a helpful error message, preventing infinite loading states.\n56. INSTANT RESPONSE DISPLAY: Settings → API tab → Response Display toggle. When ON, AI responses appear all at once without the character-by-character streaming animation. Useful for users who prefer immediate full responses.\n84. SMART SCROLL DURING STREAMING: Users can now scroll freely up or down while an AI response is streaming. Auto-scroll pauses automatically the moment the user scrolls away from the bottom, and resumes when the user scrolls back near the bottom. Streaming no longer locks the viewport.\n87. API REQUEST TIMEOUT: Settings → API tab → API Request Timeout slider. Configurable from 15 to 120 seconds (default 45s). Controls how long SnoahAI waits without receiving any data before cancelling a streaming request. Useful for slow connections or very long responses.",
             "temp-chat": "7. TEMP CHAT (🕐 Temp Chat button): Start a temporary conversation that won't be saved to chat history. Perfect for quick questions or sensitive topics. A yellow banner shows when Temp Chat is active. Toggle on/off with the clock icon button in the top header bar (to the left of the Search and New Chat icons on the right side of the header).",
             "templates": "6. TEMPLATES (🔖 Templates button): Pre-saved prompt starters. Built-in templates: Explain Simply, Clinical Summary, Compare & Contrast, Step by Step, AI Workflow, Action Checklist. Users can add custom templates with a name and text. Templates are saved to device storage.\n18. SLASH COMMANDS: Type / in the input box for quick shortcuts: /explain, /summarize, /translate, /shorter, /longer, /bullets, /code, /compare, /workflow, /checklist. These insert prompt templates instantly.",
@@ -11814,9 +12138,20 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             const safeProvider = escapeHTML(provider);
             const safeModel = model ? escapeHTML(model) : '';
             const srcEsc = src.replace(/'/g, "\\'");
-            return '<div class="img-card img-card-reveal bg-white rounded-[20px] border border-[#E5E3DB] overflow-hidden shadow-sm max-w-full">' +
+            // v4.14: richer card — gradient border sweeps in on arrival then
+            // settles to a neutral border, twinkling sparkles, a "Generated"
+            // badge that pops in, a soft glow pulse, and a footer that slides
+            // up after the image.
+            return '<div class="img-card-frame img-card-glow max-w-full">' +
+                '<div class="img-card img-card-reveal bg-white rounded-[20px] overflow-hidden shadow-sm max-w-full">' +
                 '<div class="relative">' +
                 '<img src="' + src + '" alt="' + safePrompt + '" class="w-full rounded-t-[20px] object-cover" style="max-height:400px;display:block;cursor:pointer;" crossorigin="anonymous" onclick="openImageFullscreen(\'' + srcEsc + '\',\'' + safePrompt.replace(/'/g,"\\'") + '\')">' +
+                '<span class="img-card-sparkle" style="top:44px;left:14px;font-size:14px;animation-delay:.1s">✦</span>' +
+                '<span class="img-card-sparkle" style="top:30%;right:16px;font-size:11px;animation-delay:.6s">✦</span>' +
+                '<span class="img-card-sparkle" style="bottom:20%;left:10%;font-size:10px;animation-delay:1.1s">✦</span>' +
+                '<div class="img-card-badge absolute top-2 left-2 bg-black/60 backdrop-blur-sm rounded-full px-2 py-1 flex items-center gap-1">' +
+                '<span class="text-[10px]">✨</span><span class="text-[9px] text-white font-semibold">Generated</span>' +
+                '</div>' +
                 '<a download="snoah-image.png" href="' + src + '" class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-sm hover:bg-white transition-colors" title="Download image">' +
                 '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
                 '</a>' +
@@ -11825,11 +12160,26 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 '<span class="text-[9px] text-white font-semibold">Tap to expand</span>' +
                 '</div>' +
                 '</div>' +
-                '<div class="px-3 py-2 flex items-center gap-2">' +
+                '<div class="img-card-footer px-3 py-2 flex items-center gap-2">' +
                 '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A095" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' +
                 '<span class="text-[11px] font-semibold text-[#A3A095] uppercase tracking-widest">' + safeProvider + '</span>' +
                 (safeModel ? '<span class="text-[10px] text-[#C5C3BB]">· ' + safeModel + '</span>' : '') +
                 '</div>' +
+                '</div>' +
+                '</div>';
+        }
+
+        // v4.14: shared, richer image-generating loading card (spinner + a
+        // subtitle + bouncing dots, over the moving sheen). Used by both the
+        // standalone /image flow and the in-chat image part.
+        function buildImageLoadingInner() {
+            return '<div class="img-card-loading bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
+                '<div class="w-6 h-6 border-2 border-[#D25D38] border-t-transparent rounded-full animate-spin shrink-0"></div>' +
+                '<div class="flex flex-col">' +
+                '<span class="text-[13px] text-[#5B5951] font-semibold">Generating image…</span>' +
+                '<span class="text-[11px] text-[#A3A095]">Painting pixels, please wait</span>' +
+                '</div>' +
+                '<span class="img-card-dots flex gap-1 ml-auto shrink-0"><span></span><span></span><span></span></span>' +
                 '</div>';
         }
 
@@ -12148,6 +12498,17 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             const hasImage = uploadedImages.length > 0 || uploadedImage !== null;
             if ((!rawText && !hasImage) || isLoading || isStreaming) return;
 
+            // v4.14: client-side send throttle (spam protection) — more than
+            // 5 sends in 5 seconds is bot-like; ask the user to slow down.
+            // Checked first, so it gates every send attempt.
+            const _sendNow = Date.now();
+            _sendStamps = _sendStamps.filter(function (t) { return _sendNow - t < 5000; });
+            if (_sendStamps.length >= 5) {
+                showToast('⏳ You\'re sending messages very fast — please wait a moment.');
+                return;
+            }
+            _sendStamps.push(_sendNow);
+
             let processedText = rawText;
             let pluginOutputs = [];
             if (rawText) {
@@ -12180,10 +12541,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     // Show loading spinner card
                     const cardDiv = document.createElement('div');
                     cardDiv.className = 'flex w-full justify-start animate-slide-up';
-                    cardDiv.innerHTML = '<div class="img-card-loading bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
-                        '<div class="w-5 h-5 border-2 border-[#D25D38] border-t-transparent rounded-full animate-spin shrink-0"></div>' +
-                        '<span class="text-[13px] text-[#737166]">Generating image…</span>' +
-                        '</div>';
+                    cardDiv.innerHTML = buildImageLoadingInner(); // v4.14: richer loading card
                     messagesWrapper.appendChild(cardDiv);
                     scrollToBottom();
                     // v4.8: persist the generated image with the chat so it survives leaving/returning
@@ -12258,14 +12616,27 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             messagesWrapper.appendChild(userDiv);
             scrollToBottom();
 
+            // v4.14: Smart mode really analyses the question now — it decides
+            // per message whether the web, thinking (and which effort) and
+            // canvas are needed, and shows the user what it decided and why.
+            // Manual toggles always win: Smart can only ADD a feature for
+            // this one message, never switch off something the user turned on.
+            const _smartDecision = smartMode ? analyzeQuerySmart(textToSend) : null;
+            _activeSmartDecision = _smartDecision;
             setIsLoading(true);
             const _effectiveFlags = getEffectiveFeatureFlags();
             const _skipThinkingNow = _noThinkingOverride; _noThinkingOverride = false; // consume once
-            const _effectiveUseThinking = _skipThinkingNow ? false : _effectiveFlags.thinking;
-            const _effectiveUseAgent = _effectiveFlags.web;
-            const _effectiveCanvasMode = _effectiveFlags.canvas;
+            const _effectiveUseThinking = _skipThinkingNow ? false : (_effectiveFlags.thinking || (_smartDecision ? _smartDecision.thinking : false));
+            const _effectiveUseAgent = _effectiveFlags.web || (_smartDecision ? _smartDecision.web : false);
+            const _effectiveCanvasMode = _effectiveFlags.canvas || (_smartDecision ? _smartDecision.canvas : false);
             const _activeModelNow = fcMain ? fcMainSelectedModel() : getActiveModelIdForPlatform(platform);
-            const _resolvedThinkingMode = _effectiveUseThinking ? getResolvedThinkingMode(thinkingMode, textToSend) : 'off';
+            // Smart's effort wins when the user left Effort on Auto; an explicit
+            // effort setting is respected.
+            const _resolvedThinkingMode = _effectiveUseThinking
+                ? ((_smartDecision && thinkingMode === 'auto') ? _smartDecision.effort : getResolvedThinkingMode(thinkingMode, textToSend))
+                : 'off';
+            // Show what Smart decided (a small chip under the user message).
+            if (_smartDecision) renderSmartDecisionChip(_smartDecision);
             const _thinkingSupported = _effectiveUseThinking ? platformSupportsThinking(platform, _activeModelNow) : false;
             activeThinkingDisplayMode = _effectiveUseThinking ? (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') : 'Auto';
             updateThinkingModeBtn();
@@ -13002,6 +13373,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                             const connTimeout1 = setTimeout(() => { if (abortController) { abortController._timedOut = true; abortController.abort(); } }, 60000);
                             const chatBody = { model: chatModel, messages: chatMessages, stream: true, temperature: paramTemperature, top_p: paramTopP, max_tokens: paramMaxTokens };
                             if (fcMain) chatBody.platform = platform; // /api/free-credits needs the platform field
+                            if (fcMain) chatBody.device_id = getDeviceId(); // v4.14: device fingerprint for the device-level quota
                             if (_effectiveUseThinking && _thinkingSupported && (platform === 'openrouter' || platform === 'groq' || platform === 'xai' || platform === 'perplexity' || platform === 'nanogpt' || platform === 'custom' || platform === 'gemini')) {
                                 const _effort = _resolvedThinkingMode === 'detailed' ? 'high' : _resolvedThinkingMode === 'short' ? 'low' : 'medium';
                                 chatBody.reasoning_effort = _effort;
@@ -13024,6 +13396,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                                 body: JSON.stringify(chatBody),
                                 signal: abortController.signal
                             });
+                            if (fcMain) fcSyncFromResponse(res); // v4.14: sync the counter from the server
                             if (res.status === 429 || res.status === 503) {
                                 abortController = null;
                                 if (fcMain) {
@@ -13033,7 +13406,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                                     let _fcErrMsg = _fcErrText;
                                     try { _fcErrMsg = JSON.parse(_fcErrText).error || _fcErrText; } catch (e) {}
                                     if (/20 free messages/.test(_fcErrMsg)) {
-                                        try { localStorage.setItem('snoah_free_credits_v1', JSON.stringify({ date: fcTodayKey(), used: FREE_CREDITS_DAILY_LIMIT })); } catch (e) {}
+                                        fcWriteUsageRecord(FREE_CREDITS_DAILY_LIMIT);
                                         fcUpdateRemaining();
                                     }
                                     throw new Error(_fcErrMsg);
@@ -13363,10 +13736,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     recordTokenUsage(activePlat, lastStreamUsage.promptTokens, lastStreamUsage.completionTokens, activeModel);
                     lastStreamUsage = null;
                 }
-                // Free-credits main-chat mode: one successful reply = one free
-                // message. Counted here (once per send) so key-rotation retries
-                // and agentic web-browsing re-runs don't double-count.
-                if (fcMain) fcBumpUsage();
+                // Free-credits main-chat mode: the use is counted by the server
+                // (x-free-remaining header, synced via fcSyncFromResponse right
+                // after the fetch) — no local bump here, or it double-counts.
                 renderDirty = true;   // ensure RAF sees final state
                 extraFrames = 600;    // v4.12: keep RAF alive while the smooth reveal catches up (cancelled below once caught up)
                 streamActive = false;
@@ -13504,9 +13876,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     // Render ordered parts: text segments and image loading cards in their original order
                     liveTextEl.className = '';
                     liveTextEl.innerHTML = '';
-                    const _imgLoadingInner = '<div class="img-card-loading bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
-                        '<div class="w-5 h-5 border-2 border-[#D25D38] border-t-transparent rounded-full animate-spin shrink-0"></div>' +
-                        '<span class="text-[13px] text-[#737166]">Generating image…</span></div>';
+                    const _imgLoadingInner = buildImageLoadingInner(); // v4.14: richer loading card
                     const _imgCards = [];
                     for (const part of orderedParts) {
                         if (part.type === 'text') {
@@ -13792,6 +14162,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 abortController = null;
                 _streamPartialRaw = '';
                 _streamPartialWrapper = null;
+                _activeSmartDecision = null; // v4.14: Smart decision for this message is done
                 setIsLoading(false);
                 isStreaming = false;
                 streamingBarIndicator.classList.add('hidden');
@@ -13867,7 +14238,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
 
         function setIsLoading(loading) {
             isLoading = loading;
-            const _flags = getEffectiveFeatureFlags();
+            const _flags = getCurrentEffectiveFlags(); // v4.14: includes the active Smart decision
             const _modeLabel = activeThinkingDisplayMode || (thinkingModeLabels[thinkingMode] || 'Auto');
             const statusText = (_flags.thinking && _flags.web) ? ('Thinking (' + _modeLabel + ') & Searching...') : _flags.thinking ? ('Thinking (' + _modeLabel + ')...') : _flags.web ? (agenticWebSearch ? '🌐 Searching Web (Agent Mode)...' : 'Searching Web...') : 'SnoahAI is typing...';
             if (loading) {
