@@ -223,6 +223,20 @@
         .img-card-badge { animation: imgCardBadgePop .4s .15s cubic-bezier(.22,.8,.35,1) both; }
         @keyframes imgCardDots { 0%,80%,100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
         .img-card-dots span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #D25D38; animation: imgCardDots 1.2s ease-in-out infinite; }
+        /* v4.15: slim chip strip — horizontally scrollable, no visible scrollbar */
+        .chip-strip { scrollbar-width: none; -ms-overflow-style: none; }
+        .chip-strip::-webkit-scrollbar { display: none; }
+        /* v4.15: Siri-style glowing edge for image cards — soft multicolour
+           gradient edge that slowly shifts hue, plus a breathing coloured glow. */
+        @keyframes siriHue { to { filter: hue-rotate(360deg); } }
+        @keyframes siriGlow { 0% { box-shadow: 0 0 14px 1px rgba(244,114,182,.45), 0 2px 20px -3px rgba(0,0,0,.08); } 25% { box-shadow: 0 0 20px 3px rgba(96,165,250,.45), 0 2px 20px -3px rgba(0,0,0,.08); } 50% { box-shadow: 0 0 20px 3px rgba(52,211,153,.45), 0 2px 20px -3px rgba(0,0,0,.08); } 75% { box-shadow: 0 0 20px 3px rgba(251,191,36,.45), 0 2px 20px -3px rgba(0,0,0,.08); } 100% { box-shadow: 0 0 14px 1px rgba(244,114,182,.45), 0 2px 20px -3px rgba(0,0,0,.08); } }
+        .img-card-frame.img-card-siri { background: transparent; padding: 2.5px; animation: siriGlow 3s ease-in-out infinite; }
+        .img-card-frame.img-card-siri::before { content: ''; position: absolute; inset: 0; border-radius: 22px; background: conic-gradient(from 180deg, #F472B6, #A78BFA, #60A5FA, #34D399, #FBBF24, #F472B6); animation: siriHue 6s linear infinite; pointer-events: none; }
+        .img-card-frame.img-card-siri::after { display: none; }
+        .img-card-frame.img-card-siri > .img-card { position: relative; z-index: 1; }
+        .img-card-siri-glow { animation: siriGlow 3s ease-in-out infinite; }
+        /* v4.15: API section card chevron */
+        .api-sec-card.open .api-sec-chevron { transform: rotate(180deg); }
         .img-card-dots span:nth-child(2) { animation-delay: .15s; }
         .img-card-dots span:nth-child(3) { animation-delay: .3s; }
         /* v4.7: Effort slider (range 0–3: Auto / Short / Normal / Detailed) */
@@ -239,7 +253,7 @@
         }
         /* Reduced motion: calm, static indicators */
         @media (prefers-reduced-motion: reduce) {
-            .streaming-cursor, #streaming-bar-indicator .bar-inner, .is-streaming::after, .thinking-active .thinking-label, .thinking-active .thinking-dots, .thinking-active, .img-card-reveal, .img-card-loading::after, .stream-tail, .img-card-frame, .img-card-frame::after, .img-card-glow, .img-card-sparkle, .img-card-footer, .img-card-badge, .img-card-dots span { animation: none !important; }
+            .streaming-cursor, #streaming-bar-indicator .bar-inner, .is-streaming::after, .thinking-active .thinking-label, .thinking-active .thinking-dots, .thinking-active, .img-card-reveal, .img-card-loading::after, .stream-tail, .img-card-frame, .img-card-frame::after, .img-card-glow, .img-card-sparkle, .img-card-footer, .img-card-badge, .img-card-dots span, .img-card-siri::before, .img-card-siri, .img-card-siri-glow { animation: none !important; }
             .img-card:hover { transform: none; box-shadow: none; }
             .streaming-cursor { background: #D25D38; box-shadow: none; }
             .streaming-cursor::after { display: none; }
@@ -692,7 +706,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.14</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.15</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -1916,7 +1930,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.14</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.15</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2126,37 +2140,26 @@
                         <!-- Streaming progress bar -->
                         <div id="streaming-bar-indicator" class="hidden"><div class="bar-inner"></div></div>
                         
-                        <!-- Toggle Buttons — v4.14: grouped into AI / Think / Tools with dividers, so the bar reads cleanly instead of one flat row -->
-                        <div class="flex items-center gap-2 px-3 pt-3 pb-1.5 border-b border-[#F2F0E9] bg-white flex-wrap">
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[9px] font-bold uppercase tracking-widest text-[#C5C3BB] select-none">AI</span>
-                                <button id="btn-smart" onclick="toggleSmartMode()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                    <i data-lucide="zap" class="w-3.5 h-3.5"></i> Smart
-                                </button>
-                            </div>
-                            <div class="w-px h-5 bg-[#E5E3DB] shrink-0"></div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[9px] font-bold uppercase tracking-widest text-[#C5C3BB] select-none">Think</span>
-                                <button id="btn-thinking" onclick="toggleFeature('thinking')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                    <i data-lucide="brain" class="w-3.5 h-3.5"></i> Thinking
-                                </button>
-                                <button id="btn-length" onclick="toggleEffortPopover(event)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                    <i data-lucide="brain" class="w-3.5 h-3.5"></i> <span id="thinking-mode-label">Auto</span>
-                                </button>
-                            </div>
-                            <div class="w-px h-5 bg-[#E5E3DB] shrink-0"></div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[9px] font-bold uppercase tracking-widest text-[#C5C3BB] select-none">Tools</span>
-                                <button id="btn-agent" onclick="toggleFeature('agent')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                    <i data-lucide="search" class="w-3.5 h-3.5"></i> Web
-                                </button>
-                                <button id="btn-canvas" onclick="toggleCanvasMode()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                    <i data-lucide="layout-panel-right" class="w-3.5 h-3.5"></i> Canvas
-                                </button>
-                                <button onclick="openTemplatesModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]">
-                                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> Templates
-                                </button>
-                            </div>
+                        <!-- Feature chips — v4.15: single slim row (no group labels), so the composer stays light and professional -->
+                        <div class="chip-strip flex items-center gap-1.5 px-3 pt-2 pb-1.5 bg-white flex-nowrap overflow-x-auto">
+                            <button id="btn-smart" onclick="toggleSmartMode()" class="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0] shrink-0">
+                                <i data-lucide="zap" class="w-3 h-3"></i> Smart
+                            </button>
+                            <button id="btn-thinking" onclick="toggleFeature('thinking')" class="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0] shrink-0">
+                                <i data-lucide="brain" class="w-3 h-3"></i> Thinking
+                            </button>
+                            <button id="btn-length" onclick="toggleEffortPopover(event)" class="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0] shrink-0">
+                                <i data-lucide="brain" class="w-3 h-3"></i> <span id="thinking-mode-label">Auto</span>
+                            </button>
+                            <button id="btn-agent" onclick="toggleFeature('agent')" class="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0] shrink-0">
+                                <i data-lucide="search" class="w-3 h-3"></i> Web
+                            </button>
+                            <button id="btn-canvas" onclick="toggleCanvasMode()" class="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0] shrink-0">
+                                <i data-lucide="layout-panel-right" class="w-3 h-3"></i> Canvas
+                            </button>
+                            <button onclick="openTemplatesModal()" class="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0] shrink-0">
+                                <i data-lucide="bookmark" class="w-3 h-3"></i> Templates
+                            </button>
                         </div>
                         <!-- Smart live hint — v4.14: what Smart will do for the text being typed (Smart ON only) -->
                         <div id="smart-hint" class="hidden px-3 pt-1.5 pb-1.5 bg-[#FFFBEB] border-b border-[#FDE68A] text-[11px] leading-relaxed text-[#92400E]"></div>
@@ -2169,7 +2172,7 @@
                         </div>
 
                         <!-- Input Box -->
-                        <div class="flex items-end gap-2 px-3 pb-3 pt-2 bg-white">
+                        <div class="flex items-end gap-2 px-3 pb-2.5 pt-1.5 bg-white">
                             <button onclick="triggerFileUpload()" title="Attach file" class="p-2 mb-0.5 text-[#8C897D] hover:text-[#D25D38] transition-colors rounded-full hover:bg-[#F2F0E9]">
                                 <i data-lucide="plus" class="w-[22px] h-[22px]"></i>
                             </button>
@@ -2439,7 +2442,7 @@
                     <div class="text-center space-y-2">
                         <div class="w-14 h-14 rounded-2xl bg-[#D25D38] text-white flex items-center justify-center font-bold text-xl shadow-md mx-auto">S</div>
                         <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI</h3>
-                        <p class="text-[12px] text-[#A3A095]">Version 4.1.4 &middot; Built by Shahzaib Muzaffar</p>
+                        <p class="text-[12px] text-[#A3A095]">Version 4.1.5 &middot; Built by Shahzaib Muzaffar</p>
                     </div>
 
                     <div>
@@ -2763,19 +2766,29 @@
                     </button>
                 </div>
                 <div class="p-5 overflow-y-auto flex-1 text-[13px] text-[#5B5951] leading-relaxed space-y-5">
+                    <!-- UPDATES TAB RULE (v4.15): user-facing feature notes only. Never mention internals — no fingerprinting, rate limits, servers, quotas, spoofing or VPN. -->
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.14</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.15</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.14</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.15</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
-                             <li><strong>Free Credits Now Follow Your Device 🔒</strong> — The 20 free messages a day now follow the device, not the browser. Clearing storage, switching browsers, or deleting the account no longer restores the limit — the server recognises the device and enforces it. There is also spam and bot protection: rate limits, burst limits, and repeated-message detection. (Honest note: no web-only system is 100% unbreakable without accounts — a determined user can spoof a fingerprint or use a VPN — but casual abuse is now much harder.)</li>
-                             <li><strong>Smart Mode Is Actually Smart Now ⚡</strong> — Smart now really analyses each question before answering: it switches on web search for live/current questions, thinking (with the right effort) for questions that need reasoning, and canvas for code and building — and it shows you what it decided and why, right under your message and while you type. Your own toggles always win.</li>
-                             <li><strong>Livelier Image Cards 🖼️</strong> — Generated images now arrive with a gradient border that sweeps in and settles, twinkling sparkles, a "Generated" badge that pops in, a soft glow, and a footer that slides up. The "Generating image…" card is livelier too, with bouncing dots.</li>
-                             <li><strong>Cleaner Text Bar ⌨️</strong> — The toolbar under the input is now grouped into AI / Think / Tools with dividers, so the features are organised and easy to find instead of one flat row.</li>
+                             <li><strong>Slimmer Text Bar ⌨️</strong> — The toolbar is now a single slim row of small chips, so the chat bar feels light and professional. Every feature is still one tap away.</li>
+                             <li><strong>Siri-Style Glowing Image Cards 🖼️</strong> — Generated images now arrive in a slightly bigger card with a soft, colourful glowing edge that gently shifts colours.</li>
+                             <li><strong>Tidier Settings ⚙️</strong> — The API tab is now organised into neat sections — Platform &amp; Model, API Keys, Voice, Images, Web Search and more — so finding a setting is quick.</li>
+                             <li><strong>Message Drafts 💾</strong> — Start typing, leave, and come back: your unsent message is still there, saved per chat.</li>
+                             <li><strong>Regenerate Images ↻</strong> — Every generated image now has a Regenerate button to make a fresh version of the same prompt.</li>
+                             <li><strong>Press / to Jump to the Chat ⌨️</strong> — Press the / key anywhere to focus the message box instantly.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.14 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Free Credits Stay on Your Device 🔒</strong> — Your 20 free messages a day now stay with your device, even if you switch browsers or clear your data. Stronger protection keeps things fair for everyone.</li>
+                             <li><strong>Smart Mode Is Actually Smart ⚡</strong> — Smart now reads each question and picks what it needs — web search for live topics, deeper thinking for hard questions, canvas for code — and shows you what it chose and why.</li>
+                             <li><strong>Livelier Image Cards 🖼️</strong> — Generated images arrive with a sweeping gradient border, twinkling sparkles, a "Generated" badge and a soft glow.</li>
+                             <li><strong>Cleaner Text Bar ⌨️</strong> — The toolbar was grouped into AI / Think / Tools, so every feature was easy to find.</li>
                          </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.13 — Previous Release</h3>
                          <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
@@ -5073,6 +5086,38 @@
             showToast('Token usage reset');
         }
 
+        // ── v4.15: MESSAGE DRAFTS (autosave per chat) ──────────────────
+        // What you type is saved as you type, per chat. Leave the chat or
+        // reload the page and the unsent message is still there.
+        // v4.15: the app generates a FRESH chat id on every page load, so a
+        // draft keyed only by chat id would be orphaned after a reload. The
+        // per-chat key is kept (switching chats swaps drafts), plus a single
+        // `snoah_draft_latest` fallback that restores into a fresh/empty
+        // chat — never into a saved chat that already has messages.
+        function draftKey() { return 'snoah_draft_' + (currentChatId || 'new'); }
+        function saveDraft() {
+            try {
+                if (!chatInput) return;
+                const v = chatInput.value;
+                if (v && v.trim() !== '') { localStorage.setItem(draftKey(), v); localStorage.setItem('snoah_draft_latest', v); }
+                else { localStorage.removeItem(draftKey()); localStorage.removeItem('snoah_draft_latest'); }
+            } catch (_) {}
+        }
+        function restoreDraft() {
+            try {
+                if (!chatInput) return;
+                let v = localStorage.getItem(draftKey()) || '';
+                if (!v && messages.length === 0) v = localStorage.getItem('snoah_draft_latest') || '';
+                chatInput.value = v;
+                chatInput.style.height = 'auto';
+                chatInput.style.height = (Math.min(chatInput.scrollHeight, 120)) + 'px';
+                updateSendButton();
+            } catch (_) {}
+        }
+        function clearDraft() {
+            try { localStorage.removeItem('snoah_draft_' + (currentChatId || 'new')); localStorage.removeItem('snoah_draft_new'); localStorage.removeItem('snoah_draft_latest'); } catch (_) {}
+        }
+
         // --- UI Interactions ---
 
         if (chatInput) {
@@ -5081,6 +5126,7 @@
                 this.style.height = (Math.min(this.scrollHeight, 120)) + 'px';
                 updateSendButton();
                 scheduleSmartHint(); // v4.14: live Smart hint while typing
+                saveDraft(); // v4.15: autosave the draft
             });
 
             // Also update button on change/paste for robustness (some mobile browsers)
@@ -5142,6 +5188,17 @@
             checkSlashCommand(this.value);
         }, true);
 
+        // v4.15: press "/" anywhere (outside a text field) to jump to the chat box.
+        document.addEventListener('keydown', function(e) {
+            if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+            if (document.querySelector('#settings-modal:not(.hidden)') || document.querySelector('#updates-modal:not(.hidden)')) return;
+            if (!chatInput) return;
+            e.preventDefault();
+            chatInput.focus();
+        });
+
         // Drag & drop on app container
         const appContainer = document.querySelector('[class*="w-full h-\[100dvh\]"]') || document.body;
         appContainer.addEventListener('dragover', e => { e.preventDefault(); document.getElementById('drag-overlay').classList.add('active'); });
@@ -5198,14 +5255,14 @@
                 if (multiAIEnabled) { showToast('⚠️ Thinking mode is disabled while Multi-AI is active.'); return; }
                 useThinking = !useThinking;
                 btnThinking.className = useThinking
-                    ? "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#FDF4F2] text-[#D25D38] border border-[#F8E3DE]"
-                    : "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                    ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#FDF4F2] text-[#D25D38] border border-[#F8E3DE]"
+                    : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             } else if (feature === 'agent') {
                 if (multiAIEnabled) { showToast('⚠️ Web Search is disabled while Multi-AI is active.'); return; }
                 useAgent = !useAgent;
                 btnAgent.className = useAgent
-                    ? "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#E8F0FE] text-[#1967D2] border border-[#D2E3FC]"
-                    : "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                    ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#E8F0FE] text-[#1967D2] border border-[#D2E3FC]"
+                    : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             }
         }
 
@@ -5213,8 +5270,8 @@
             smartMode = !smartMode;
             const btn = document.getElementById('btn-smart');
             if (btn) btn.className = smartMode
-                ? "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
-                : "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
+                : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             updateToggleButtons();
             updateSmartHint(); // v4.14: show/hide the live Smart hint
             showToast(smartMode ? '⚡ Smart mode on — I\'ll analyse each question and switch on web search, thinking or canvas only when it\'s needed, and show you why' : 'Smart mode off');
@@ -5223,20 +5280,20 @@
         function updateToggleButtons() {
             const btnSmart = document.getElementById('btn-smart');
             if (btnSmart) btnSmart.className = smartMode
-                ? "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
-                : "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
+                : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             const btnThinking = document.getElementById('btn-thinking');
             const btnAgent = document.getElementById('btn-agent');
             if (btnThinking) btnThinking.className = useThinking
-                ? "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#FDF4F2] text-[#D25D38] border border-[#F8E3DE]"
-                : "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#FDF4F2] text-[#D25D38] border border-[#F8E3DE]"
+                : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             if (btnAgent) btnAgent.className = useAgent
-                ? "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#E8F0FE] text-[#1967D2] border border-[#D2E3FC]"
-                : "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#E8F0FE] text-[#1967D2] border border-[#D2E3FC]"
+                : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             const btnCanvas = document.getElementById('btn-canvas');
             if (btnCanvas) btnCanvas.className = (smartMode || canvasMode)
-                ? "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#EEF4FF] text-[#3B5BDB] border border-[#C5D8FF]"
-                : "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#EEF4FF] text-[#3B5BDB] border border-[#C5D8FF]"
+                : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
         }
 
         function toggleCanvasMode() {
@@ -5244,8 +5301,8 @@
             localStorage.setItem('snoah_canvas_mode', canvasMode);
             const btn = document.getElementById('btn-canvas');
             if (btn) btn.className = canvasMode
-                ? "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#EEF4FF] text-[#3B5BDB] border border-[#C5D8FF]"
-                : "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#EEF4FF] text-[#3B5BDB] border border-[#C5D8FF]"
+                : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             showToast(canvasMode ? '🖼️ Canvas mode on — code opens in Artifact Viewer' : 'Canvas mode off');
         }
 
@@ -5694,6 +5751,7 @@
             if (autoFocusInput) {
                 setTimeout(() => { try { chatInput.focus(); } catch (_) {} }, 80);
             }
+            restoreDraft(); // v4.15: bring back this chat's unsent message
         }
 
         function switchBranch(chatId, branchId) {
@@ -5825,6 +5883,7 @@
         renderChatHistoryList();
         updateBranchControls();
         updateChatBranchingUI();
+        restoreDraft(); // v4.15: bring back any unsent message (runs after init, when currentChatId exists)
 
         function updateModelLabels() {
             const badge = document.getElementById('header-model-badge');
@@ -6072,7 +6131,9 @@
             if (apiTab) {
                 Array.from(apiTab.children).forEach(block => {
                     if (block.classList && block.classList.contains('border-t')) return;
-                    const label = settingsBlockLabel(block);
+                    // v4.15: API sections are collapsible cards — use the card title as the label.
+                    const isCard = block.classList && block.classList.contains('api-sec-card');
+                    const label = isCard ? (block.dataset.title || settingsBlockLabel(block)) : settingsBlockLabel(block);
                     idx.push({ el: block, tab: 'api', groupTitle: label, sub: null, text: (block.textContent || '').toLowerCase(), label });
                 });
             }
@@ -6130,8 +6191,8 @@
             clearSettingsSearch();
             switchSettingsTab(m.tab);
             if (m.tab === 'api') {
-                // API tab is flat (no subpages) — just scroll to the block after switching.
-                // (openApiSubpage/closeApiSubpage need a container that doesn't exist in the HTML.)
+                // v4.15: API sections are collapsible cards — expand the card before scrolling to it.
+                if (m.el && m.el.classList && m.el.classList.contains('api-sec-card') && typeof expandApiSection === 'function') expandApiSection(m.el.dataset.section);
             } else {
                 const tabId = m.tab === 'ai' ? 'stab-ai-content' : 'stab-app-content';
                 if (typeof openSettingsSubPage === 'function' && m.groupIdx !== undefined) openSettingsSubPage(tabId, m.groupIdx, m.groupTitle);
@@ -6642,7 +6703,7 @@
             // Disable Web button on non-Gemini/OpenRouter platforms
             if (btnAgent) {
                 if (noWeb) {
-                    if (useAgent) { useAgent = false; btnAgent.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]'; }
+                    if (useAgent) { useAgent = false; btnAgent.className = 'flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]'; }
                     btnAgent.style.opacity = '0.4';
                     btnAgent.style.pointerEvents = 'none';
                 } else {
@@ -9424,9 +9485,9 @@ self.onmessage = async (event) => {
                 ? (activeThinkingDisplayMode && activeThinkingDisplayMode !== 'Auto' ? ('Auto→' + activeThinkingDisplayMode) : 'Auto')
                 : (thinkingModeLabels[thinkingMode] || 'Auto');
             if (thinkingMode === 'auto') {
-                btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]';
+                btn.className = 'flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]';
             } else {
-                btn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 len-active border';
+                btn.className = 'flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 len-active border';
             }
         }
         // v4.6: real chain-of-thought reasoning (not a label). The model must reason BEFORE it
@@ -10402,8 +10463,8 @@ self.onmessage = async (event) => {
             const count = uploadedImages.length;
             const btnImageToggle = document.getElementById('btn-image');
             if (btnImageToggle) btnImageToggle.className = count > 0
-                ? "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7]"
-                : "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
+                ? "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#E8F5E9] text-[#2E7D32] border border-[#A5D6A7]"
+                : "flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0]";
             updateSendButton();
         }
 
@@ -11720,7 +11781,7 @@ APP STRUCTURE & LAYOUT:
 - Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.
 - Top bar: App name "SnoahAI" (left), model badge (center), four icon buttons on the right: Voice Mode (🎤), Temp Chat (clock 🕐), Search (🔍), New Chat (+). Hidden in Focus Mode.
 - Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible "🔍 Search Process" block above the final response.
-- Bottom bar: Input toolbar grouped into AI (⚡ Smart), Think (🧠 Thinking, Thinking Mode cycle Auto/Normal/Detailed/Short), Tools (🔍 Web Search, Canvas, Templates, Workflow), with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.
+- Bottom bar: Input toolbar is a slim single-row chip strip (⚡ Smart, 🧠 Thinking, effort, 🔍 Web Search, Canvas, Templates) with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.
 - Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap "X more chats" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.
 - Settings → API tab sections: Platform & Model (21 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.
 - Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.
@@ -11784,7 +11845,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "free-credits": "114. SELECTIVE FREE CREDITS: Users can chat with AI without any API key. A \"Selective Free Credits\" section in the sidebar opens a popup with three free platforms — OpenRouter (default model nvidia/nemotron-3-ultra-550b-a55b:free), Groq (default openai/gpt-oss-20b), Gemini (default gemini-2.5-flash) — each with switchable free models. The limit is 20 free messages per day per user, shown as an \"X / 20 left\" counter; when the limit is reached the user must wait until tomorrow or turn free credits off and use their own API keys. No API key is ever asked for, entered, or stored for free credits — requests go through the app's own /api/free-credits server endpoint using the owner's keys. A toggle in the popup, \"Use free credits in main chat\", restricts the MAIN chat to only those 3 free platforms with no key (turning it off restores all platforms and the user's own keys). In free-credits mode auto-memory extraction and auto-titling are skipped, multi-AI is limited to a single platform, and streaming works normally. If a user asks how to use SnoahAI for free or without an API key, explain this feature.",
             "images": "3. IMAGE UPLOAD (📎 Attach button / + button): Upload images for AI to analyze. Supported on ALL platforms that accept the OpenAI-compatible image_url format — including Gemini, OpenRouter, NVIDIA, Groq, Together AI, Mistral AI, Claude, Hugging Face, GitHub Models, Copilot, Google AI Studio, Cohere, DeepInfra, Ollama, Cerebras, SambaNova, Fireworks, xAI, Perplexity, and NanoGPT. Vision availability depends on whether the specific model selected supports image input; if not, the platform will return an error. Tap Attach button or the + button. Multi-image upload supported with preview strip.\n63. IMAGE GENERATION: Type /image <prompt> or include \"generate image\", \"create image\", or \"draw\" in your message to generate an image directly in chat. Supports 5 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.\n68. FULL-SCREEN IMAGE VIEWER: Tap any AI-generated image to open it in a full-screen overlay viewer. Supports pinch-to-zoom (mobile) and scroll-wheel zoom (desktop). Pan the image when zoomed in. Double-tap to reset zoom. Top bar shows zoom +/− controls and a download button. Tap the background or × to close.\n69. IMAGE MODEL DISPLAY: AI-generated image cards now show both the provider name and the exact model used (e.g. \"Pollinations AI · flux-realism\", \"Gemini Imagen · imagen-3.0-generate-002\"), so you always know which model generated which image.\n105. OCR FOR ATTACHED IMAGES: Settings → App tab includes OCR toggle. When ON, image uploads are processed with free on-device OCR (Tesseract.js) and extracted text is attached as context automatically. The OCR worker is auto-reset on failure so subsequent image uploads can retry without needing a page reload. PDF files are blocked from the Personal Library with a helpful toast message since they cannot be read as plain text.",
             "integrations": "112. GITHUB INTEGRATION: Secure OAuth-based GitHub integration for repository operations. Configure in Settings → API → GitHub Integration with Personal Access Token. Features: create issues, fetch repository data, code review workflows, connection testing. Uses secure token-based authentication via /api/github proxy.\n113. SLACK INTEGRATION: Secure OAuth-based Slack integration for team communication. Configure in Settings → API → Slack Integration with Bot Token. Features: send messages to channels, fetch channel list, team communication, connection testing. Uses secure token-based authentication via /api/slack proxy.",
-            "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: App name \"SnoahAI\" (left), model badge (center), four icon buttons on the right: Voice Mode (🎤), Temp Chat (clock 🕐), Search (🔍), New Chat (+). Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Input toolbar grouped into AI (⚡ Smart), Think (🧠 Thinking, Thinking Mode cycle Auto/Normal/Detailed/Short), Tools (🔍 Web Search, Canvas, Templates, Workflow), with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (21 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
+            "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: App name \"SnoahAI\" (left), model badge (center), four icon buttons on the right: Voice Mode (🎤), Temp Chat (clock 🕐), Search (🔍), New Chat (+). Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Input toolbar is a slim single-row chip strip (⚡ Smart, 🧠 Thinking, effort, 🔍 Web Search, Canvas, Templates) with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (21 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
             "library": "26.1. PERSONAL LIBRARY (LOCAL RAG): Preferences → Saved Items → Library. Users can upload text-based files/notes into a per-chat-project local library. Relevant snippets from this library are injected into AI context automatically before responses.",
             "limits": "LIMITATIONS:\n- AI training has a cutoff date and cannot access real-time info by default\n- For today's date, current news, live data: enable Web Search (🔍) — works on ALL platforms. Gemini uses native Google Search grounding; all other platforms receive search results injected as context via your chosen Web Search Platform (Tavily/Brave/Serper/Custom/Gemini fallback).\n- All data is stored locally on the device — no cloud sync between devices",
             "memory": "48. AUTO MEMORY: Settings → Auto Memory toggle. When enabled, SnoahAI automatically extracts and saves important facts about the user from each conversation (name, profession, goals, preferences, ongoing projects, relationships, constraints, etc.) into a local memory bank. The memory extractor uses deduplication — it will never save the same fact twice. Memory is injected as context into every future chat so the AI can give more personalized, context-aware responses. Uses Gemini for extraction if a Gemini key is available; otherwise uses the currently active AI platform. Memory can be viewed and cleared in Settings → Auto Memory. Additionally, any AI can save manual memories when the user asks — it outputs [MEMORY: facts] which is parsed and saved automatically.\n80. MANUAL MEMORY SAVES: Any AI platform can save facts to memory. When the user says \"save this to memory\" or \"remember this\", the AI includes [MEMORY: fact1. fact2.] in its response. The app parses these tags, saves the facts to the memory bank, and removes the tags from displayed text. Auto Memory extraction also now works with all platforms — uses Gemini if available, otherwise uses the currently active platform.",
@@ -12036,6 +12097,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             pluginOutputs.forEach(o => renderPluginOutputCard(o.plugin, o.text, o.outputCard));
             const textToSend = textToSubmit.trim();
             chatInput.value = '';
+            clearDraft();
             chatInput.style.height = 'auto';
             updateSendButton();
 
@@ -12142,10 +12204,10 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             // settles to a neutral border, twinkling sparkles, a "Generated"
             // badge that pops in, a soft glow pulse, and a footer that slides
             // up after the image.
-            return '<div class="img-card-frame img-card-glow max-w-full">' +
+            return '<div class="img-card-frame img-card-siri max-w-full">' +
                 '<div class="img-card img-card-reveal bg-white rounded-[20px] overflow-hidden shadow-sm max-w-full">' +
                 '<div class="relative">' +
-                '<img src="' + src + '" alt="' + safePrompt + '" class="w-full rounded-t-[20px] object-cover" style="max-height:400px;display:block;cursor:pointer;" crossorigin="anonymous" onclick="openImageFullscreen(\'' + srcEsc + '\',\'' + safePrompt.replace(/'/g,"\\'") + '\')">' +
+                '<img src="' + src + '" alt="' + safePrompt + '" class="w-full rounded-t-[20px] object-cover" style="max-height:480px;display:block;cursor:pointer;" crossorigin="anonymous" onclick="openImageFullscreen(\'' + srcEsc + '\',\'' + safePrompt.replace(/'/g,"\\'") + '\')">' +
                 '<span class="img-card-sparkle" style="top:44px;left:14px;font-size:14px;animation-delay:.1s">✦</span>' +
                 '<span class="img-card-sparkle" style="top:30%;right:16px;font-size:11px;animation-delay:.6s">✦</span>' +
                 '<span class="img-card-sparkle" style="bottom:20%;left:10%;font-size:10px;animation-delay:1.1s">✦</span>' +
@@ -12164,16 +12226,32 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A095" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' +
                 '<span class="text-[11px] font-semibold text-[#A3A095] uppercase tracking-widest">' + safeProvider + '</span>' +
                 (safeModel ? '<span class="text-[10px] text-[#C5C3BB]">· ' + safeModel + '</span>' : '') +
+                '<button onclick="regenerateImage(\'' + encodeURIComponent(prompt).replace(/'/g, '%27') + '\')" class="ml-auto flex items-center gap-1 px-2 py-1 rounded-full bg-[#F2F0E9] hover:bg-[#EAE8E0] transition-colors shrink-0" title="Generate a fresh version of this image">' +
+                '<span class="text-[11px] text-[#5B5951]">\u21bb</span><span class="text-[10px] font-semibold text-[#5B5951]">Regenerate</span></button>' +
                 '</div>' +
                 '</div>' +
                 '</div>';
         }
 
+        // v4.15: regenerate the same image prompt from a finished image card.
+        window.regenerateImage = function(encPrompt) {
+            try {
+                if (isLoading || isStreaming) return;
+                const p = decodeURIComponent(encPrompt || '');
+                if (!p) return;
+                chatInput.value = '/image ' + p;
+                chatInput.style.height = 'auto';
+                chatInput.style.height = (Math.min(chatInput.scrollHeight, 120)) + 'px';
+                updateSendButton();
+                submitMessage(chatInput.value);
+            } catch (err) { console.error('Regenerate failed', err); }
+        };
+
         // v4.14: shared, richer image-generating loading card (spinner + a
         // subtitle + bouncing dots, over the moving sheen). Used by both the
         // standalone /image flow and the in-chat image part.
         function buildImageLoadingInner() {
-            return '<div class="img-card-loading bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
+            return '<div class="img-card-loading img-card-siri-glow bg-white rounded-[20px] border border-[#E5E3DB] px-5 py-5 flex items-center gap-3 max-w-[90%] shadow-sm">' +
                 '<div class="w-6 h-6 border-2 border-[#D25D38] border-t-transparent rounded-full animate-spin shrink-0"></div>' +
                 '<div class="flex flex-col">' +
                 '<span class="text-[13px] text-[#5B5951] font-semibold">Generating image…</span>' +
@@ -12531,6 +12609,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 if (imgPrompt !== null) {
                     welcomeScreen.classList.add('hidden');
                     chatInput.value = '';
+                    clearDraft();
                     chatInput.style.height = 'auto';
                     updateSendButton();
                     const userMsg = { id: generateMessageId(), role: 'user', text: processedText, images: [] };
@@ -12561,6 +12640,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 if (notionCmd) {
                     showNotionActionCard(notionCmd.type, notionCmd.payload || '');
                     chatInput.value = '';
+                    clearDraft();
                     chatInput.style.height = 'auto';
                     updateSendButton();
                     return;
@@ -12603,6 +12683,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             const textToSend = processedText;
 
             chatInput.value = "";
+
+            clearDraft();
             chatInput.style.height = 'auto';
             clearImage();
             updateSendButton();
@@ -14749,6 +14831,81 @@ let currentObStep = 1;
         };
     });
 
+
+    // ── v4.15: API TAB — COLLAPSIBLE SECTION CARDS ───────────────────
+    // The API tab used to be one long flat list. Sections are now grouped
+    // into tidy collapsible cards (accordion: one open at a time). The
+    // grouping only MOVES the existing section divs — every ID stays in
+    // place, so Settings search, model cards, TTS/image/web-search
+    // switching and every handler keep working exactly as before.
+    const API_SECTIONS_V415 = [
+        { id: 'platform', title: 'Platform & Model', sub: 'Choose your AI platform and model', icon: 'cpu', match: el => el.querySelector('#platform-select, #settings-model, #model-cards-container') },
+        { id: 'keys', title: 'API Keys & Connection', sub: 'Your keys, connection test and custom endpoint', icon: 'key-round', match: el => el.querySelector('#test-connection-btn, #settings-apikey, #custom-endpoint-section') },
+        { id: 'tts', title: 'Voice & Speech', sub: 'Text-to-speech provider and voices', icon: 'mic', match: el => el.querySelector('#settings-tts-platform') },
+        { id: 'image', title: 'Image Generation', sub: 'Image platforms, models and keys', icon: 'image', match: el => el.querySelector('#settings-img-platform') },
+        { id: 'search', title: 'Web Search', sub: 'Search provider, language and browsing', icon: 'search', match: el => el.querySelector('#settings-websearch-platform') },
+        { id: 'advanced', title: 'Advanced & Limits', sub: 'Model parameters and token management', icon: 'sliders-horizontal', match: el => el.querySelector('#param-temperature, #settings-token-summary') },
+        { id: 'integrations', title: 'Integrations', sub: 'Notion, GitHub and Slack', icon: 'link', match: el => el.querySelector('#settings-notionkey, #settings-githubkey, #settings-slackkey') },
+        { id: 'display', title: 'Response & Timeouts', sub: 'How replies display and request timeout', icon: 'timer', match: el => el.querySelector('#instant-response-toggle, #stream-timeout-slider') },
+    ];
+    function setApiSectionOpen(id, open) {
+        document.querySelectorAll('.api-sec-card').forEach(c => {
+            const isTarget = c.dataset.section === id;
+            const body = c.querySelector('.api-sec-body');
+            if (!body) return;
+            body.classList.toggle('hidden', !(isTarget && open));
+            c.classList.toggle('open', isTarget && open);
+        });
+        try { localStorage.setItem('snoah_api_open_section', open ? id : ''); } catch (_) {}
+    }
+    window.toggleApiSection = function(id) {
+        const card = document.querySelector('.api-sec-card[data-section="' + id + '"]');
+        const isOpen = card && card.classList.contains('open');
+        setApiSectionOpen(id, !isOpen);
+    };
+    window.expandApiSection = function(id) { setApiSectionOpen(id, true); };
+    function groupApiTabSections() {
+        const tab = document.getElementById('stab-api-content');
+        if (!tab || tab.dataset.v415Grouped) return;
+        tab.dataset.v415Grouped = '1';
+        const children = Array.from(tab.children);
+        const buckets = API_SECTIONS_V415.map(sec => ({ ...sec, nodes: [] }));
+        const unmatched = [];
+        children.forEach(child => {
+            if (child.classList && child.classList.contains('border-t')) return; // dividers go away; cards provide the separation
+            let placed = false;
+            for (const b of buckets) {
+                try { if (b.match(child)) { b.nodes.push(child); placed = true; break; } } catch (_) {}
+            }
+            if (!placed) unmatched.push(child);
+        });
+        buckets.forEach(sec => {
+            if (!sec.nodes.length) return;
+            const card = document.createElement('div');
+            card.className = 'api-sec-card bg-white border border-[#E5E3DB] rounded-2xl overflow-hidden shrink-0';
+            card.dataset.section = sec.id;
+            card.dataset.title = sec.title;
+            card.innerHTML =
+                '<button type="button" onclick="toggleApiSection(\'' + sec.id + '\')" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-[#FAF9F6] transition-colors">' +
+                    '<span class="w-8 h-8 rounded-xl bg-[#F2F0E9] flex items-center justify-center shrink-0"><i data-lucide="' + sec.icon + '" class="w-4 h-4 text-[#D25D38]"></i></span>' +
+                    '<span class="flex-1 min-w-0"><span class="block text-[13px] font-semibold text-[#2C2B29]">' + sec.title + '</span>' +
+                    '<span class="block text-[11px] text-[#A3A095] truncate">' + sec.sub + '</span></span>' +
+                    '<i data-lucide="chevron-down" class="api-sec-chevron w-4 h-4 text-[#A3A095] shrink-0 transition-transform duration-300"></i>' +
+                '</button>' +
+                '<div class="api-sec-body px-4 pb-4 pt-1 space-y-5"></div>';
+            const body = card.querySelector('.api-sec-body');
+            sec.nodes.forEach(n => body.appendChild(n));
+            tab.appendChild(card);
+        });
+        // Anything unmatched stays visible at the end, exactly as before.
+        unmatched.forEach(n => tab.appendChild(n));
+        let openId = 'platform';
+        try { openId = localStorage.getItem('snoah_api_open_section') || 'platform'; } catch (_) {}
+        if (!document.querySelector('.api-sec-card[data-section="' + openId + '"]')) openId = 'platform';
+        setApiSectionOpen(openId, true);
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+    document.addEventListener('DOMContentLoaded', groupApiTabSections);
 
     // --- Searchable Model Cards Logic with Badge Filters ---
     let activeModelBadgeFilter = 'All';
