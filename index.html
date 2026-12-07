@@ -82,6 +82,7 @@
             'sliders': '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
             'layout-panel-right': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/>',
             'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+            'gift': '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
             'arrow-left': '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
             'chevron-right': '<path d="m9 18 6-6-6-6"/>',
             'cpu': '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>',
@@ -96,7 +97,9 @@
         createIcons() {
             document.querySelectorAll('i[data-lucide]').forEach(el => {
                 const name = el.getAttribute('data-lucide');
-                const paths = this._svgs[name];
+                // v4.16: fall back to the info glyph instead of leaving a blank
+                // circle when an icon name is missing from the map.
+                const paths = this._svgs[name] || this._svgs['info'];
                 if (!paths) return;
                 const wMatch = el.className.match(/w-\[(\d+(?:\.\d+)?)px\]|w-(\d+(?:\.\d+)?)/);
                 const size = wMatch ? (wMatch[1] ? parseFloat(wMatch[1]) : parseFloat(wMatch[2]) * 4) : 20;
@@ -706,7 +709,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.15</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.16</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -1930,7 +1933,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.15</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.16</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2442,7 +2445,7 @@
                     <div class="text-center space-y-2">
                         <div class="w-14 h-14 rounded-2xl bg-[#D25D38] text-white flex items-center justify-center font-bold text-xl shadow-md mx-auto">S</div>
                         <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI</h3>
-                        <p class="text-[12px] text-[#A3A095]">Version 4.1.5 &middot; Built by Shahzaib Muzaffar</p>
+                        <p class="text-[12px] text-[#A3A095]">Version 4.1.6 &middot; Built by Shahzaib Muzaffar</p>
                     </div>
 
                     <div>
@@ -2770,12 +2773,17 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.15</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.16</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.15</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.16</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Gemini Thinking Fixed 🧠</strong> — Thinking now works properly on Gemini with no more errors, and the app never shows raw error text in chat again — if something goes wrong you get a clear, friendly message instead.</li>
+                             <li><strong>Settings Icons Fixed ⚙️</strong> — Every section in the Settings API tab now shows its icon, and the blank gap below the search bar is gone.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.15 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Slimmer Text Bar ⌨️</strong> — The toolbar is now a single slim row of small chips, so the chat bar feels light and professional. Every feature is still one tap away.</li>
                              <li><strong>Siri-Style Glowing Image Cards 🖼️</strong> — Generated images now arrive in a slightly bigger card with a soft, colourful glowing edge that gently shifts colours.</li>
                              <li><strong>Tidier Settings ⚙️</strong> — The API tab is now organised into neat sections — Platform &amp; Model, API Keys, Voice, Images, Web Search and more — so finding a setting is quick.</li>
@@ -10486,6 +10494,33 @@ self.onmessage = async (event) => {
             if (!str) return '';
             return str.replace(/[&<>'"]/g, tag => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[tag]));
         }
+        // v4.16: never show raw provider JSON to the user. Provider errors
+        // sometimes arrive as a JSON string (e.g. [{"error": {"code": 400,
+        // "message": "..."}}]) and used to be dumped straight into the chat
+        // and the Thinking steps. Extract a human-readable message from any
+        // shape, or fall back to a friendly generic message.
+        function friendlyErrorText(raw) {
+            let t = String(raw || '').trim();
+            if (!t) return 'Something went wrong — please try again.';
+            const hm = t.match(/^HTTP \d+:\s*([\s\S]*)$/);
+            if (hm) t = hm[1].trim();
+            if (t.charAt(0) === '[' || t.charAt(0) === '{') {
+                try {
+                    let d = JSON.parse(t);
+                    if (Array.isArray(d)) d = d[0];
+                    const msg = d && d.error && typeof d.error.message === 'string' ? d.error.message
+                        : d && typeof d.error === 'string' ? d.error
+                        : d && typeof d.message === 'string' ? d.message : '';
+                    if (msg) t = msg;
+                    else return 'Something went wrong — please try again.';
+                } catch (e) {
+                    return 'Something went wrong — please try again.';
+                }
+            }
+            if (/^[\[{]/.test(t) || /"error"\s*:/.test(t)) return 'Something went wrong — please try again.';
+            if (/Unknown name "include_reasoning"/i.test(t)) return 'This model does not support that thinking option. Please try again or pick another model.';
+            return t.length > 200 ? t.slice(0, 200) : t;
+        }
 
         // ── Inline emphasis/code only (no links, no autolink) — used for link text ──
         function formatInlineTextOnly(t) {
@@ -11632,7 +11667,7 @@ self.onmessage = async (event) => {
                     return { platform: p, text: d.choices?.[0]?.message?.content?.trim() || '(empty response)' };
                 }
             } catch(e) {
-                return { platform: p, text: '⚠️ Error from ' + MULTI_AI_LABELS[p] + ': ' + e.message, error: true };
+                return { platform: p, text: '⚠️ Error from ' + MULTI_AI_LABELS[p] + ': ' + friendlyErrorText(e.message), error: true };
             }
         }
 
@@ -12160,7 +12195,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 console.error('Multi-AI error:', e);
                 const errDiv = document.createElement('div');
                 errDiv.className = "flex w-full justify-start animate-slide-up";
-                errDiv.innerHTML = '<div class="text-[#D25D38] bg-[#FDF4F2] px-4 py-3 rounded-xl border border-[#F8E3DE] text-[15px] max-w-[95%]">⚠️ Multi-AI request failed: ' + escapeHTML(e.message) + '</div>';
+                errDiv.innerHTML = '<div class="text-[#D25D38] bg-[#FDF4F2] px-4 py-3 rounded-xl border border-[#F8E3DE] text-[15px] max-w-[95%]">⚠️ Multi-AI request failed: ' + escapeHTML(friendlyErrorText(e.message)) + '</div>';
                 messagesWrapper.appendChild(errDiv);
                 scrollToBottom();
             } finally {
@@ -13456,14 +13491,20 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                             const chatBody = { model: chatModel, messages: chatMessages, stream: true, temperature: paramTemperature, top_p: paramTopP, max_tokens: paramMaxTokens };
                             if (fcMain) chatBody.platform = platform; // /api/free-credits needs the platform field
                             if (fcMain) chatBody.device_id = getDeviceId(); // v4.14: device fingerprint for the device-level quota
-                            if (_effectiveUseThinking && _thinkingSupported && (platform === 'openrouter' || platform === 'groq' || platform === 'xai' || platform === 'perplexity' || platform === 'nanogpt' || platform === 'custom' || platform === 'gemini')) {
+                            // v4.16: reasoning params are provider-specific. Sending
+                            // OpenRouter-only fields (include_reasoning / reasoning) to
+                            // Gemini made Google reject the request with a 400
+                            // ("Unknown name include_reasoning"). OpenRouter gets
+                            // include_reasoning + reasoning {effort}; Groq gets
+                            // reasoning_effort only (its documented control); Gemini
+                            // gets none (it uses thinkingConfig in the native path).
+                            if (_effectiveUseThinking && _thinkingSupported && platform === 'openrouter') {
                                 const _effort = _resolvedThinkingMode === 'detailed' ? 'high' : _resolvedThinkingMode === 'short' ? 'low' : 'medium';
                                 chatBody.reasoning_effort = _effort;
                                 chatBody.include_reasoning = true;
-                                // v4.13: OpenRouter's unified reasoning control (the legacy
-                                // include_reasoning flag alone does not set effort; the
-                                // free-credits proxy forwards this through to OpenRouter).
-                                if (platform === 'openrouter') chatBody.reasoning = { effort: _effort };
+                                chatBody.reasoning = { effort: _effort };
+                            } else if (_effectiveUseThinking && _thinkingSupported && platform === 'groq') {
+                                chatBody.reasoning_effort = _resolvedThinkingMode === 'detailed' ? 'high' : _resolvedThinkingMode === 'short' ? 'low' : 'medium';
                             }
                             // v4.6: native Claude extended thinking — the /api/claude proxy forwards this
                             // to Anthropic. Budget scales with the effort setting; must stay below max_tokens.
@@ -14100,7 +14141,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
 
             } catch (error) {
                 // v4.7: mark any still-running pipeline steps as stopped/failed
-                completeActivePipelineSteps('failed', error && error.name === 'AbortError' ? 'stopped' : (error && error.message ? error.message : 'request failed'));
+                completeActivePipelineSteps('failed', error && error.name === 'AbortError' ? 'stopped' : friendlyErrorText(error && error.message ? error.message : 'request failed'));
                 // User-initiated abort (stop button) — save partial content and show Continue button
                 if (error.name === 'AbortError' && !abortController?._timedOut) {
                     // Skip-thinking: if user wants to skip thinking while streaming, hide thinking block
@@ -14192,10 +14233,15 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     const m = errText.match(/HTTP (\d+): (.*)/);
                     if (m) {
                         httpStatus = parseInt(m[1]);
-                        const body = JSON.parse(m[2]);
+                        let body = JSON.parse(m[2]);
+                        if (Array.isArray(body)) body = body[0];
                         errText = body?.error?.message || body?.message || errText;
                     }
                 } catch(e) {}
+                // v4.16: never dump raw provider JSON into the chat — clean it
+                // to a friendly message first (also covers the free-mode path,
+                // where the server's error text is shown as-is).
+                errText = friendlyErrorText(errText);
                 const isRateLimit = /quota|rate.?limit|429/i.test(errText) || httpStatus === 429;
                 const isCredit = /credit|billing|payment|insufficient|balance/i.test(errText) || httpStatus === 402;
                 const isAuth = /api.?key|unauthorized|invalid.?key|authentication/i.test(errText) || httpStatus === 401;
@@ -14840,13 +14886,13 @@ let currentObStep = 1;
     // switching and every handler keep working exactly as before.
     const API_SECTIONS_V415 = [
         { id: 'platform', title: 'Platform & Model', sub: 'Choose your AI platform and model', icon: 'cpu', match: el => el.querySelector('#platform-select, #settings-model, #model-cards-container') },
-        { id: 'keys', title: 'API Keys & Connection', sub: 'Your keys, connection test and custom endpoint', icon: 'key-round', match: el => el.querySelector('#test-connection-btn, #settings-apikey, #custom-endpoint-section') },
+        { id: 'keys', title: 'API Keys & Connection', sub: 'Your keys, connection test and custom endpoint', icon: 'key', match: el => el.querySelector('#test-connection-btn, #settings-apikey, #custom-endpoint-section') },
         { id: 'tts', title: 'Voice & Speech', sub: 'Text-to-speech provider and voices', icon: 'mic', match: el => el.querySelector('#settings-tts-platform') },
         { id: 'image', title: 'Image Generation', sub: 'Image platforms, models and keys', icon: 'image', match: el => el.querySelector('#settings-img-platform') },
         { id: 'search', title: 'Web Search', sub: 'Search provider, language and browsing', icon: 'search', match: el => el.querySelector('#settings-websearch-platform') },
-        { id: 'advanced', title: 'Advanced & Limits', sub: 'Model parameters and token management', icon: 'sliders-horizontal', match: el => el.querySelector('#param-temperature, #settings-token-summary') },
-        { id: 'integrations', title: 'Integrations', sub: 'Notion, GitHub and Slack', icon: 'link', match: el => el.querySelector('#settings-notionkey, #settings-githubkey, #settings-slackkey') },
-        { id: 'display', title: 'Response & Timeouts', sub: 'How replies display and request timeout', icon: 'timer', match: el => el.querySelector('#instant-response-toggle, #stream-timeout-slider') },
+        { id: 'advanced', title: 'Advanced & Limits', sub: 'Model parameters and token management', icon: 'sliders', match: el => el.querySelector('#param-temperature, #settings-token-summary') },
+        { id: 'integrations', title: 'Integrations', sub: 'Notion, GitHub and Slack', icon: 'share-2', match: el => el.querySelector('#settings-notionkey, #settings-githubkey, #settings-slackkey') },
+        { id: 'display', title: 'Response & Timeouts', sub: 'How replies display and request timeout', icon: 'clock', match: el => el.querySelector('#instant-response-toggle, #stream-timeout-slider') },
     ];
     function setApiSectionOpen(id, open) {
         document.querySelectorAll('.api-sec-card').forEach(c => {
@@ -14872,7 +14918,11 @@ let currentObStep = 1;
         const buckets = API_SECTIONS_V415.map(sec => ({ ...sec, nodes: [] }));
         const unmatched = [];
         children.forEach(child => {
-            if (child.classList && child.classList.contains('border-t')) return; // dividers go away; cards provide the separation
+            // v4.16: remove the orphaned divider rows — leaving them behind
+            // stacked them into a big blank gap of empty lines above the
+            // first card. Only empty dividers go; a divider that wraps
+            // content is left alone.
+            if (child.classList && child.classList.contains('border-t') && !child.children.length && !(child.textContent || '').trim()) { child.remove(); return; }
             let placed = false;
             for (const b of buckets) {
                 try { if (b.match(child)) { b.nodes.push(child); placed = true; break; } } catch (_) {}
