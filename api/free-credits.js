@@ -1,5 +1,5 @@
 // SnoahAI — Selective Free Credits proxy
-// POST /api/free-credits  { platform, model, messages, temperature?, top_p?, max_tokens?, stream? }
+// POST /api/free-credits  { platform, model, messages, temperature?, top_p?, max_tokens?, stream?, device_id? }
 // Lets visitors chat with a small curated set of FREE models on three platforms —
 // OpenRouter, Groq, Gemini — using the OWNER's keys. Users never
 // supply a key and never see one: the keys live only in Vercel server env vars
@@ -18,13 +18,30 @@
 // - All three providers are called through their OpenAI-compatible
 //   /chat/completions endpoints, so one code path serves them all.
 //
-// Daily limit (20 free messages per user):
-// - Enforced best-effort per IP in memory (20/day + 10/minute). Vercel
-//   serverless functions are stateless and short-lived, so this counter does
-//   NOT survive cold starts or scale across instances — it is a polite guard,
-//   not a hard guarantee. The hard backstops are the provider-side rate
-//   limits and spend caps on the owner's accounts. The frontend also keeps a
-//   per-day counter in localStorage and shows the remaining messages.
+// Daily limit (20 free messages per user per device per day):
+// - v4.14: the limit follows the DEVICE, not the browser profile or the
+//   account. The client sends a stable device fingerprint (device_id) built
+//   from device-level signals (screen, timezone, hardware, GPU), so clearing
+//   browser storage, switching browsers, or deleting the account does NOT
+//   reset the count on the same device — the server still recognises the
+//   fingerprint and enforces 20/day + 10/minute + a short burst cap per
+//   device, AND per IP as a second layer.
+// - HONEST LIMITS: Vercel serverless functions are stateless and short-lived,
+//   so the in-memory counters do NOT survive cold starts or scale across
+//   instances — a fresh cold instance starts with empty counters, and a
+//   determined user can spoof a fingerprint or change IP/VPN. This is a
+//   strong deterrent against casual abuse (clear storage / new profile /
+//   delete account), not a bulletproof guarantee. The hard backstops remain
+//   the provider-side rate limits and spend caps on the owner's accounts.
+//   A truly hard device limit would need accounts or a persistent database.
+// - Abuse detection: many distinct device fingerprints from one IP in a day
+//   (fingerprint rotation) blocks that IP; the same message sent 3+ times
+//   in 5 minutes from one device is rejected as spam; inputs are validated
+//   (roles, lengths, at least one user message). The server also returns an
+//   x-free-remaining header so the client counter stays in sync with the
+//   server instead of trusting local storage alone.
+// - The frontend also keeps a per-day counter in localStorage (plus a cookie
+//   and IndexedDB copy) and shows the remaining messages.
 //
 // Free-model notes (checked 2026-11-27; free catalogues churn, so if a model
 // stops working upstream, remove it from the allow-list below):
@@ -43,8 +60,19 @@
 //   authenticate, but the account has no API subscription, so chat returns
 //   402 "You need a subscription". Do not re-add it without a billed key.
 
-const DAILY_LIMIT = 20;
-const PER_MINUTE_LIMIT = 10;
+const DAILY_LIMIT = 20; // per device
+const IP_DAILY_LIMIT = 100; // per IP — higher than the device limit, because
+// several legit devices can share one IP (one household / one Wi-Fi). The
+// device limit is the real enforcement; the IP limit is a backstop against
+// bulk abuse from a single network.
+const PER_MINUTE_LIMIT = 10; // per device
+const IP_PER_MINUTE_LIMIT = 30; // per IP
+const BURST_LIMIT = 4; // max requests in the short burst window, per device
+const IP_BURST_LIMIT = 10; // per IP, same window
+const BURST_WINDOW_MS = 10000; // 10s
+const MAX_DEVICES_PER_IP_PER_DAY = 8; // fingerprint rotation abuse: >8 distinct device ids from one IP/day
+const MAX_DUP_MSGS = 3; // same message 3x in 5 min from one device = spam
+const DUP_WINDOW_MS = 5 * 60 * 1000;
 const MAX_MESSAGES = 50;
 // The app's own system prompt is ~45k chars (full feature/persona text) and
 // grows with memory, library context and web-search results, so a 20k cap
@@ -80,9 +108,12 @@ const PLATFORMS = {
   },
 };
 
-// Best-effort per-IP usage. Map: ip -> { day: 'YYYY-MM-DD', count: number, stamps: number[] }
-// Lives only as long as this function instance stays warm. See the header note.
+// Best-effort usage stores. Map: key -> { day: 'YYYY-MM-DD', count: number, stamps: number[], msgHashes: [{hash, t}] }
+// Live only as long as this function instance stays warm. See the header note.
+const usageByDevice = new Map();
 const usageByIp = new Map();
+// Fingerprint-rotation abuse: Map ip -> { day, ids: Map deviceId -> firstSeenMs }
+const devicesByIp = new Map();
 
 function clientIp(req) {
   const forwarded = req.headers['x-forwarded-for'];
@@ -94,25 +125,120 @@ function todayKey() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function checkLimit(ip) {
+// v4.14: a device id is a client-computed fingerprint hash. Accept only a
+// short, safe token; anything else is treated as "no device id" (IP-only).
+function validDeviceId(v) {
+  return typeof v === 'string' && v.length >= 8 && v.length <= 128 && /^[A-Za-z0-9_-]+$/.test(v);
+}
+
+// Keep the in-memory maps bounded: drop the oldest entries when they grow too large.
+function pruneMap(map, maxSize) {
+  if (map.size <= maxSize) return;
+  let n = 0;
+  for (const k of map.keys()) {
+    map.delete(k);
+    if (++n >= 1000) break;
+  }
+}
+
+function dailyRec(map, key, today) {
+  let rec = map.get(key);
+  if (!rec || rec.day !== today) {
+    rec = { day: today, count: 0, stamps: [], msgHashes: [] };
+    map.set(key, rec);
+    pruneMap(map, 5000);
+  }
+  return rec;
+}
+
+// v4.14: quota is enforced per DEVICE first (the fingerprint follows the
+// device across browsers/profiles), then per IP as a second layer.
+function checkLimit(deviceId, ip) {
   const now = Date.now();
   const today = todayKey();
-  let rec = usageByIp.get(ip);
-  if (!rec || rec.day !== today) {
-    rec = { day: today, count: 0, stamps: [] };
-    usageByIp.set(ip, rec);
+  if (deviceId) {
+    const rec = dailyRec(usageByDevice, deviceId, today);
+    rec.stamps = rec.stamps.filter((t) => now - t < 60000);
+    if (rec.stamps.filter((t) => now - t < BURST_WINDOW_MS).length >= BURST_LIMIT) return 'burst';
+    if (rec.stamps.length >= PER_MINUTE_LIMIT) return 'minute';
+    if (rec.count >= DAILY_LIMIT) return 'daily';
   }
-  rec.stamps = rec.stamps.filter((t) => now - t < 60000);
-  if (rec.stamps.length >= PER_MINUTE_LIMIT) return 'minute';
-  if (rec.count >= DAILY_LIMIT) return 'daily';
+  const irec = dailyRec(usageByIp, ip, today);
+  irec.stamps = irec.stamps.filter((t) => now - t < 60000);
+  if (irec.stamps.filter((t) => now - t < BURST_WINDOW_MS).length >= IP_BURST_LIMIT) return 'burst';
+  if (irec.stamps.length >= IP_PER_MINUTE_LIMIT) return 'minute';
+  if (irec.count >= IP_DAILY_LIMIT) return 'daily';
   return null;
 }
 
-function countUse(ip) {
-  const rec = usageByIp.get(ip);
-  if (!rec) return;
-  rec.count += 1;
-  rec.stamps.push(Date.now());
+// v4.14: fingerprint rotation — one IP presenting many distinct device ids
+// in a day is trying to dodge the device limit. Block that IP for the day.
+function checkRotationAbuse(deviceId, ip) {
+  if (!deviceId) return null;
+  const today = todayKey();
+  let entry = devicesByIp.get(ip);
+  if (!entry || entry.day !== today) {
+    entry = { day: today, ids: new Map() };
+    devicesByIp.set(ip, entry);
+    pruneMap(devicesByIp, 5000);
+  }
+  if (!entry.ids.has(deviceId)) entry.ids.set(deviceId, Date.now());
+  if (entry.ids.size > MAX_DEVICES_PER_IP_PER_DAY) return 'rotation';
+  return null;
+}
+
+function fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16);
+}
+
+function normalizeUserText(text) {
+  return String(text || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 500);
+}
+
+// v4.14: spam — the same message 3+ times in 5 minutes from one device.
+function checkDuplicate(deviceId, userText) {
+  if (!deviceId || !userText) return null;
+  const now = Date.now();
+  const rec = dailyRec(usageByDevice, deviceId, todayKey());
+  const hash = fnv1a(normalizeUserText(userText));
+  rec.msgHashes = (rec.msgHashes || []).filter((e) => now - e.t < DUP_WINDOW_MS);
+  const same = rec.msgHashes.filter((e) => e.hash === hash).length;
+  if (same >= MAX_DUP_MSGS - 1) return 'duplicate';
+  rec.msgHashes.push({ hash, t: now });
+  return null;
+}
+
+function countUse(deviceId, ip) {
+  const now = Date.now();
+  const today = todayKey();
+  if (deviceId) {
+    const rec = dailyRec(usageByDevice, deviceId, today);
+    rec.count += 1;
+    rec.stamps.push(now);
+  }
+  const irec = dailyRec(usageByIp, ip, today);
+  irec.count += 1;
+  irec.stamps.push(now);
+}
+
+// Remaining messages for the client counter. The counter is per device, so
+// the device remaining is authoritative when a device id is present; the IP
+// remaining is used only when there is no device id.
+function remainingFor(deviceId, ip) {
+  const today = todayKey();
+  if (deviceId) {
+    const rec = usageByDevice.get(deviceId);
+    if (rec && rec.day === today) return Math.max(0, DAILY_LIMIT - rec.count);
+    return DAILY_LIMIT;
+  }
+  const irec = usageByIp.get(ip);
+  if (irec && irec.day === today) return Math.max(0, IP_DAILY_LIMIT - irec.count);
+  return IP_DAILY_LIMIT;
 }
 
 function clampNumber(v, fallback, min, max) {
@@ -129,6 +255,19 @@ function safeUpstreamMessage(data, fallback) {
     if (typeof data.message === 'string' && data.message) return data.message.slice(0, 300);
   }
   return fallback;
+}
+
+function lastUserText(messages) {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m && m.role === 'user') {
+      if (typeof m.content === 'string') return m.content;
+      if (Array.isArray(m.content)) {
+        return m.content.filter((p) => p && typeof p.text === 'string').map((p) => p.text).join(' ');
+      }
+    }
+  }
+  return '';
 }
 
 export default async function handler(req, res) {
@@ -155,11 +294,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Messages must be a non-empty list (max 50 messages).' });
   }
   let totalChars = 0;
+  let userMsgCount = 0;
   for (const m of messages) {
     if (!m || typeof m !== 'object') return res.status(400).json({ error: 'Each message must have a role and content.' });
     if (m.role !== 'user' && m.role !== 'assistant' && m.role !== 'system') {
       return res.status(400).json({ error: 'Message roles must be user, assistant or system.' });
     }
+    if (m.role === 'user') userMsgCount += 1;
     // v4.11: content may be an array of parts (image_url + text) when the user
     // attaches an image. Count only the TEXT parts toward the limit; image
     // parts are data URLs, not text. The old check rejected any non-string
@@ -183,6 +324,14 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Conversation is too long. Start a new chat.' });
     }
   }
+  // v4.14: a request must contain at least one user message, and the user
+  // side of the conversation is capped so a payload cannot be stuffed.
+  if (userMsgCount === 0) {
+    return res.status(400).json({ error: 'Messages must include at least one user message.' });
+  }
+  if (userMsgCount > 20) {
+    return res.status(400).json({ error: 'Too many user messages in one request. Start a new chat.' });
+  }
 
   // Server-side key only. Never from the request, never logged, never returned.
   const apiKey = process.env[config.env];
@@ -190,13 +339,29 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'This platform is not set up yet. Please try another platform.' });
   }
 
+  // v4.14: device-level quota + abuse protection.
   const ip = clientIp(req);
-  const limitHit = checkLimit(ip);
+  const deviceId = validDeviceId(body.device_id) ? body.device_id : null;
+  // v4.14: expose the remaining count on every response (including 429s) so
+  // the client counter stays in sync with the server.
+  res.setHeader('x-free-remaining', String(remainingFor(deviceId, ip)));
+  const rotation = checkRotationAbuse(deviceId, ip);
+  if (rotation === 'rotation') {
+    return res.status(429).json({ error: 'Too many devices detected from this network. Please try again tomorrow.' });
+  }
+  const limitHit = checkLimit(deviceId, ip);
   if (limitHit === 'daily') {
     return res.status(429).json({ error: "You have used today's 20 free messages. Please come back tomorrow." });
   }
   if (limitHit === 'minute') {
     return res.status(429).json({ error: 'Too many requests — please wait a moment and try again.' });
+  }
+  if (limitHit === 'burst') {
+    return res.status(429).json({ error: "You're sending messages very fast — please wait a few seconds and try again." });
+  }
+  const dup = checkDuplicate(deviceId, lastUserText(messages));
+  if (dup === 'duplicate') {
+    return res.status(429).json({ error: 'This looks like a repeated message. Please send a different question.' });
   }
 
   const upstreamBody = {
@@ -215,7 +380,12 @@ export default async function handler(req, res) {
     ...(body.reasoning && typeof body.reasoning === 'object' ? { reasoning: body.reasoning } : {}),
   };
 
-  countUse(ip);
+  countUse(deviceId, ip);
+  // v4.14: tell the client how many free messages remain on the server, so
+  // its counter stays in sync with the server instead of trusting local
+  // storage alone (clearing storage no longer restores the count).
+  const remaining = remainingFor(deviceId, ip);
+  res.setHeader('x-free-remaining', String(remaining));
 
   try {
     const response = await fetch(config.url, {
@@ -234,6 +404,7 @@ export default async function handler(req, res) {
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
         'Access-Control-Allow-Origin': '*',
+        'x-free-remaining': String(remaining),
       });
       if (!response.body) return res.end();
       const reader = response.body.getReader();
