@@ -1,13 +1,14 @@
 // SnoahAI — Unified AI Proxy
 // Consolidates multiple OpenAI-compatible API providers into a single endpoint
-// Providers: NVIDIA, xAI, HuggingFace, DeepInfra, Cohere, NanoGPT
-// Image Generation: NVIDIA NIM via ?provider=nvidia&type=image
-// Usage: /api/unified?provider=nvidia|xai|huggingface|deepinfra|cohere|nanogpt[&type=image]
+// Providers: NVIDIA, xAI, HuggingFace, DeepInfra, Cohere, NanoGPT, DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen
+// Image Generation: NVIDIA NIM, OpenAI DALL-E 3, Ideogram, Stability AI, Leonardo AI via ?provider=<id>&type=image
+// Video Generation (async start/status/ping): Runway, Kling, Luma via ?provider=<id>&type=video&action=start|status|ping
+// Usage: /api/unified?provider=nvidia|xai|huggingface|deepinfra|cohere|nanogpt|deepseek|kimi|glm|qwen[&type=image|video]
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-key');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-api-key, x-api-secret');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
 
@@ -29,7 +30,13 @@ export default async function handler(req, res) {
     huggingface: { url: 'https://router.huggingface.co/v1/chat/completions', name: 'HuggingFace' },
     deepinfra: { url: 'https://api.deepinfra.com/v1/openai/chat/completions', name: 'DeepInfra' },
     cohere: { url: 'https://api.cohere.com/compatibility/v1/chat/completions', name: 'Cohere' },
-    nanogpt: { url: 'https://nano-gpt.com/api/v1/chat/completions', name: 'NanoGPT' }
+    nanogpt: { url: 'https://nano-gpt.com/api/v1/chat/completions', name: 'NanoGPT' },
+    // v4.17: OpenAI-compatible chat providers (no provider-only fields forwarded — the
+    // client only sends the standard chat-completions body, so nothing gets rejected).
+    deepseek: { url: 'https://api.deepseek.com/v1/chat/completions', name: 'DeepSeek' },
+    kimi: { url: 'https://api.moonshot.ai/v1/chat/completions', name: 'Moonshot Kimi' },
+    glm: { url: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', name: 'Zhipu GLM' },
+    qwen: { url: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', name: 'Alibaba Qwen' }
   };
 
   const imageConfigs = {
@@ -37,8 +44,13 @@ export default async function handler(req, res) {
   };
 
   if (type === 'image') {
-    if (provider !== 'nvidia') {
-      return res.status(400).json({ error: `Image generation not supported for ${provider}. Only nvidia supports image generation.` });
+    const IMAGE_PROVIDERS = ['nvidia', 'openai', 'ideogram', 'stability', 'leonardo'];
+    if (!IMAGE_PROVIDERS.includes(provider)) {
+      return res.status(400).json({ error: `Image generation not supported for ${provider}. Supported: ${IMAGE_PROVIDERS.join(', ')}` });
+    }
+    // v4.17 image providers (all proxied here so the browser never hits CORS):
+    if (provider === 'openai' || provider === 'ideogram' || provider === 'stability' || provider === 'leonardo') {
+      return handleImageProvider(provider, req, res, apiKey);
     }
     try {
       const body = req.body || {};
@@ -128,6 +140,14 @@ export default async function handler(req, res) {
     }
   }
 
+  if (type === 'video') {
+    const VIDEO_PROVIDERS = ['runway', 'kling', 'luma'];
+    if (!VIDEO_PROVIDERS.includes(provider)) {
+      return res.status(400).json({ error: `Video generation not supported for ${provider}. Supported: ${VIDEO_PROVIDERS.join(', ')} (Veo runs direct from the client on the Gemini key).` });
+    }
+    return handleVideoProvider(provider, req, res, apiKey, req.headers['x-api-secret']);
+  }
+
   const config = chatConfigs[provider];
   if (!config) {
     return res.status(400).json({ error: `Unknown provider: ${provider}. Valid providers: ${Object.keys(chatConfigs).join(', ')}` });
@@ -151,5 +171,195 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error(`${config.name} proxy error:`, error);
     return res.status(500).json({ error: `Proxy error: ${error.message}` });
+  }
+}
+// ── v4.17: image providers (DALL-E 3, Ideogram, Stability, Leonardo) ──────────
+async function handleImageProvider(provider, req, res, apiKey) {
+  const body = req.body || {};
+  const prompt = String(body.prompt || '').trim();
+  if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+  const action = req.query.action || 'generate';
+  try {
+    if (provider === 'openai') {
+      // DALL-E 3 — OpenAI images API. Size must be one of the three DALL-E 3 sizes.
+      const size = ['1024x1024', '1792x1024', '1024x1792'].includes(body.size) ? body.size : '1024x1024';
+      const r = await fetch('https://api.openai.com/v1/images/generations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+        body: JSON.stringify({ model: 'dall-e-3', prompt, n: 1, size, quality: body.quality || 'standard' })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: (d.error && d.error.message) || d.message || 'OpenAI image error' });
+      return res.status(200).json(d);
+    }
+    if (provider === 'ideogram') {
+      // Ideogram v2 — Api-Key header (not Bearer), image_request envelope.
+      const model = ['V_2', 'V_1', 'V_2_TURBO'].includes(body.model) ? body.model : 'V_2';
+      const r = await fetch('https://api.ideogram.ai/v1/ideogram-v2', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Api-Key': apiKey },
+        body: JSON.stringify({ image_request: { model, prompt, aspect_ratio: body.aspect_ratio || 'ASPECT_1_1', magic_prompt_option: 'AUTO', style_type: 'GENERAL' } })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: d.message || d.error || 'Ideogram error' });
+      return res.status(200).json(d);
+    }
+    if (provider === 'stability') {
+      // Stability SD3 — multipart/form-data in, raw image bytes out; proxied as base64 JSON.
+      const fd = new FormData();
+      fd.append('prompt', prompt);
+      fd.append('model', body.model || 'sd3.5-large');
+      fd.append('output_format', 'png');
+      if (body.aspect_ratio) fd.append('aspect_ratio', body.aspect_ratio);
+      const r = await fetch('https://api.stability.ai/v2beta/stable-image/generate/sd3', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + apiKey, 'Accept': 'image/*' },
+        body: fd
+      });
+      if (!r.ok) {
+        const txt = await r.text().catch(() => '');
+        let msg = txt;
+        try { const j = JSON.parse(txt); msg = (j.errors && j.errors[0]) || j.message || txt; } catch (_) {}
+        return res.status(r.status).json({ error: msg || 'Stability error' });
+      }
+      const buf = Buffer.from(await r.arrayBuffer());
+      return res.status(200).json({ image_b64: buf.toString('base64'), mime: 'image/png' });
+    }
+    if (provider === 'leonardo') {
+      // Leonardo is async: action=start creates a generation, action=status polls it.
+      if (action === 'status') {
+        const id = req.query.id;
+        if (!id) return res.status(400).json({ error: 'Missing generation id' });
+        const r = await fetch('https://cloud.leonardo.ai/api/rest/v1/generations/' + encodeURIComponent(id), {
+          headers: { 'Authorization': 'Bearer ' + apiKey, 'Accept': 'application/json' }
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: (d.error && d.error.message) || d.message || 'Leonardo status error' });
+        const gen = d.generations_by_pk || d;
+        const imgs = gen.generated_images || [];
+        return res.status(200).json({ status: gen.status || 'PENDING', url: imgs.length ? imgs[0].url : null, raw: d });
+      }
+      const w = parseInt(body.width, 10) || 1024;
+      const h = parseInt(body.height, 10) || 1024;
+      const r = await fetch('https://cloud.leonardo.ai/api/rest/v1/generations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+        body: JSON.stringify({ prompt, modelId: body.modelId || '6bef9f1b-29cb-40c7-b9df-32b51c1f67d3', num_images: 1, width: w, height: h, alchemy: false, public: false })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: (d.error && d.error.message) || d.message || 'Leonardo error' });
+      const genId = (d.sdGenerationJob && d.sdGenerationJob.generationId) || d.generationId;
+      if (!genId) return res.status(502).json({ error: 'Leonardo did not return a generation id' });
+      return res.status(200).json({ generationId: genId });
+    }
+    return res.status(400).json({ error: 'Unknown image provider: ' + provider });
+  } catch (e) {
+    console.error(provider + ' image proxy error:', e);
+    return res.status(500).json({ error: 'Image proxy error: ' + e.message });
+  }
+}
+
+// ── v4.17: video providers (async start → poll). Kling JWT is signed HERE on the
+// server (HS256, kid = AccessKey) so the secret never has to be signed in the browser. ──
+import crypto from 'node:crypto';
+
+function klingJwt(accessKey, secretKey) {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT', kid: accessKey })).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(JSON.stringify({ iss: accessKey, exp: now + 1800, nbf: now - 5 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', secretKey).update(header + '.' + payload).digest('base64url');
+  return header + '.' + payload + '.' + sig;
+}
+
+async function handleVideoProvider(provider, req, res, apiKey, apiSecret) {
+  const body = req.body || {};
+  const action = req.query.action || 'start';
+  try {
+    if (provider === 'runway') {
+      const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey, 'X-Runway-Version': '2024-11-06' };
+      if (action === 'ping') {
+        const r = await fetch('https://api.dev.runwayml.com/v1/tasks/00000000-0000-0000-0000-000000000000', { headers });
+        return res.status(200).json({ ok: r.status !== 401 && r.status !== 403, status: r.status });
+      }
+      if (action === 'status') {
+        const id = req.query.id;
+        if (!id) return res.status(400).json({ error: 'Missing task id' });
+        const r = await fetch('https://api.dev.runwayml.com/v1/tasks/' + encodeURIComponent(id), { headers });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: d.message || 'Runway status error' });
+        const out = Array.isArray(d.output) ? d.output : [];
+        return res.status(200).json({ status: d.status || 'PENDING', url: out.length ? out[0] : null });
+      }
+      const prompt = String(body.prompt || '').trim();
+      if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+      const dur = [5, 10].includes(parseInt(body.duration, 10)) ? parseInt(body.duration, 10) : 5;
+      const r = await fetch('https://api.dev.runwayml.com/v1/text_to_video', {
+        method: 'POST', headers,
+        body: JSON.stringify({ model: 'gen4_turbo', promptText: prompt, ratio: body.ratio || '1280:720', duration: dur })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: d.message || (d.error && d.error.message) || 'Runway error' });
+      if (!d.id) return res.status(502).json({ error: 'Runway did not return a task id' });
+      return res.status(200).json({ taskId: d.id });
+    }
+    if (provider === 'kling') {
+      if (!apiSecret) return res.status(400).json({ error: 'Kling needs both an Access Key and a Secret Key — add the secret in Settings → Video → Kling.' });
+      const token = klingJwt(apiKey, apiSecret);
+      const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+      if (action === 'ping') {
+        const r = await fetch('https://api.klingai.com/v1/videos/text2video?pageNum=1&pageSize=1', { headers });
+        return res.status(200).json({ ok: r.status !== 401 && r.status !== 403, status: r.status });
+      }
+      if (action === 'status') {
+        const id = req.query.id;
+        if (!id) return res.status(400).json({ error: 'Missing task id' });
+        const r = await fetch('https://api.klingai.com/v1/videos/text2video/' + encodeURIComponent(id), { headers });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: (d.message || (d.data && d.data.message)) || 'Kling status error' });
+        const task = (d.data && d.data.task_info) || {};
+        const vids = (task.task_result && task.task_result.videos) || [];
+        return res.status(200).json({ status: task.task_status || 'submitted', url: vids.length ? vids[0].url : null });
+      }
+      const prompt = String(body.prompt || '').trim();
+      if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+      const r = await fetch('https://api.klingai.com/v1/videos/text2video', {
+        method: 'POST', headers,
+        body: JSON.stringify({ model_name: body.model || 'kling-v2-1', prompt, duration: String([5, 10].includes(parseInt(body.duration, 10)) ? parseInt(body.duration, 10) : 5), aspect_ratio: body.aspect_ratio || '16:9', cfg_scale: 0.5 })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: (d.message || (d.data && d.data.message)) || 'Kling error' });
+      const taskId = d.data && d.data.task_id;
+      if (!taskId) return res.status(502).json({ error: 'Kling did not return a task id' });
+      return res.status(200).json({ taskId });
+    }
+    if (provider === 'luma') {
+      const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+      if (action === 'ping') {
+        const r = await fetch('https://api.lumalabs.ai/dream-machine/v1/generations?limit=1', { headers });
+        return res.status(200).json({ ok: r.status !== 401 && r.status !== 403, status: r.status });
+      }
+      if (action === 'status') {
+        const id = req.query.id;
+        if (!id) return res.status(400).json({ error: 'Missing generation id' });
+        const r = await fetch('https://api.lumalabs.ai/dream-machine/v1/generations/' + encodeURIComponent(id), { headers });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: d.detail || d.message || 'Luma status error' });
+        return res.status(200).json({ status: d.state || 'queued', url: d.assets && d.assets.video ? d.assets.video : null });
+      }
+      const prompt = String(body.prompt || '').trim();
+      if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+      const r = await fetch('https://api.lumalabs.ai/dream-machine/v1/generations', {
+        method: 'POST', headers,
+        body: JSON.stringify({ prompt, model: 'ray-2', aspect_ratio: body.aspect_ratio || '16:9', duration: (parseInt(body.duration, 10) >= 9 ? '9s' : '5s') })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: d.detail || d.message || 'Luma error' });
+      if (!d.id) return res.status(502).json({ error: 'Luma did not return a generation id' });
+      return res.status(200).json({ taskId: d.id });
+    }
+    return res.status(400).json({ error: 'Unknown video provider: ' + provider });
+  } catch (e) {
+    console.error(provider + ' video proxy error:', e);
+    return res.status(500).json({ error: 'Video proxy error: ' + e.message });
   }
 }
