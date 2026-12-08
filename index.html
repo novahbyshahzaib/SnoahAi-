@@ -529,6 +529,10 @@
 
             /* Loading indicator in chat area aligned to column */
             #loading-indicator { max-width: 780px; margin-left: auto; margin-right: auto; }
+
+            /* v4.20: reading mode — larger, roomier message text */
+            .v420-reading-mode .markdown-body { font-size: 16px !important; line-height: 1.85 !important; }
+            .v420-reading-mode .whitespace-pre-wrap { font-size: 16px !important; line-height: 1.85 !important; }
         }
     </style>
     <!-- Firebase SDK for visit tracking, admin features & community chat -->
@@ -733,7 +737,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.19</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.20</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -1189,6 +1193,8 @@
                             <select id="settings-video-platform" onchange="switchVideoPlatform(this.value)"
                                 class="w-full px-3 py-2.5 pr-9 rounded-xl border border-[#E5E3DB] bg-white text-[13px] font-semibold text-[#2C2B29] focus:outline-none focus:border-[#D25D38] appearance-none cursor-pointer">
                                 <option value="runway">Runway Gen-4</option>
+                                <option value="cogvideox">Zhipu CogVideoX — FREE 🎁</option>
+                                <option value="pollinations">Pollinations Video — FREE 🎁</option>
                                 <option value="fal">fal.ai — Pay-per-use</option>
                                 <option value="kling">Kling</option>
                                 <option value="veo">Gemini Omni Flash (replaces Veo 3)</option>
@@ -1259,6 +1265,29 @@
                             <select id="settings-luma-video-model"
                                 class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20">
                                 <option value="ray-2">Ray 2 (Best quality)</option>
+                            </select>
+                        </div>
+
+                        <!-- CogVideoX Section (v4.20: FREE on Zhipu's pricing table — reuses your Zhipu GLM key) -->
+                        <div id="vid-section-cogvideox" class="hidden">
+                            <p class="text-[11px] font-semibold text-[#5B5951] mb-1 uppercase tracking-wide">Zhipu CogVideoX <span class="normal-case font-bold text-green-600">— FREE 🎁</span></p>
+                            <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">CogVideoX-Flash is free on Zhipu's pricing table — no card, no trial. It reuses your Zhipu GLM key from Settings → API Keys, so no extra key is needed. Free per Zhipu's pricing; not yet tested with a real key.</p>
+                            <select id="settings-cogvideox-video-model"
+                                class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20">
+                                <option value="cogvideox-flash">CogVideoX-Flash — FREE 🎁</option>
+                                <option value="cogvideox">CogVideoX-3 — paid (~¥1/video)</option>
+                            </select>
+                        </div>
+
+                        <!-- Pollinations Video Section (v4.20: FREE — no key needed) -->
+                        <div id="vid-section-pollinations" class="hidden">
+                            <p class="text-[11px] font-semibold text-[#5B5951] mb-1 uppercase tracking-wide">Pollinations Video <span class="normal-case font-bold text-green-600">— FREE 🎁</span></p>
+                            <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">Free video models — no key needed. Add a Pollinations key in Settings → Image Generation for higher limits. Free per Pollinations; not yet tested with a real key.</p>
+                            <select id="settings-pollinations-video-model"
+                                class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20">
+                                <option value="seedance">Seedance — FREE 🎁 (best quality)</option>
+                                <option value="wan">Wan — FREE 🎁 (image-to-video, with audio)</option>
+                                <option value="grok-video">Grok Video — FREE 🎁</option>
                             </select>
                         </div>
 
@@ -2165,7 +2194,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.19</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.20</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2296,8 +2325,11 @@
                 <!-- Free-credits main-chat mode indicator (hidden unless free mode is on) -->
                 <button id="fc-main-chip" onclick="openFreeCreditsModal()" class="hidden mt-1 px-2.5 py-0.5 rounded-full bg-[#D25D38] text-white text-[10px] font-bold tracking-wide" title="Free credits in main chat — tap to manage">Free credits ON · <span id="fc-main-chip-count">20 / 20 left</span></button>
             </div>
-            <!-- Right-side header buttons: Temp Chat, Search, New Chat — equal icon buttons -->
+            <!-- Right-side header buttons: Voice Conversation, Temp Chat, Search, New Chat -->
             <div class="flex-1 flex items-center justify-end gap-0.5 -mr-1">
+                <button onclick="openVoiceConversation()" title="Voice Conversation — talk with SnoahAI" class="p-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
+                </button>
                 <button id="btn-temp-chat" onclick="toggleTempChat()" title="Temp Chat" class="p-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors">
                     <i data-lucide="clock" class="w-5 h-5"></i>
                 </button>
@@ -2857,6 +2889,119 @@
                         </div>
                     </div>
 
+                    <!-- v4.20 Category: Voice & Media -->
+                    <div>
+                        <p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest mb-2">Voice &amp; Media</p>
+                        <div class="space-y-1">
+                            <!-- Voice selection -->
+                            <div class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-[#F2F0E9] flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-[13px] font-semibold text-[#2C2B29]">Voice</p>
+                                    <p class="text-[11px] text-[#A3A095]">Free browser voice for replies &amp; voice chat</p>
+                                </div>
+                                <select id="pref-voice-select" onchange="setVoicePref(this.value)" class="max-w-[150px] bg-white border border-[#E5E3DB] rounded-xl px-2 py-1.5 text-[12px] text-[#2C2B29] focus:outline-none focus:border-[#D25D38] shrink-0">
+                                    <option value="">Default voice</option>
+                                </select>
+                            </div>
+                            <!-- Voice speed -->
+                            <div class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-[#F2F0E9] flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-[13px] font-semibold text-[#2C2B29]">Voice speed <span id="pref-voice-speed-val" class="text-[11px] text-[#D25D38] font-bold">1.0×</span></p>
+                                    <p class="text-[11px] text-[#A3A095]">How fast the voice reads replies</p>
+                                </div>
+                                <input id="pref-voice-speed" type="range" min="0.5" max="2" step="0.1" value="1" oninput="setVoiceSpeedPref(parseFloat(this.value))" class="w-[110px] shrink-0 accent-[#D25D38]">
+                            </div>
+                            <!-- Auto-play AI voice replies -->
+                            <div class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-[#F2F0E9] flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-[13px] font-semibold text-[#2C2B29]">Read replies aloud</p>
+                                    <p class="text-[11px] text-[#A3A095]">Auto-play the AI's voice after every reply</p>
+                                </div>
+                                <button id="pref-autoplay-voice-toggle" onclick="toggleAutoplayVoicePref()" class="relative w-11 h-6 rounded-full transition-colors duration-300 flex-shrink-0 bg-[#D9D6CE]">
+                                    <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-300"></span>
+                                </button>
+                            </div>
+                            <!-- Auto-play videos -->
+                            <div class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-[#F2F0E9] flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-[13px] font-semibold text-[#2C2B29]">Auto-play videos</p>
+                                    <p class="text-[11px] text-[#A3A095]">Generated videos start playing on their own</p>
+                                </div>
+                                <button id="pref-autoplay-video-toggle" onclick="toggleAutoplayVideoPref()" class="relative w-11 h-6 rounded-full transition-colors duration-300 flex-shrink-0 bg-[#D9D6CE]">
+                                    <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-300"></span>
+                                </button>
+                            </div>
+                            <!-- Image-to-video provider -->
+                            <div class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-[#F2F0E9] flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-[13px] font-semibold text-[#2C2B29]">Animate images with</p>
+                                    <p class="text-[11px] text-[#A3A095]">Which provider animates a still image</p>
+                                </div>
+                                <select id="pref-i2v-provider" onchange="setI2VProviderPref(this.value)" class="max-w-[150px] bg-white border border-[#E5E3DB] rounded-xl px-2 py-1.5 text-[12px] text-[#2C2B29] focus:outline-none focus:border-[#D25D38] shrink-0">
+                                    <option value="auto">Auto — free first 🎁</option>
+                                    <option value="pollinations">Pollinations — FREE 🎁</option>
+                                    <option value="cogvideox">CogVideoX — FREE 🎁</option>
+                                    <option value="current">Current video platform</option>
+                                </select>
+                            </div>
+                            <!-- Chat export format -->
+                            <div class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-[#F2F0E9] flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-[13px] font-semibold text-[#2C2B29]">Chat export format</p>
+                                    <p class="text-[11px] text-[#A3A095]">File type for Export Chat</p>
+                                </div>
+                                <select id="pref-export-format" onchange="setExportFormatPref(this.value)" class="max-w-[150px] bg-white border border-[#E5E3DB] rounded-xl px-2 py-1.5 text-[12px] text-[#2C2B29] focus:outline-none focus:border-[#D25D38] shrink-0">
+                                    <option value="text">Plain text (.txt)</option>
+                                    <option value="markdown">Markdown (.md)</option>
+                                </select>
+                            </div>
+                            <!-- Reading mode -->
+                            <div class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-[#F2F0E9] flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-[13px] font-semibold text-[#2C2B29]">Reading mode</p>
+                                    <p class="text-[11px] text-[#A3A095]">Larger, roomier message text</p>
+                                </div>
+                                <button id="pref-reading-mode-toggle" onclick="toggleReadingModePref()" class="relative w-11 h-6 rounded-full transition-colors duration-300 flex-shrink-0 bg-[#D9D6CE]">
+                                    <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-300"></span>
+                                </button>
+                            </div>
+                            <!-- Auto-backup -->
+                            <div class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors">
+                                <div class="w-8 h-8 rounded-lg bg-[#F2F0E9] flex items-center justify-center shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-[13px] font-semibold text-[#2C2B29]">Daily auto-backup</p>
+                                    <p class="text-[11px] text-[#A3A095]">Download a full backup once a day, automatically</p>
+                                </div>
+                                <button id="pref-auto-backup-toggle" onclick="toggleAutoBackupPref()" class="relative w-11 h-6 rounded-full transition-colors duration-300 flex-shrink-0 bg-[#D9D6CE]">
+                                    <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform duration-300"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Category 3: App & Info -->
                     <div>
                         <p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest mb-2">App &amp; Info</p>
@@ -2925,6 +3070,66 @@
                 </div>
                 <div class="px-5 py-4 border-t border-[#EAE8E0] shrink-0 bg-[#FAF9F6]">
                     <button onclick="closePreferencesModal()" class="w-full py-2.5 rounded-xl bg-[#D25D38] text-white text-[14px] font-semibold hover:bg-[#B84E2E] transition-colors shadow-sm active:scale-95">Done</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== v4.20: ANIMATE IMAGE MODAL (image-to-video) ===== -->
+        <div id="v420-animate-modal" class="absolute inset-0 z-[80] flex items-center justify-center p-5 hidden">
+            <div class="absolute inset-0 bg-[#2C2B29]/40 backdrop-blur-sm" onclick="closeAnimateModal()"></div>
+            <div class="animate-modal relative bg-[#FAF9F6] rounded-[24px] w-full max-w-md shadow-2xl border border-[#E5E3DB] z-10 overflow-hidden">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-[#EAE8E0]">
+                    <h2 class="font-serif font-semibold text-[17px]">Animate this image 🎬</h2>
+                    <button onclick="closeAnimateModal()" class="p-1.5 text-[#8C897D] hover:bg-[#EAE8E0] rounded-full transition-colors text-[18px] leading-none">&times;</button>
+                </div>
+                <div class="p-5 space-y-3">
+                    <img id="v420-animate-preview" src="" alt="Image to animate" class="w-full rounded-2xl object-cover border border-[#E5E3DB]" style="max-height:220px">
+                    <p id="v420-animate-provider-note" class="text-[12px] text-[#737166] leading-relaxed"></p>
+                    <label class="text-[11px] font-semibold text-[#5B5951] uppercase tracking-wide block">How should it move?</label>
+                    <textarea id="v420-animate-prompt" rows="2" class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20" placeholder="e.g. gentle camera pan, hair blowing in the wind…"></textarea>
+                    <button onclick="submitAnimateImage()" class="w-full py-2.5 rounded-xl bg-[#D25D38] text-white text-[14px] font-semibold hover:bg-[#B84E2E] transition-colors shadow-sm active:scale-95">▶ Make video</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== v4.20: EDIT IMAGE MODAL (edit by prompt) ===== -->
+        <div id="v420-edit-modal" class="absolute inset-0 z-[80] flex items-center justify-center p-5 hidden">
+            <div class="absolute inset-0 bg-[#2C2B29]/40 backdrop-blur-sm" onclick="closeEditModal()"></div>
+            <div class="animate-modal relative bg-[#FAF9F6] rounded-[24px] w-full max-w-md shadow-2xl border border-[#E5E3DB] z-10 overflow-hidden">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-[#EAE8E0]">
+                    <h2 class="font-serif font-semibold text-[17px]">Edit this image ✏️</h2>
+                    <button onclick="closeEditModal()" class="p-1.5 text-[#8C897D] hover:bg-[#EAE8E0] rounded-full transition-colors text-[18px] leading-none">&times;</button>
+                </div>
+                <div class="p-5 space-y-3">
+                    <img id="v420-edit-preview" src="" alt="Image to edit" class="w-full rounded-2xl object-cover border border-[#E5E3DB]" style="max-height:220px">
+                    <p class="text-[11px] text-[#A3A095] leading-relaxed">Original: <span id="v420-edit-original" class="text-[#737166]"></span></p>
+                    <label class="text-[11px] font-semibold text-[#5B5951] uppercase tracking-wide block">What should change?</label>
+                    <textarea id="v420-edit-prompt" rows="2" class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20" placeholder="e.g. make the sky a sunset, add rain…"></textarea>
+                    <p class="text-[11px] text-[#A3A095] leading-relaxed">A new image is made from your edit — the original stays in the chat.</p>
+                    <button onclick="submitImageEdit()" class="w-full py-2.5 rounded-xl bg-[#D25D38] text-white text-[14px] font-semibold hover:bg-[#B84E2E] transition-colors shadow-sm active:scale-95">✏️ Apply edit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== v4.20: VOICE CONVERSATION OVERLAY (free browser voice) ===== -->
+        <div id="v420-voice-modal" class="absolute inset-0 z-[90] hidden" style="background:linear-gradient(160deg,#2C2B29 0%,#4A2E22 55%,#D25D38 130%);">
+            <div class="h-full w-full flex flex-col items-center px-5 py-6 max-w-2xl mx-auto">
+                <div class="w-full flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[22px]">🎙️</span>
+                        <div>
+                            <h2 class="font-serif font-semibold text-[18px] text-white leading-tight">Voice Conversation</h2>
+                            <p class="text-[11px] text-white/60">Free — your browser's voice · AI replies with your configured chat platform</p>
+                        </div>
+                    </div>
+                    <button onclick="closeVoiceConversation()" class="px-3 py-2 rounded-full bg-white/10 text-white text-[13px] font-semibold hover:bg-white/20 transition-colors">End</button>
+                </div>
+                <div id="v420-voice-transcript" class="flex-1 w-full overflow-y-auto mt-6 space-y-3 pr-1"></div>
+                <p id="v420-voice-status" class="text-[13px] text-white/70 mt-4 mb-3 text-center">Tap the mic and speak…</p>
+                <button id="v420-voice-mic" onclick="toggleVoiceConversationMic()" class="w-20 h-20 rounded-full bg-[#D25D38] text-white text-[30px] shadow-2xl hover:scale-105 active:scale-95 transition-transform flex items-center justify-center" title="Tap to talk">🎤</button>
+                <div class="w-full flex gap-2 mt-5">
+                    <input id="v420-voice-text" type="text" placeholder="Or type here instead…" class="flex-1 bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-white/50 focus:outline-none focus:border-white/50" onkeydown="if(event.key==='Enter'){v420VoiceSendText();}">
+                    <button onclick="v420VoiceSendText()" class="px-4 py-2.5 rounded-xl bg-white text-[#2C2B29] text-[14px] font-semibold hover:bg-white/90 transition-colors">Send</button>
                 </div>
             </div>
         </div>
@@ -3005,12 +3210,20 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.19</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.20</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.19</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.20</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Free Video Models 🎁</strong> — Two new video makers marked FREE: CogVideoX-Flash (free on Zhipu's pricing, uses your Zhipu GLM key) and Pollinations Video (Seedance, Wan and Grok — no key needed). Pick them in Settings → Video.</li>
+                             <li><strong>Animate Images 🎬</strong> — Every image now has an Animate button: turn a still image into a short video. You can also just type "animate this image" in chat.</li>
+                             <li><strong>Edit Images by Prompt ✏️</strong> — Every image now has an Edit button: describe the change ("make the sky a sunset") and a new edited image appears — the original stays in the chat.</li>
+                             <li><strong>Voice Conversation 🎙️</strong> — Tap the mic in the header to talk with SnoahAI: free browser voice listens and speaks, while the AI reply comes from your configured chat platform. No paid voice service needed.</li>
+                             <li><strong>Voice &amp; Media Preferences ✨</strong> — Eight new settings in Preferences: voice, voice speed, read replies aloud, auto-play videos, image-to-video provider, chat export format (Text / Markdown), reading mode, and daily auto-backup.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.19 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Honest Video Pricing ✅</strong> — Correction: there is no free video API. fal.ai is pay-per-use — add purchased credit in your fal.ai dashboard; its free credits only work on fal.ai's own website, not through the API. The same goes for Runway and Luma. fal.ai is still the cheapest pay-per-use video maker, with no monthly fee.</li>
                          </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.18 — Previous Release</h3>
@@ -3865,7 +4078,8 @@
         let leonardoImageModel = localStorage.getItem('leonardoImageModel') || '6bef9f1b-29cb-40c7-b9df-32b51c1f67d3';
         // v4.17: video generation
         // v4.19: default video platform is Runway again — fal.ai is pay-per-use, not free
-        let videoPlatform = localStorage.getItem('snoah_video_platform') || 'runway';
+        // v4.20: new users default to CogVideoX (free) — existing users keep their saved platform
+        let videoPlatform = localStorage.getItem('snoah_video_platform') || 'cogvideox';
         let videoAspect = localStorage.getItem('snoah_video_aspect') || '16:9';
         let videoDuration = parseInt(localStorage.getItem('snoah_video_duration') || '5', 10) || 5;
         let runwayVideoKeys = _loadKeys('runwayVideoKeys');
@@ -3882,6 +4096,20 @@
         let falVideoKeys = _loadKeys('falVideoKeys');
         let falVideoKeyIdx = 0;
         let falVideoModel = localStorage.getItem('falVideoModel') || 'minimax-h3-max';
+        // v4.20: free video models — CogVideoX-Flash (free on Zhipu's pricing table,
+        // reuses the Zhipu GLM key) and Pollinations video (free, no key needed).
+        // Neither has been tested with a real key yet — labelled free per the providers' pricing.
+        let cogvideoxVideoModel = localStorage.getItem('cogvideoxVideoModel') || 'cogvideox-flash';
+        let pollinationsVideoModel = localStorage.getItem('pollinationsVideoModel') || 'seedance';
+        // v4.20: Voice & Media preferences (Preferences → Voice & Media).
+        let v420VoiceSpeed = parseFloat(localStorage.getItem('snoah_voice_speed') || '1') || 1;
+        let v420VoiceName = localStorage.getItem('snoah_voice_name') || '';
+        let v420AutoplayVoice = localStorage.getItem('snoah_autoplay_voice') === 'true';
+        let v420AutoplayVideo = localStorage.getItem('snoah_autoplay_video') !== 'false'; // default ON
+        let v420I2VProvider = localStorage.getItem('snoah_i2v_provider') || 'auto';
+        let v420ExportFormat = localStorage.getItem('snoah_export_format') || 'text';
+        let v420ReadingMode = localStorage.getItem('snoah_reading_mode') === 'true';
+        let v420AutoBackup = localStorage.getItem('snoah_auto_backup') === 'true';
 
         // TTS platform
         let ttsPlatform = localStorage.getItem('ttsPlatform') || 'webspeech';
@@ -4354,6 +4582,8 @@
             lucide.createIcons();
             // Sync cookies toggle state
             _syncCookiesToggle();
+            // v4.20: sync Voice & Media controls
+            _syncV420Prefs();
         }
 
         function _syncCookiesToggle() {
@@ -4537,6 +4767,9 @@
         document.addEventListener('DOMContentLoaded', function () {
             if (fcMainEnabled()) fcApplyMainMode();
             fcUpdateMainChip();
+            // v4.20: apply saved reading mode + daily auto-backup check.
+            applyReadingMode();
+            checkV420AutoBackup();
         });
 
         // ── v4.14: DEVICE FINGERPRINT + REDUNDANT STORAGE ──────────────
@@ -5219,6 +5452,106 @@
         function toggleTempChat() {
             isTempChat = !isTempChat;
             updateTempChatUI();
+        }
+
+        // ── v4.20: PREFERENCES — VOICE & MEDIA ─────────────────────────
+        // Toggle UI helper (mirrors the existing temp-chat toggle pattern).
+        function _setPrefToggle(id, on) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.classList.toggle('bg-[#D25D38]', !!on);
+            btn.classList.toggle('bg-[#D9D6CE]', !on);
+            const knob = btn.querySelector('span');
+            if (knob) knob.classList.toggle('translate-x-5', !!on);
+        }
+        function _populateVoiceSelect() {
+            const sel = document.getElementById('pref-voice-select');
+            if (!sel || !('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const cur = sel.value || v420VoiceName;
+            sel.innerHTML = '<option value="">Default voice</option>';
+            voices.forEach(function (v) {
+                const opt = document.createElement('option');
+                opt.value = v.name;
+                opt.textContent = v.name + (v.lang ? ' (' + v.lang + ')' : '');
+                sel.appendChild(opt);
+            });
+            sel.value = cur || '';
+        }
+        // Sync every Voice & Media control from the saved state.
+        function _syncV420Prefs() {
+            const sel = document.getElementById('pref-voice-select');
+            if (sel) { _populateVoiceSelect(); sel.value = v420VoiceName || ''; }
+            const spd = document.getElementById('pref-voice-speed');
+            if (spd) spd.value = String(v420VoiceSpeed || 1);
+            const lbl = document.getElementById('pref-voice-speed-val');
+            if (lbl) lbl.textContent = (v420VoiceSpeed || 1).toFixed(1) + '×';
+            const i2v = document.getElementById('pref-i2v-provider');
+            if (i2v) i2v.value = v420I2VProvider || 'auto';
+            const fmt = document.getElementById('pref-export-format');
+            if (fmt) fmt.value = v420ExportFormat || 'text';
+            _setPrefToggle('pref-autoplay-voice-toggle', v420AutoplayVoice);
+            _setPrefToggle('pref-autoplay-video-toggle', v420AutoplayVideo);
+            _setPrefToggle('pref-reading-mode-toggle', v420ReadingMode);
+            _setPrefToggle('pref-auto-backup-toggle', v420AutoBackup);
+        }
+        window.setVoicePref = function(name) {
+            v420VoiceName = name || '';
+            localStorage.setItem('snoah_voice_name', v420VoiceName);
+        };
+        window.setVoiceSpeedPref = function(speed) {
+            v420VoiceSpeed = Math.min(2, Math.max(0.5, speed || 1));
+            localStorage.setItem('snoah_voice_speed', String(v420VoiceSpeed));
+            const lbl = document.getElementById('pref-voice-speed-val');
+            if (lbl) lbl.textContent = v420VoiceSpeed.toFixed(1) + '×';
+        };
+        window.toggleAutoplayVoicePref = function() {
+            v420AutoplayVoice = !v420AutoplayVoice;
+            localStorage.setItem('snoah_autoplay_voice', String(v420AutoplayVoice));
+            _setPrefToggle('pref-autoplay-voice-toggle', v420AutoplayVoice);
+            showToast(v420AutoplayVoice ? 'AI replies will be read aloud' : 'Read-aloud replies off');
+        };
+        window.toggleAutoplayVideoPref = function() {
+            v420AutoplayVideo = !v420AutoplayVideo;
+            localStorage.setItem('snoah_autoplay_video', String(v420AutoplayVideo));
+            _setPrefToggle('pref-autoplay-video-toggle', v420AutoplayVideo);
+            showToast(v420AutoplayVideo ? 'Videos will auto-play' : 'Videos will not auto-play');
+        };
+        window.setI2VProviderPref = function(v) {
+            v420I2VProvider = v || 'auto';
+            localStorage.setItem('snoah_i2v_provider', v420I2VProvider);
+        };
+        window.setExportFormatPref = function(f) {
+            v420ExportFormat = f || 'text';
+            localStorage.setItem('snoah_export_format', v420ExportFormat);
+        };
+        function applyReadingMode() {
+            const wrap = document.getElementById('messages-wrapper');
+            if (wrap) wrap.classList.toggle('v420-reading-mode', !!v420ReadingMode);
+        }
+        window.toggleReadingModePref = function() {
+            v420ReadingMode = !v420ReadingMode;
+            localStorage.setItem('snoah_reading_mode', String(v420ReadingMode));
+            applyReadingMode();
+            _setPrefToggle('pref-reading-mode-toggle', v420ReadingMode);
+        };
+        window.toggleAutoBackupPref = function() {
+            v420AutoBackup = !v420AutoBackup;
+            localStorage.setItem('snoah_auto_backup', String(v420AutoBackup));
+            _setPrefToggle('pref-auto-backup-toggle', v420AutoBackup);
+            showToast(v420AutoBackup ? 'Daily auto-backup on — a backup downloads once a day' : 'Daily auto-backup off');
+        };
+        // v4.20: if auto-backup is on and no backup was made today, download one.
+        function checkV420AutoBackup() {
+            if (!v420AutoBackup) return;
+            const last = parseInt(localStorage.getItem('snoah_last_auto_backup') || '0', 10);
+            const now = Date.now();
+            if (now - last < 24 * 60 * 60 * 1000) return;
+            try {
+                localStorage.setItem('snoah_last_auto_backup', String(now));
+                backupChats();
+                showToast('Auto-backup saved ✓');
+            } catch (e) { console.error('auto-backup failed', e); }
         }
 
         function updateTempChatUI() {
@@ -6335,6 +6668,10 @@
             if (lumaModelSel) lumaModelSel.value = lumaVideoModel;
             const falModelSel = document.getElementById('settings-fal-video-model');
             if (falModelSel) falModelSel.value = falVideoModel;
+            const cogModelSel = document.getElementById('settings-cogvideox-video-model');
+            if (cogModelSel) cogModelSel.value = cogvideoxVideoModel;
+            const polVidModelSel = document.getElementById('settings-pollinations-video-model');
+            if (polVidModelSel) polVidModelSel.value = pollinationsVideoModel;
             const vidAspectSel = document.getElementById('settings-video-aspect');
             if (vidAspectSel) vidAspectSel.value = videoAspect;
             const vidDurSel = document.getElementById('settings-video-duration');
@@ -6909,6 +7246,10 @@
             if (lumaModelSel2) { lumaVideoModel = lumaModelSel2.value; localStorage.setItem('lumaVideoModel', lumaVideoModel); }
             const falModelSel2 = document.getElementById('settings-fal-video-model');
             if (falModelSel2) { falVideoModel = falModelSel2.value; localStorage.setItem('falVideoModel', falVideoModel); }
+            const cogModelSel2 = document.getElementById('settings-cogvideox-video-model');
+            if (cogModelSel2) { cogvideoxVideoModel = cogModelSel2.value; localStorage.setItem('cogvideoxVideoModel', cogvideoxVideoModel); }
+            const polVidModelSel2 = document.getElementById('settings-pollinations-video-model');
+            if (polVidModelSel2) { pollinationsVideoModel = polVidModelSel2.value; localStorage.setItem('pollinationsVideoModel', pollinationsVideoModel); }
             // Save Notion parent page
             const npInput = document.getElementById('settings-notionparent');
             if (npInput) {
@@ -7701,7 +8042,7 @@
         function switchVideoPlatform(val, silent) {
             videoPlatform = val;
             if (!silent) localStorage.setItem('snoah_video_platform', val);
-            ['runway','kling','veo','luma','fal'].forEach(p => {
+            ['runway','kling','veo','luma','fal','cogvideox','pollinations'].forEach(p => {
                 const sec = document.getElementById('vid-section-' + p);
                 if (sec) sec.classList.toggle('hidden', val !== p);
             });
@@ -7718,6 +8059,22 @@
                 if (videoPlatform === 'veo') {
                     const hasKey = (geminiKeys || []).some(k => k && k.trim()) || (apiKey || '').trim();
                     done(!!hasKey, hasKey ? 'Gemini Omni Flash ready — your Gemini key is set.' : 'No Gemini key set — add one in Settings → API Keys first.');
+                    return;
+                }
+                if (videoPlatform === 'cogvideox') {
+                    const hasKey = (glmKeys || []).some(k => k && k.trim()) || (glmApiKey || '').trim();
+                    if (!hasKey) { done(false, 'No Zhipu GLM key set — add one in Settings → API Keys first (CogVideoX reuses it).'); return; }
+                    const r = await fetch('/api/unified?provider=cogvideox&type=video&action=ping', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': (glmKeys[0] || glmApiKey) }, body: JSON.stringify({}) });
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok) { done(false, (d.error || ('HTTP ' + r.status))); return; }
+                    done(!!d.ok, d.ok ? 'CogVideoX connection OK — key accepted. CogVideoX-Flash is free.' : 'Key rejected by Zhipu (HTTP ' + (d.status || '?') + '). Check the GLM key in Settings → API Keys.');
+                    return;
+                }
+                if (videoPlatform === 'pollinations') {
+                    const r = await fetch('/api/unified?provider=pollinations&type=video&action=ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok) { done(false, (d.error || ('HTTP ' + r.status))); return; }
+                    done(!!d.ok, d.ok ? 'Pollinations video is ready — free, no key needed.' : 'Pollinations video is not reachable right now. Try again in a moment.');
                     return;
                 }
                 const key = videoPlatform === 'runway' ? (runwayVideoKeys[runwayVideoKeyIdx] || runwayVideoKeys[0] || '')
@@ -9428,7 +9785,7 @@ self.onmessage = async (event) => {
         }
 
         function backupChats() {
-            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','groqTtsVoice','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','groqTtsKeys','groqTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
+            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','groqTtsVoice','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','groqTtsKeys','groqTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
             const settings = {};
             settingsKeys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) settings[k] = v; });
             const data = { version: 2, app: 'SnoahAI', exported: new Date().toISOString(), chats: allChats, settings };
@@ -9502,17 +9859,19 @@ self.onmessage = async (event) => {
         // --- Export Chat ---
         function exportChat() {
             if (messages.length === 0) { showToast('No messages to export'); return; }
-            let text = 'SnoahAI Chat Export\n' + '='.repeat(40) + '\n\n';
+            // v4.20: export format follows Preferences → Voice & Media (Text or Markdown).
+            const md = v420ExportFormat === 'markdown';
+            let text = md ? '# SnoahAI Chat Export\n\n' : 'SnoahAI Chat Export\n' + '='.repeat(40) + '\n\n';
             messages.forEach(m => {
                 if (m.isError) return;
                 const role = m.role === 'user' ? 'You' : 'SnoahAI';
                 const content = m.text || '';
-                text += `[${role}]\n${content}\n\n`;
+                text += md ? '## ' + role + '\n\n' + content + '\n\n' : `[${role}]\n${content}\n\n`;
             });
-            const blob = new Blob([text], { type: 'text/plain' });
+            const blob = new Blob([text], { type: md ? 'text/markdown' : 'text/plain' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = 'SnoahAI_chat.txt'; a.click();
+            a.href = url; a.download = md ? 'SnoahAI_chat.md' : 'SnoahAI_chat.txt'; a.click();
             URL.revokeObjectURL(url);
             if (isSidebarOpen) toggleSidebar();
             showToast('Chat exported ✓');
@@ -10863,10 +11222,11 @@ self.onmessage = async (event) => {
             if (!('speechSynthesis' in window)) { showToast('TTS not supported in this browser'); return; }
             window.speechSynthesis.cancel();
             ttsUtterance = new SpeechSynthesisUtterance(clean);
-            ttsUtterance.rate = 0.95;
+            // v4.20: use the user's voice + speed from Preferences → Voice & Media.
+            ttsUtterance.rate = Math.min(2, Math.max(0.5, v420VoiceSpeed || 0.95));
             ttsUtterance.pitch = 1;
             // Apply best available voice immediately — don't wait for voiceschanged
-            const voice = getBestVoice();
+            const voice = v420PreferredVoice() || getBestVoice();
             if (voice) ttsUtterance.voice = voice;
             ttsActive = true;
             btn.classList.add('tts-active','text-[#D25D38]');
@@ -12804,11 +13164,21 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             return null;
         }
 
-        function buildImageCard(src, prompt, provider, model) {
+        // v4.20: image registry — Animate/Edit buttons look the image up by a
+        // short id instead of stuffing a (possibly huge data:) URL into onclick.
+        let v420ImageSeq = 0;
+        const v420ImageRegistry = {};
+        function v420RegisterImage(src, prompt, provider, model, persistSrc) {
+            const id = 'img' + (++v420ImageSeq);
+            v420ImageRegistry[id] = { src: persistSrc || src, displaySrc: src, prompt: prompt || '', provider: provider || '', model: model || '' };
+            return id;
+        }
+        function buildImageCard(src, prompt, provider, model, persistSrc, badge) {
             const safePrompt = escapeHTML(prompt);
             const safeProvider = escapeHTML(provider);
             const safeModel = model ? escapeHTML(model) : '';
             const srcEsc = src.replace(/'/g, "\\'");
+            const regId = v420RegisterImage(src, prompt, provider, model, persistSrc);
             // v4.14: richer card — gradient border sweeps in on arrival then
             // settles to a neutral border, twinkling sparkles, a "Generated"
             // badge that pops in, a soft glow pulse, and a footer that slides
@@ -12822,6 +13192,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 '<span class="img-card-sparkle" style="bottom:20%;left:10%;font-size:10px;animation-delay:1.1s">✦</span>' +
                 '<div class="img-card-badge absolute top-2 left-2 bg-black/60 backdrop-blur-sm rounded-full px-2 py-1 flex items-center gap-1">' +
                 '<span class="text-[10px]">✨</span><span class="text-[9px] text-white font-semibold">Generated</span>' +
+                (badge ? '<span class="text-[9px] text-white font-semibold">· ' + escapeHTML(badge) + '</span>' : '') +
                 '</div>' +
                 '<a download="snoah-image.png" href="' + src + '" class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-sm hover:bg-white transition-colors" title="Download image">' +
                 '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
@@ -12835,8 +13206,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A3A095" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' +
                 '<span class="text-[11px] font-semibold text-[#A3A095] uppercase tracking-widest">' + safeProvider + '</span>' +
                 (safeModel ? '<span class="text-[10px] text-[#C5C3BB]">· ' + safeModel + '</span>' : '') +
-                '<button onclick="regenerateImage(\'' + encodeURIComponent(prompt).replace(/'/g, '%27') + '\')" class="ml-auto flex items-center gap-1 px-2 py-1 rounded-full bg-[#F2F0E9] hover:bg-[#EAE8E0] transition-colors shrink-0" title="Generate a fresh version of this image">' +
+                '<span class="ml-auto flex items-center gap-1.5 shrink-0">' +
+                '<button onclick="animateImageCard(\'' + regId + '\')" class="flex items-center gap-1 px-2 py-1 rounded-full bg-[#FDF4F2] hover:bg-[#FBE9E4] transition-colors" title="Animate this image into a video">' +
+                '<span class="text-[11px] text-[#D25D38]">▶</span><span class="text-[10px] font-semibold text-[#D25D38]">Animate</span></button>' +
+                '<button onclick="editImageCard(\'' + regId + '\')" class="flex items-center gap-1 px-2 py-1 rounded-full bg-[#F2F0E9] hover:bg-[#EAE8E0] transition-colors" title="Edit this image with a prompt">' +
+                '<span class="text-[11px] text-[#5B5951]">✏️</span><span class="text-[10px] font-semibold text-[#5B5951]">Edit</span></button>' +
+                '<button onclick="regenerateImage(\'' + encodeURIComponent(prompt).replace(/'/g, '%27') + '\')" class="flex items-center gap-1 px-2 py-1 rounded-full bg-[#F2F0E9] hover:bg-[#EAE8E0] transition-colors" title="Generate a fresh version of this image">' +
                 '<span class="text-[11px] text-[#5B5951]">\u21bb</span><span class="text-[10px] font-semibold text-[#5B5951]">Regenerate</span></button>' +
+                '</span>' +
                 '</div>' +
                 '</div>' +
                 '</div>';
@@ -12854,6 +13231,322 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 updateSendButton();
                 submitMessage(chatInput.value);
             } catch (err) { console.error('Regenerate failed', err); }
+        };
+
+        // ── v4.20: IMAGE-TO-VIDEO + IMAGE EDITING BY PROMPT ─────────────
+        // Which provider animates an image. Preference: auto (free first) /
+        // pollinations / cogvideox / current video platform (if it takes an image).
+        // A data: URL (base64) can't travel as a Pollinations query param, so
+        // CogVideoX (which accepts base64 image data) wins for those.
+        function pickImageVideoProvider(imageSrc) {
+            const isData = imageSrc && imageSrc.indexOf('data:') === 0;
+            const pref = v420I2VProvider || 'auto';
+            if (pref === 'current' && IMAGE_TO_VIDEO_PROVIDERS.indexOf(videoPlatform) !== -1) {
+                if (isData && videoPlatform === 'pollinations') return 'cogvideox';
+                return videoPlatform;
+            }
+            if (pref === 'pollinations') return isData ? 'cogvideox' : 'pollinations';
+            if (pref === 'cogvideox') return 'cogvideox';
+            if (isData) return 'cogvideox';
+            return 'pollinations';
+        }
+        function lastGeneratedImage() {
+            for (let i = messages.length - 1; i >= 0; i--) {
+                const m = messages[i];
+                if (m && Array.isArray(m.generatedImages) && m.generatedImages.length) {
+                    const g = m.generatedImages[m.generatedImages.length - 1];
+                    if (g && g.src) return g;
+                }
+            }
+            return null;
+        }
+        let v420AnimateRegId = null;
+        let v420AnimateProvider = 'pollinations';
+        window.animateImageCard = function(regId) {
+            const rec = v420ImageRegistry[regId];
+            if (!rec) { showToast('Image not found — try generating it again'); return; }
+            v420AnimateRegId = regId;
+            v420AnimateProvider = pickImageVideoProvider(rec.src);
+            const prev = document.getElementById('v420-animate-preview');
+            if (prev) prev.src = rec.displaySrc;
+            const note = document.getElementById('v420-animate-provider-note');
+            if (note) {
+                const label = VIDEO_PROVIDER_LABELS[v420AnimateProvider] || v420AnimateProvider;
+                note.textContent = 'Will animate with ' + label + (v420AnimateProvider !== videoPlatform ? ' — your selected video platform (' + (VIDEO_PROVIDER_LABELS[videoPlatform] || videoPlatform) + ') does not take an image, so a free image-to-video provider is used instead.' : '.');
+            }
+            const inp = document.getElementById('v420-animate-prompt');
+            if (inp) inp.value = rec.prompt || '';
+            const modal = document.getElementById('v420-animate-modal');
+            if (modal) modal.classList.remove('hidden');
+        };
+        window.closeAnimateModal = function() {
+            const modal = document.getElementById('v420-animate-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+        window.submitAnimateImage = async function() {
+            const rec = v420ImageRegistry[v420AnimateRegId];
+            const inp = document.getElementById('v420-animate-prompt');
+            const motion = (inp && inp.value || '').trim() || (rec && rec.prompt) || '';
+            if (!rec || !motion) { showToast('Describe how it should move first'); return; }
+            closeAnimateModal();
+            await handleAnimateRequest(rec, motion, v420AnimateProvider);
+        };
+        // Full image-to-video flow: user message with the image → AI confirm → animated video card.
+        async function handleAnimateRequest(imageRec, motionPrompt, providerId) {
+            welcomeScreen.classList.add('hidden');
+            chatInput.value = '';
+            clearDraft();
+            chatInput.style.height = 'auto';
+            updateSendButton();
+            const providerLabel = VIDEO_PROVIDER_LABELS[providerId] || providerId;
+            const displaySrc = imageRec.displaySrc || imageRec.src;
+            const userMsg = { id: generateMessageId(), role: 'user', text: 'Animate this image: ' + motionPrompt, images: [{ src: displaySrc, name: 'image' }] };
+            messages.push(userMsg);
+            if (messages.length === 1) saveCurrentChat();
+            messagesWrapper.appendChild(buildUserMessageDiv('Animate this image: ' + motionPrompt, [{ src: displaySrc, name: 'image' }], messages.length - 1));
+            const modelForProvider = providerId === 'pollinations' ? 'wan' : providerId === 'cogvideox' ? (cogvideoxVideoModel || 'cogvideox-flash') : providerId === 'kling' ? (klingVideoModel || 'kling-v2-1') : undefined;
+            const k0 = videoKeyFor(providerId);
+            const missingKey = providerId !== 'pollinations' && !k0.key;
+            const confirmText = missingKey
+                ? 'I would love to animate that image, but ' + providerLabel + ' needs an API key first. Add it in Settings → Video, then tap Animate again. 🎬'
+                : 'Animating your image with ' + providerLabel + ' — it takes a few minutes, so I will show the video here as soon as it is ready. 🎬';
+            const aiMsg = { id: generateMessageId(), role: 'model', text: confirmText, aiPlatform: platform, aiModel: getActiveModelIdForPlatform(platform) };
+            messages.push(aiMsg);
+            renderAIResponse(aiMsg, true, messages.length - 1);
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'flex w-full justify-start animate-slide-up';
+            messagesWrapper.appendChild(cardDiv);
+            scrollToBottom();
+            if (missingKey) {
+                cardDiv.innerHTML = buildVideoErrorCard(providerLabel, motionPrompt, 'No API key set for ' + providerLabel + '. Add your key in Settings → Video, then try again.');
+            } else {
+                const savedPlatform = videoPlatform;
+                videoPlatform = providerId;
+                const rec = await generateVideo(motionPrompt, cardDiv, { aspect: videoAspect || '16:9', duration: videoDuration || 5, image: imageRec.src, model: modelForProvider });
+                videoPlatform = savedPlatform;
+                if (rec && rec.src) { aiMsg.generatedVideos = [rec]; saveCurrentChat(); }
+            }
+            saveCurrentChat();
+            if (messages.filter(function (m) { return m.role === 'user'; }).length === 1) autoTitleChat();
+        }
+        let v420EditRegId = null;
+        window.editImageCard = function(regId) {
+            const rec = v420ImageRegistry[regId];
+            if (!rec) { showToast('Image not found — try generating it again'); return; }
+            v420EditRegId = regId;
+            const prev = document.getElementById('v420-edit-preview');
+            if (prev) prev.src = rec.displaySrc;
+            const orig = document.getElementById('v420-edit-original');
+            if (orig) orig.textContent = rec.prompt || '';
+            const inp = document.getElementById('v420-edit-prompt');
+            if (inp) inp.value = '';
+            const modal = document.getElementById('v420-edit-modal');
+            if (modal) modal.classList.remove('hidden');
+        };
+        window.closeEditModal = function() {
+            const modal = document.getElementById('v420-edit-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+        // Merge the original prompt + the edit into one prompt with the text AI,
+        // then generate a fresh image. The original card is never touched.
+        async function mergeImageEditPrompt(originalPrompt, editText) {
+            const fallback = (originalPrompt ? originalPrompt + ', ' : '') + editText;
+            if (typeof fcMainEnabled === 'function' && fcMainEnabled()) return fallback;
+            const system = 'You merge an image prompt and an edit instruction into ONE image-generation prompt (1-2 sentences, visual, no quotes, no preamble, no explanation). Keep the original scene and apply the requested change.';
+            let out = null;
+            try { out = await v417QuickChatOnce(system, 'Original prompt: ' + (originalPrompt || '') + '\nEdit: ' + editText); } catch (e) { out = null; }
+            return (out || fallback).slice(0, 500);
+        }
+        window.submitImageEdit = async function() {
+            const rec = v420ImageRegistry[v420EditRegId];
+            const inp = document.getElementById('v420-edit-prompt');
+            const editText = (inp && inp.value || '').trim();
+            if (!rec) { showToast('Image not found'); return; }
+            if (!editText) { showToast('Describe the change first'); return; }
+            closeEditModal();
+            if (isLoading || isStreaming) { showToast('Wait for the current reply to finish first'); return; }
+            welcomeScreen.classList.add('hidden');
+            const merged = await mergeImageEditPrompt(rec.prompt, editText);
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'flex w-full justify-start animate-slide-up';
+            cardDiv.innerHTML = buildImageLoadingInner();
+            messagesWrapper.appendChild(cardDiv);
+            scrollToBottom();
+            const newRec = await generateImage(merged, cardDiv);
+            if (newRec && newRec.src) {
+                cardDiv.innerHTML = buildImageCard(newRec.src, newRec.prompt, newRec.provider, newRec.model, newRec.src, '✏️ Edited');
+                if (keepGeneratedImages) {
+                    messages.push({ id: generateMessageId(), role: 'model', text: '', generatedImages: [{ prompt: newRec.prompt, src: newRec.src, provider: newRec.provider, model: newRec.model }] });
+                    saveCurrentChat();
+                }
+                showToast('Edit applied ✓ — original kept above');
+            }
+            saveCurrentChat();
+        };
+
+        // ── v4.20: VOICE CONVERSATION ────────────────────────────────────
+        // Free browser voice (Web Speech API) for listening and speaking.
+        // The AI reply itself comes from the user's configured chat platform/key
+        // via the normal submitMessage flow — no separate paid voice service.
+        let v420VoiceActive = false;
+        let v420VoiceSR = null;
+        let v420VoiceListening = false;
+        let v420VoiceBusy = false;
+        function v420PreferredVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            if (!voices.length) return null;
+            if (v420VoiceName) {
+                const v = voices.find(function (x) { return x.name === v420VoiceName; });
+                if (v) return v;
+            }
+            return getBestVoice();
+        }
+        function v420VoiceSetStatus(s) { const el = document.getElementById('v420-voice-status'); if (el) el.textContent = s; }
+        function v420VoiceAddTranscript(role, text) {
+            const tr = document.getElementById('v420-voice-transcript');
+            if (!tr) return;
+            const div = document.createElement('div');
+            div.className = role === 'you' ? 'flex justify-end' : 'flex justify-start';
+            div.innerHTML = '<div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-[14px] leading-relaxed ' + (role === 'you' ? 'bg-[#D25D38] text-white rounded-br-md' : 'bg-white/10 text-white rounded-bl-md') + '">' + escapeHTML(String(text || '')).slice(0, 2000) + '</div>';
+            tr.appendChild(div);
+            tr.scrollTop = tr.scrollHeight;
+        }
+        window.openVoiceConversation = function() {
+            const modal = document.getElementById('v420-voice-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            v420VoiceActive = true;
+            const tr = document.getElementById('v420-voice-transcript');
+            if (tr && !tr.dataset.welcomed) {
+                tr.dataset.welcomed = '1';
+                v420VoiceAddTranscript('ai', "Hi, I'm SnoahAI. Tap the mic and talk to me — I'll answer with your configured chat AI, out loud.");
+            }
+            v420VoiceSetStatus('Listening…');
+            v420VoiceListen();
+        };
+        window.closeVoiceConversation = function() {
+            v420VoiceActive = false;
+            v420VoiceBusy = false;
+            v420VoiceStopListening();
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            const modal = document.getElementById('v420-voice-modal');
+            if (modal) modal.classList.add('hidden');
+        };
+        window.toggleVoiceConversationMic = function() {
+            if (!v420VoiceActive) return;
+            if (v420VoiceListening) { v420VoiceStopListening(); v420VoiceSetStatus('Paused — tap the mic to talk.'); }
+            else { try { window.speechSynthesis.cancel(); } catch (e) {} v420VoiceSetStatus('Listening…'); v420VoiceListen(); }
+        };
+        function v420VoiceStopListening() {
+            v420VoiceListening = false;
+            if (v420VoiceSR) { try { v420VoiceSR.stop(); } catch (e) {} v420VoiceSR = null; }
+            const mic = document.getElementById('v420-voice-mic');
+            if (mic) mic.style.background = '#D25D38';
+        }
+        function v420VoiceListen() {
+            if (!v420VoiceActive || v420VoiceBusy) return;
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                v420VoiceSetStatus('Voice input is not supported in this browser — use Chrome or Safari, or type below.');
+                return;
+            }
+            if (v420VoiceListening) return;
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const sr = new SR();
+            v420VoiceSR = sr;
+            sr.continuous = false;
+            sr.interimResults = true;
+            sr.maxAlternatives = 1;
+            sr.lang = 'en-US';
+            let finalText = '';
+            sr.onstart = function () {
+                v420VoiceListening = true;
+                const mic = document.getElementById('v420-voice-mic');
+                if (mic) mic.style.background = '#22C55E';
+            };
+            sr.onresult = function (e) {
+                let interim = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    const t = e.results[i][0].transcript;
+                    if (e.results[i].isFinal) finalText += t; else interim += t;
+                }
+                if (interim) v420VoiceSetStatus('Hearing: "' + interim.trim() + '"');
+            };
+            sr.onend = function () {
+                v420VoiceListening = false;
+                const mic = document.getElementById('v420-voice-mic');
+                if (mic) mic.style.background = '#D25D38';
+                v420VoiceSR = null;
+                if (!v420VoiceActive || v420VoiceBusy) return;
+                const t = finalText.trim();
+                if (t) v420VoiceSend(t);
+                else v420VoiceSetStatus("Didn't catch that — tap the mic to try again.");
+            };
+            sr.onerror = function (e) {
+                v420VoiceListening = false;
+                v420VoiceSR = null;
+                const msgs = { 'not-allowed': 'Mic blocked — allow microphone in browser settings, or type below.', 'no-speech': 'No speech detected — tap the mic to try again.', 'network': 'Network error during voice input.', 'audio-capture': 'No microphone found.' };
+                v420VoiceSetStatus(msgs[e.error] || ('Voice error: ' + e.error));
+            };
+            try { sr.start(); } catch (e) { v420VoiceListening = false; v420VoiceSetStatus('Could not start the mic — try again.'); }
+        }
+        // Speak the AI reply with the free browser voice (preference voice + speed).
+        function v420SpeakReply(text) {
+            return new Promise(function (resolve) {
+                if (!('speechSynthesis' in window)) { resolve(); return; }
+                const clean = String(text || '').replace(/<[^>]+>/g, ' ').replace(/```[\s\S]*?```/g, ' ').replace(/\*\*/g, '').replace(/\*/g, '').replace(/#{1,6}\s?/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim().slice(0, 1500);
+                if (!clean) { resolve(); return; }
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+                const u = new SpeechSynthesisUtterance(clean);
+                u.rate = Math.min(2, Math.max(0.5, v420VoiceSpeed || 1));
+                u.pitch = 1;
+                const v = v420PreferredVoice();
+                if (v) u.voice = v;
+                let done = false;
+                const finish = function () { if (!done) { done = true; resolve(); } };
+                u.onend = finish;
+                u.onerror = finish;
+                setTimeout(finish, 60000);
+                try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
+            });
+        }
+        async function v420VoiceSend(text) {
+            const t = (text || '').trim();
+            if (!t || !v420VoiceActive) return;
+            v420VoiceBusy = true;
+            v420VoiceAddTranscript('you', t);
+            v420VoiceSetStatus('Thinking…');
+            v420VoiceStopListening();
+            const before = messages.length;
+            try { await submitMessage(t); } catch (e) { console.error('voice send failed', e); }
+            // submitMessage may return before streaming ends — wait for the reply to finish.
+            const deadline = Date.now() + 120000;
+            while (Date.now() < deadline) {
+                if (!v420VoiceActive) { v420VoiceBusy = false; return; }
+                if (!isLoading && !isStreaming) break;
+                await new Promise(function (r) { setTimeout(r, 500); });
+            }
+            if (!v420VoiceActive) { v420VoiceBusy = false; return; }
+            let reply = '';
+            for (let i = messages.length - 1; i >= before; i--) {
+                if (messages[i] && messages[i].role === 'model' && messages[i].text) { reply = messages[i].text; break; }
+            }
+            v420VoiceBusy = false;
+            if (reply) {
+                v420VoiceAddTranscript('ai', reply);
+                v420VoiceSetStatus('Speaking…');
+                await v420SpeakReply(reply);
+            } else {
+                v420VoiceSetStatus('No reply — tap the mic to try again.');
+            }
+            if (v420VoiceActive) { v420VoiceSetStatus('Listening…'); v420VoiceListen(); }
+        }
+        window.v420VoiceSendText = function() {
+            const inp = document.getElementById('v420-voice-text');
+            const t = (inp && inp.value || '').trim();
+            if (!t) return;
+            if (inp) inp.value = '';
+            v420VoiceSend(t);
         };
 
         // v4.14: shared, richer image-generating loading card (spinner + a
@@ -13250,8 +13943,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             let _genRecord = null;
             if (imgSrc) {
                 const _imgModel = usePlatform === 'pollinations' ? (pollinationsModel || 'flux') : usePlatform === 'gemini' ? (imagenModel || 'imagen-3.0-generate-002') : usePlatform === 'nvidia_img' ? (nvidiaImageModel || 'flux-schnell') : usePlatform === 'together_img' ? (togetherImageModel || 'FLUX.1-schnell-Free') : usePlatform === 'hf_img' ? (hfImageModel || 'FLUX.1-schnell') : usePlatform === 'dalle_img' ? 'dall-e-3' : usePlatform === 'ideogram_img' ? (ideogramImageModel || 'V_2') : usePlatform === 'stability_img' ? (stabilityImageModel || 'sd3.5-large') : usePlatform === 'leonardo_img' ? 'Leonardo Phoenix' : '';
-                cardDiv.innerHTML = buildImageCard(imgSrc, prompt, provider, _imgModel);
                 const _storeSrc = _persistSrc || await toPersistableSrc(imgSrc);
+                // v4.20: pass the persistable src so Animate can hand a real URL to video providers.
+                cardDiv.innerHTML = buildImageCard(imgSrc, prompt, provider, _imgModel, _storeSrc);
                 if (_storeSrc) _genRecord = { prompt, src: _storeSrc, provider, model: _imgModel };
             } else {
                 cardDiv.innerHTML = buildImageErrorCard(usePlatform);
@@ -13264,7 +13958,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         // The text AI owns the video flow: it detects the request, refines the
         // prompt with the current text model, confirms in chat, and drives the
         // animated video card from generating to ready.
-        const VIDEO_PROVIDER_LABELS = { fal: 'fal.ai', runway: 'Runway Gen-4', kling: 'Kling', veo: 'Gemini Omni Flash', luma: 'Luma Dream Machine' };
+        const VIDEO_PROVIDER_LABELS = { fal: 'fal.ai', runway: 'Runway Gen-4', kling: 'Kling', veo: 'Gemini Omni Flash', luma: 'Luma Dream Machine', cogvideox: 'Zhipu CogVideoX 🎁 FREE', pollinations: 'Pollinations Video 🎁 FREE' };
+        // v4.20: which video providers accept an image as the first frame (image-to-video).
+        const IMAGE_TO_VIDEO_PROVIDERS = ['pollinations', 'cogvideox', 'kling'];
         const VIDEO_STAGES = ['Dreaming up frames…', 'Sketching the scene…', 'Rendering motion…', 'Adding detail…', 'Polishing light and colour…', 'Almost there…'];
         function videoKeyFor(p) {
             if (p === 'runway') return { key: runwayVideoKeys[runwayVideoKeyIdx] || runwayVideoKeys[0] || '', secret: '' };
@@ -13272,6 +13968,10 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             if (p === 'luma') return { key: lumaVideoKeys[lumaVideoKeyIdx] || lumaVideoKeys[0] || '', secret: '' };
             if (p === 'fal') return { key: falVideoKeys[falVideoKeyIdx] || falVideoKeys[0] || '', secret: '' };
             if (p === 'veo') return { key: (geminiKeys && geminiKeys[0]) || apiKey || '', secret: '' };
+            // v4.20: CogVideoX reuses the Zhipu GLM key (same key for all Zhipu services).
+            if (p === 'cogvideox') return { key: (glmKeys && glmKeys[0]) || glmApiKey || '', secret: '' };
+            // v4.20: Pollinations video is free — a key is optional (higher limits only).
+            if (p === 'pollinations') return { key: (pollinationsKeys && pollinationsKeys[0]) || '', secret: '' };
             return { key: '', secret: '' };
         }
         function detectVideoRequest(text) {
@@ -13414,10 +14114,12 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             const safePrompt = escapeHTML(prompt);
             const safeProvider = escapeHTML(provider);
             const safeModel = model ? escapeHTML(model) : '';
+            // v4.20: autoplay follows Preferences → Voice & Media (default ON).
+            const autoplayAttr = v420AutoplayVideo ? ' autoplay' : '';
             return '<div class="video-card-frame max-w-full">' +
                 '<div class="video-card video-card-reveal bg-white rounded-[21px] overflow-hidden shadow-sm max-w-full">' +
                 '<div class="relative">' +
-                '<video src="' + src + '" controls autoplay loop muted playsinline preload="metadata"></video>' +
+                '<video src="' + src + '" controls' + autoplayAttr + ' loop muted playsinline preload="metadata"></video>' +
                 '<span class="img-card-sparkle" style="top:44px;left:14px;font-size:14px;animation-delay:.1s">✦</span>' +
                 '<span class="img-card-sparkle" style="top:30%;right:16px;font-size:11px;animation-delay:.6s">✦</span>' +
                 '<div class="img-card-badge absolute top-2 left-2 bg-black/60 backdrop-blur-sm rounded-full px-2 py-1 flex items-center gap-1">' +
@@ -13506,16 +14208,24 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         }
         async function generateVideo(prompt, cardDiv, opts) {
             opts = opts || {};
-            const providerId = videoPlatform || 'runway';
+            let providerId = videoPlatform || 'runway';
+            // v4.20: image-to-video — if the selected platform can't take an
+            // image, switch to the user's preferred image-to-video provider
+            // (Pollinations wan, free, by default) so the animation still happens.
+            if (opts.image && IMAGE_TO_VIDEO_PROVIDERS.indexOf(providerId) === -1) {
+                providerId = pickImageVideoProvider(opts.image);
+            }
             const providerLabel = VIDEO_PROVIDER_LABELS[providerId] || providerId;
-            const modelLabel = providerId === 'runway' ? (runwayVideoModel || 'gen4_turbo') : providerId === 'kling' ? (klingVideoModel || 'kling-v2-1') : providerId === 'fal' ? (falVideoModel || 'minimax-h3-max') : providerId === 'veo' ? 'gemini-omni-1.2-flash' : (lumaVideoModel || 'ray-2');
+            const modelLabel = opts.model || (providerId === 'runway' ? (runwayVideoModel || 'gen4_turbo') : providerId === 'kling' ? (klingVideoModel || 'kling-v2-1') : providerId === 'fal' ? (falVideoModel || 'minimax-h3-max') : providerId === 'veo' ? 'gemini-omni-1.2-flash' : providerId === 'cogvideox' ? (cogvideoxVideoModel || 'cogvideox-flash') : providerId === 'pollinations' ? (pollinationsVideoModel || 'seedance') : (lumaVideoModel || 'ray-2'));
             const k = videoKeyFor(providerId);
             const startTime = Date.now();
             let stageTimer = null;
             function setStage(i) { const el = cardDiv.querySelector('.vid-stage'); if (el) el.textContent = VIDEO_STAGES[i % VIDEO_STAGES.length]; }
             function setPct(p) { const bar = cardDiv.querySelector('.vid-bar-fill'); const pct = cardDiv.querySelector('.vid-pct'); if (bar) bar.style.width = p + '%'; if (pct) pct.textContent = p + '%'; }
-            if (!k.key) {
-                cardDiv.innerHTML = buildVideoErrorCard(providerLabel, prompt, 'No API key set for ' + providerLabel + '. Add your key in Settings → Video, then try again.');
+            // v4.20: Pollinations video is free — no key needed.
+            if (!k.key && providerId !== 'pollinations') {
+                const keyMsg = providerId === 'cogvideox' ? 'No Zhipu GLM key set. CogVideoX reuses your Zhipu GLM key — add it in Settings → API Keys, then try again.' : 'No API key set for ' + providerLabel + '. Add your key in Settings → Video, then try again.';
+                cardDiv.innerHTML = buildVideoErrorCard(providerLabel, prompt, keyMsg);
                 return null;
             }
             if (providerId === 'kling' && !k.secret) {
@@ -13548,6 +14258,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     if (!videoUrl) throw new Error('Gemini Omni Flash did not return a video');
                 } else {
                     const startBody = { prompt: prompt, duration: opts.duration || 5, model: modelLabel };
+                    if (opts.image) startBody.image = opts.image;
                     if (providerId === 'runway') { startBody.ratio = (opts.aspect === '9:16') ? '720:1280' : (opts.aspect === '1:1') ? '960:960' : '1280:720'; }
                     else { startBody.aspect_ratio = opts.aspect || '16:9'; }
                     const started = await v417VideoProxy(providerId, 'start', startBody);
@@ -13567,7 +14278,10 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 cardDiv.innerHTML = buildVideoCard(videoUrl, prompt, providerLabel, modelLabel);
                 usageCounters.videosCount = (usageCounters.videosCount || 0) + 1; saveUsageCounters();
                 scrollToBottom();
-                return { prompt: prompt, src: videoUrl, provider: providerLabel, model: modelLabel };
+                // v4.20: never persist an API key — the Pollinations video URL
+                // may carry one, so store the keyless URL (same pattern as images).
+                const persistUrl = providerId === 'pollinations' ? videoUrl.replace(/([?&])key=[^&]*/g, '$1').replace(/[?&]$/, '').replace(/\?&/, '?') : videoUrl;
+                return { prompt: prompt, src: persistUrl, provider: providerLabel, model: modelLabel };
             } catch (e) {
                 if (stageTimer) clearInterval(stageTimer);
                 console.error('[SnoahAI] Video error:', e);
@@ -13590,11 +14304,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             messagesWrapper.appendChild(userDiv);
             const providerLabel = VIDEO_PROVIDER_LABELS[videoPlatform] || videoPlatform;
             const k0 = videoKeyFor(videoPlatform);
-            const missingKey = !k0.key || (videoPlatform === 'kling' && !k0.secret);
+            // v4.20: Pollinations video is free — no key needed.
+            const missingKey = (videoPlatform !== 'pollinations') && (!k0.key || (videoPlatform === 'kling' && !k0.secret));
             let confirmText;
             let refined = null;
             if (missingKey) {
-                confirmText = 'I would love to make that video, but ' + providerLabel + ' needs an API key first. Add it in Settings → Video' + (videoPlatform === 'kling' ? ' (Kling needs both an Access Key and a Secret Key)' : '') + ', then ask me again and I will make it for you. 🎬';
+                confirmText = videoPlatform === 'cogvideox'
+                    ? 'I would love to make that video, but CogVideoX needs your Zhipu GLM key first — it reuses the same key as Zhipu GLM chat. Add it in Settings → API Keys, then ask me again and I will make it for you. 🎬'
+                    : 'I would love to make that video, but ' + providerLabel + ' needs an API key first. Add it in Settings → Video' + (videoPlatform === 'kling' ? ' (Kling needs both an Access Key and a Secret Key)' : '') + ', then ask me again and I will make it for you. 🎬';
             } else {
                 const hints = parseVideoHints(processedText);
                 refined = await refineVideoPrompt(videoPrompt, hints);
@@ -13702,7 +14419,17 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             }
 
             // v4.17: video generation request — the text AI manages the prompt and the video card.
+            // v4.20: "animate this image" — if the user asks to animate an image,
+            // use the most recent generated image in this chat.
             if (hasText && !hasImage) {
+                if (/\b(animate|bring (this|it) to life|make (this|it) move)\b/i.test(processedText) && /\b(image|photo|picture|this|it)\b/i.test(processedText)) {
+                    const lastImg = lastGeneratedImage();
+                    if (lastImg) {
+                        const motion = processedText.replace(/\b(animate|bring (this|it) to life|make (this|it) move)\b/gi, '').replace(/\b(this|that|the)?\s*(image|photo|picture)\b/gi, '').trim() || lastImg.prompt || 'gentle natural motion';
+                        await handleAnimateRequest(lastImg, motion, pickImageVideoProvider(lastImg.src));
+                        return;
+                    }
+                }
                 const vidPrompt = detectVideoRequest(processedText);
                 if (vidPrompt !== null) {
                     await handleVideoRequest(processedText, vidPrompt);
@@ -15600,6 +16327,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 lucide.createIcons();
                 renderMermaidDiagrams();
                 scrollToBottom();
+                // v4.20: auto-play AI voice replies (Preferences → Voice & Media,
+                // opt-in; skipped while voice conversation is running — it speaks itself).
+                if (v420AutoplayVoice && !v420VoiceActive && msg && msg.text && !document.hidden) {
+                    try {
+                        const _clean = msg.text.replace(/<[^>]+>/g, ' ').replace(/```[\s\S]*?```/g, ' ').replace(/\*\*/g, '').replace(/\*/g, '').replace(/#{1,6}\s?/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim().slice(0, 1500);
+                        if (_clean) v420SpeakReply(_clean);
+                    } catch (e) { console.error('autoplay voice failed', e); }
+                }
             }
 
             if (instant || instantResponseMode) {

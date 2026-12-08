@@ -2,7 +2,8 @@
 // Consolidates multiple OpenAI-compatible API providers into a single endpoint
 // Providers: NVIDIA, xAI, HuggingFace, DeepInfra, Cohere, NanoGPT, DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen
 // Image Generation: NVIDIA NIM, OpenAI DALL-E 3, Ideogram, Stability AI, Leonardo AI via ?provider=<id>&type=image
-// Video Generation (async start/status/ping): Runway, Kling, Luma, fal.ai via ?provider=<id>&type=video&action=start|status|ping
+// Video Generation (async start/status/ping): Runway, Kling, Luma, fal.ai, CogVideoX, Pollinations via ?provider=<id>&type=video&action=start|status|ping
+// v4.20: CogVideoX-Flash is FREE on Zhipu's pricing table (uses the Zhipu GLM key); Pollinations video (seedance/wan) is FREE via gen.pollinations.ai (no key needed). Neither has been tested with a real key yet — labelled free per the providers' pricing.
 // Usage: /api/unified?provider=nvidia|xai|huggingface|deepinfra|cohere|nanogpt|deepseek|kimi|glm|qwen[&type=image|video]
 
 export default async function handler(req, res) {
@@ -20,7 +21,8 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Missing provider parameter. Use ?provider=nvidia|xai|huggingface|deepinfra|cohere|nanogpt[&type=image]' });
   }
 
-  if (!apiKey) {
+  if (!apiKey && !(type === 'video' && provider === 'pollinations')) {
+    // v4.20: Pollinations video is free and needs no key — let it through without one.
     return res.status(401).json({ error: 'Missing API key. Add your API key in SnoahAI Settings.' });
   }
 
@@ -141,9 +143,13 @@ export default async function handler(req, res) {
   }
 
   if (type === 'video') {
-    const VIDEO_PROVIDERS = ['runway', 'kling', 'luma', 'fal'];
+    const VIDEO_PROVIDERS = ['runway', 'kling', 'luma', 'fal', 'cogvideox', 'pollinations'];
     if (!VIDEO_PROVIDERS.includes(provider)) {
       return res.status(400).json({ error: `Video generation not supported for ${provider}. Supported: ${VIDEO_PROVIDERS.join(', ')} (Gemini Omni Flash runs direct from the client on the Gemini key).` });
+    }
+    // v4.20: Pollinations video is free and needs no key — allow the call through without one.
+    if (provider === 'pollinations' && !apiKey) {
+      return handleVideoProvider(provider, req, res, '', req.headers['x-api-secret']);
     }
     return handleVideoProvider(provider, req, res, apiKey, req.headers['x-api-secret']);
   }
@@ -322,6 +328,18 @@ async function handleVideoProvider(provider, req, res, apiKey, apiSecret) {
       }
       const prompt = String(body.prompt || '').trim();
       if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+      // v4.20: image-to-video — Kling has a separate image2video endpoint.
+      if (body.image) {
+        const r = await fetch('https://api.klingai.com/v1/videos/image2video', {
+          method: 'POST', headers,
+          body: JSON.stringify({ model_name: body.model || 'kling-v2-1', image: body.image, prompt, duration: String([5, 10].includes(parseInt(body.duration, 10)) ? parseInt(body.duration, 10) : 5), aspect_ratio: body.aspect_ratio || '16:9', cfg_scale: 0.5 })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: (d.message || (d.data && d.data.message)) || 'Kling error' });
+        const taskId = d.data && d.data.task_id;
+        if (!taskId) return res.status(502).json({ error: 'Kling did not return a task id' });
+        return res.status(200).json({ taskId });
+      }
       const r = await fetch('https://api.klingai.com/v1/videos/text2video', {
         method: 'POST', headers,
         body: JSON.stringify({ model_name: body.model || 'kling-v2-1', prompt, duration: String([5, 10].includes(parseInt(body.duration, 10)) ? parseInt(body.duration, 10) : 5), aspect_ratio: body.aspect_ratio || '16:9', cfg_scale: 0.5 })
@@ -418,6 +436,81 @@ async function handleVideoProvider(provider, req, res, apiKey, apiSecret) {
       if (!r.ok) return res.status(r.status).json({ error: d.detail || d.message || (d.error && d.error.message) || d.error || 'fal.ai error' });
       if (!d.request_id) return res.status(502).json({ error: 'fal.ai did not return a request id' });
       return res.status(200).json({ taskId: d.request_id });
+    }
+    if (provider === 'cogvideox') {
+      // v4.20: Zhipu BigModel CogVideoX. cogvideox-flash is FREE on Zhipu's
+      // official pricing table (standing free pricing, no card); cogvideox is
+      // CogVideoX-3 (paid, ~¥1/video). Same Zhipu GLM key as the chat
+      // platform — no extra key. Async: POST generations → GET generations/{id}.
+      // Response: { id, task_status: 'SUCCESS'|'FAIL'|'PROCESSING',
+      // video_result: [{ url, cover_image_url }] }. image_url does image-to-video
+      // (URL or base64). NOT yet tested with a real key — labelled free per
+      // Zhipu's pricing table.
+      const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+      const zbase = 'https://open.bigmodel.cn/api/paas/v4/videos/generations';
+      if (action === 'ping') {
+        // Auth-only check: a made-up id → 404/400 means the key is accepted,
+        // 401/403 means it is not. Never starts (or charges for) a render.
+        const r = await fetch(zbase + '/00000000-0000-0000-0000-000000000000', { headers });
+        return res.status(200).json({ ok: r.status !== 401 && r.status !== 403, status: r.status });
+      }
+      if (action === 'status') {
+        const id = req.query.id;
+        if (!id) return res.status(400).json({ error: 'Missing generation id' });
+        const r = await fetch(zbase + '/' + encodeURIComponent(id), { headers });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: d.msg || d.message || d.error || 'CogVideoX status error' });
+        const st = String(d.task_status || '').toUpperCase();
+        if (st === 'FAIL' || st === 'FAILED') return res.status(502).json({ error: d.msg || 'CogVideoX generation failed' });
+        const vids = Array.isArray(d.video_result) ? d.video_result : [];
+        const url = vids.length ? (vids[0].url || null) : null;
+        if (st === 'SUCCESS' || st === 'SUCCEED') {
+          if (!url) return res.status(502).json({ error: 'CogVideoX did not return a video URL' });
+          return res.status(200).json({ status: 'COMPLETED', url });
+        }
+        return res.status(200).json({ status: st || 'PROCESSING', url: url || null });
+      }
+      const prompt = String(body.prompt || '').trim();
+      if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+      const model = ['cogvideox-flash', 'cogvideox'].includes(body.model) ? body.model : 'cogvideox-flash';
+      const zbody = { model, prompt };
+      if (body.image) zbody.image_url = body.image;
+      const r = await fetch(zbase, { method: 'POST', headers, body: JSON.stringify(zbody) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: d.msg || d.message || d.error || 'CogVideoX error' });
+      const taskId = d.id || d.task_id || d.request_id;
+      if (!taskId) return res.status(502).json({ error: 'CogVideoX did not return a generation id' });
+      return res.status(200).json({ taskId });
+    }
+    if (provider === 'pollinations') {
+      // v4.20: Pollinations video — FREE models (seedance, wan, grok-video)
+      // via gen.pollinations.ai/video. No key needed; a Pollinations key (from
+      // Settings → Image Generation) is used when set, for higher limits. The
+      // video URL itself triggers generation when the <video> element loads
+      // it, so start just builds the URL and status returns it as ready.
+      // NOT yet tested with a real key — labelled free per Pollinations.
+      const POLL_MODELS = ['seedance', 'wan', 'grok-video'];
+      const modelKey = POLL_MODELS.includes(body.model) ? body.model : 'seedance';
+      const pollKey = (apiKey || '').trim();
+      if (action === 'ping') {
+        const r = await fetch('https://gen.pollinations.ai/video/models');
+        return res.status(200).json({ ok: r.status === 200, status: r.status });
+      }
+      const buildUrl = (prompt, image) => {
+        let url = 'https://gen.pollinations.ai/video/' + encodeURIComponent(prompt) + '?model=' + encodeURIComponent(modelKey) + '&duration=' + ([5, 10].includes(parseInt(body.duration, 10)) ? parseInt(body.duration, 10) : 5) + '&aspectRatio=' + encodeURIComponent(body.aspect_ratio || '16:9') + '&nologo=true';
+        if (image) url += '&image=' + encodeURIComponent(image);
+        if (pollKey) url += '&key=' + encodeURIComponent(pollKey);
+        return url;
+      };
+      if (action === 'status') {
+        // The task id IS the video URL (built at start). Hand it back as ready.
+        const url = req.query.id;
+        if (!url) return res.status(400).json({ error: 'Missing video url' });
+        return res.status(200).json({ status: 'COMPLETED', url });
+      }
+      const prompt = String(body.prompt || '').trim();
+      if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+      return res.status(200).json({ taskId: buildUrl(prompt, body.image || null) });
     }
     return res.status(400).json({ error: 'Unknown video provider: ' + provider });
   } catch (e) {
