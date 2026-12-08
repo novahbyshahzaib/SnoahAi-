@@ -737,7 +737,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.20</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.21</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -2194,7 +2194,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.20</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.21</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2313,23 +2313,24 @@
         </div>
 
         <!-- ===== HEADER ===== -->
+        <!-- v4.21: fixed-width side columns (112px each) keep the app name truly centred whatever the icon counts are; the live-conversation mic sits on the left, right of the menu. -->
         <header class="flex items-center px-4 py-3 bg-[#FAF9F6]/90 backdrop-blur-md z-10 shrink-0 border-b border-[#EAE8E0]/50 header-bg">
-            <div class="flex-1 flex items-center gap-0.5">
+            <div class="w-[112px] shrink-0 flex items-center gap-0.5">
                 <button onclick="toggleSidebar()" class="p-2 -ml-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors md:hidden">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
+                <button onclick="openVoiceConversation()" title="Voice Conversation — talk with SnoahAI" class="p-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
+                </button>
             </div>
-            <div class="flex flex-col items-center">
+            <div class="flex-1 min-w-0 flex flex-col items-center">
                 <h1 class="text-[18px] font-serif font-semibold text-[#2C2B29] tracking-tight snoah-app-name">SnoahAI</h1>
                 <span id="header-model-badge" class="text-[10px] font-bold text-[#A3A095] tracking-widest uppercase mt-0.5">NOVAH GEM</span>
                 <!-- Free-credits main-chat mode indicator (hidden unless free mode is on) -->
                 <button id="fc-main-chip" onclick="openFreeCreditsModal()" class="hidden mt-1 px-2.5 py-0.5 rounded-full bg-[#D25D38] text-white text-[10px] font-bold tracking-wide" title="Free credits in main chat — tap to manage">Free credits ON · <span id="fc-main-chip-count">20 / 20 left</span></button>
             </div>
-            <!-- Right-side header buttons: Voice Conversation, Temp Chat, Search, New Chat -->
-            <div class="flex-1 flex items-center justify-end gap-0.5 -mr-1">
-                <button onclick="openVoiceConversation()" title="Voice Conversation — talk with SnoahAI" class="p-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors">
-                    <i data-lucide="mic" class="w-5 h-5"></i>
-                </button>
+            <!-- Right-side header buttons: Temp Chat, Search, New Chat -->
+            <div class="w-[112px] shrink-0 flex items-center justify-end gap-0.5">
                 <button id="btn-temp-chat" onclick="toggleTempChat()" title="Temp Chat" class="p-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors">
                     <i data-lucide="clock" class="w-5 h-5"></i>
                 </button>
@@ -3111,25 +3112,50 @@
             </div>
         </div>
 
-        <!-- ===== v4.20: VOICE CONVERSATION OVERLAY (free browser voice) ===== -->
-        <div id="v420-voice-modal" class="absolute inset-0 z-[90] hidden" style="background:linear-gradient(160deg,#2C2B29 0%,#4A2E22 55%,#D25D38 130%);">
-            <div class="h-full w-full flex flex-col items-center px-5 py-6 max-w-2xl mx-auto">
-                <div class="w-full flex items-center justify-between">
+        <!-- ===== v4.21: VOICE CONVERSATION OVERLAY (light, clean — no emojis) ===== -->
+        <div id="v420-voice-modal" class="absolute inset-0 z-[90] hidden" style="background:linear-gradient(180deg,#F7F6F2 0%,#F1EFEA 55%,#D8E1EB 100%);">
+            <div class="h-full w-full flex flex-col max-w-2xl mx-auto px-4 pt-4 pb-5">
+                <!-- Top row: title + settings gear -->
+                <div class="flex items-center justify-between mb-3 px-1">
                     <div class="flex items-center gap-2">
-                        <span class="text-[22px]">🎙️</span>
-                        <div>
-                            <h2 class="font-serif font-semibold text-[18px] text-white leading-tight">Voice Conversation</h2>
-                            <p class="text-[11px] text-white/60">Free — your browser's voice · AI replies with your configured chat platform</p>
-                        </div>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8C897D" stroke-width="2" stroke-linecap="round"><line x1="3" y1="10" x2="3" y2="14"/><line x1="7.5" y1="7" x2="7.5" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16.5" y1="7" x2="16.5" y2="17"/><line x1="21" y1="10" x2="21" y2="14"/></svg>
+                        <span class="text-[13px] font-semibold text-[#5B5951] tracking-wide">Voice Conversation</span>
                     </div>
-                    <button onclick="closeVoiceConversation()" class="px-3 py-2 rounded-full bg-white/10 text-white text-[13px] font-semibold hover:bg-white/20 transition-colors">End</button>
+                    <button onclick="v420VoiceOpenSettings()" class="w-10 h-10 rounded-full bg-white shadow-sm border border-[#E5E3DB] flex items-center justify-center text-[#5B5951] hover:bg-[#F2F0E9] transition-colors" title="Voice settings">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg>
+                    </button>
                 </div>
-                <div id="v420-voice-transcript" class="flex-1 w-full overflow-y-auto mt-6 space-y-3 pr-1"></div>
-                <p id="v420-voice-status" class="text-[13px] text-white/70 mt-4 mb-3 text-center">Tap the mic and speak…</p>
-                <button id="v420-voice-mic" onclick="toggleVoiceConversationMic()" class="w-20 h-20 rounded-full bg-[#D25D38] text-white text-[30px] shadow-2xl hover:scale-105 active:scale-95 transition-transform flex items-center justify-center" title="Tap to talk">🎤</button>
-                <div class="w-full flex gap-2 mt-5">
-                    <input id="v420-voice-text" type="text" placeholder="Or type here instead…" class="flex-1 bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 text-[14px] text-white placeholder-white/50 focus:outline-none focus:border-white/50" onkeydown="if(event.key==='Enter'){v420VoiceSendText();}">
-                    <button onclick="v420VoiceSendText()" class="px-4 py-2.5 rounded-xl bg-white text-[#2C2B29] text-[14px] font-semibold hover:bg-white/90 transition-colors">Send</button>
+                <!-- White card with the conversation -->
+                <div class="flex-1 min-h-0 bg-white rounded-[28px] shadow-sm border border-[#EAE8E0] px-4 py-5 overflow-hidden flex flex-col">
+                    <div id="v420-voice-transcript" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+                </div>
+                <!-- Status -->
+                <p id="v420-voice-status" class="text-[13px] text-[#8C897D] mt-3 mb-2 text-center">Tap the mic and speak</p>
+                <!-- Big mic button -->
+                <div class="flex justify-center">
+                    <button id="v420-voice-mic" onclick="toggleVoiceConversationMic()" class="w-20 h-20 rounded-full bg-white shadow-lg border border-[#E5E3DB] text-[#2C2B29] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform" title="Tap to talk">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                    </button>
+                </div>
+                <!-- Type instead (hidden until + is tapped) -->
+                <div id="v420-voice-type-row" class="hidden w-full flex gap-2 mt-4">
+                    <input id="v420-voice-text" type="text" placeholder="Type here instead…" class="flex-1 bg-white border border-[#E5E3DB] rounded-xl px-3 py-2.5 text-[14px] text-[#2C2B29] placeholder-[#A3A095] focus:outline-none focus:border-[#D25D38]" onkeydown="if(event.key==='Enter'){v420VoiceSendText();}">
+                    <button onclick="v420VoiceSendText()" class="px-4 py-2.5 rounded-xl bg-[#D25D38] text-white text-[14px] font-semibold hover:bg-[#B84E2E] transition-colors">Send</button>
+                </div>
+                <!-- Bottom controls: add (left), speaker + close (right) -->
+                <div class="w-full flex items-center justify-between mt-4">
+                    <button onclick="v420VoiceToggleType()" class="w-12 h-12 rounded-full bg-white shadow-sm border border-[#E5E3DB] flex items-center justify-center text-[#5B5951] hover:bg-[#F2F0E9] transition-colors" title="Type instead">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <button onclick="v420VoiceToggleMute()" id="v420-voice-speaker" class="w-12 h-12 rounded-full bg-white shadow-sm border border-[#E5E3DB] flex items-center justify-center text-[#5B5951] hover:bg-[#F2F0E9] transition-colors" title="Mute voice replies">
+                            <svg id="v420-voice-speaker-on" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            <svg id="v420-voice-speaker-off" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                        </button>
+                        <button onclick="closeVoiceConversation()" class="w-12 h-12 rounded-full bg-[#2C2B29] text-white flex items-center justify-center shadow-sm hover:bg-[#1a1918] transition-colors" title="Close">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3210,16 +3236,22 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.20</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.21</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">🆕 What's New in v4.20</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.21</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Voice Conversation, Redesigned</strong> — A clean, light voice screen: white card, your messages in pale blue bubbles, AI replies with a small audio icon, a big round mic button at the bottom, and simple controls (type, speaker, close). No emojis anywhere in the voice screen.</li>
+                             <li><strong>Centred App Name</strong> — The SnoahAI name now stays exactly in the centre of the top bar. The voice (mic) button moved to the left, right next to the menu.</li>
+                             <li><strong>Voice History Per Chat</strong> — Each chat now has its own voice conversation. A new chat opens with an empty voice screen; going back to an older chat shows that chat's own voice history.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.20 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Free Video Models 🎁</strong> — Two new video makers marked FREE: CogVideoX-Flash (free on Zhipu's pricing, uses your Zhipu GLM key) and Pollinations Video (Seedance, Wan and Grok — no key needed). Pick them in Settings → Video.</li>
                              <li><strong>Animate Images 🎬</strong> — Every image now has an Animate button: turn a still image into a short video. You can also just type "animate this image" in chat.</li>
                              <li><strong>Edit Images by Prompt ✏️</strong> — Every image now has an Edit button: describe the change ("make the sky a sunset") and a new edited image appears — the original stays in the chat.</li>
-                             <li><strong>Voice Conversation 🎙️</strong> — Tap the mic in the header to talk with SnoahAI: free browser voice listens and speaks, while the AI reply comes from your configured chat platform. No paid voice service needed.</li>
+                             <li><strong>Voice Conversation</strong> — Tap the mic in the header to talk with SnoahAI: free browser voice listens and speaks, while the AI reply comes from your configured chat platform. No paid voice service needed.</li>
                              <li><strong>Voice &amp; Media Preferences ✨</strong> — Eight new settings in Preferences: voice, voice speed, read replies aloud, auto-play videos, image-to-video provider, chat export format (Text / Markdown), reading mode, and daily auto-backup.</li>
                          </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.19 — Previous Release</h3>
@@ -12748,7 +12780,7 @@ FEATURES:
 
 APP STRUCTURE & LAYOUT:
 - Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.
-- Top bar: App name "SnoahAI" (left), model badge (center), four icon buttons on the right: Voice Mode (🎤), Temp Chat (clock 🕐), Search (🔍), New Chat (+). Hidden in Focus Mode.
+- Top bar: app name "SnoahAI" centred, model badge under it, hamburger menu and Voice Mode (mic) on the left, Temp Chat (clock), Search and New Chat (+) on the right. Hidden in Focus Mode.
 - Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible "🔍 Search Process" block above the final response.
 - Bottom bar: Input toolbar is a slim single-row chip strip (⚡ Smart, 🧠 Thinking, effort, 🔍 Web Search, Canvas, Templates) with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.
 - Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap "X more chats" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.
@@ -12814,7 +12846,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "free-credits": "114. SELECTIVE FREE CREDITS: Users can chat with AI without any API key. A \"Selective Free Credits\" section in the sidebar opens a popup with three free platforms — OpenRouter (default model nvidia/nemotron-3-ultra-550b-a55b:free), Groq (default openai/gpt-oss-20b), Gemini (default gemini-2.5-flash) — each with switchable free models. The limit is 20 free messages per day per user, shown as an \"X / 20 left\" counter; when the limit is reached the user must wait until tomorrow or turn free credits off and use their own API keys. No API key is ever asked for, entered, or stored for free credits — requests go through the app's own /api/free-credits server endpoint using the owner's keys. A toggle in the popup, \"Use free credits in main chat\", restricts the MAIN chat to only those 3 free platforms with no key (turning it off restores all platforms and the user's own keys). In free-credits mode auto-memory extraction and auto-titling are skipped, multi-AI is limited to a single platform, and streaming works normally. If a user asks how to use SnoahAI for free or without an API key, explain this feature.",
             "images": "3. IMAGE UPLOAD (📎 Attach button / + button): Upload images for AI to analyze. Supported on ALL platforms that accept the OpenAI-compatible image_url format — including Gemini, OpenRouter, NVIDIA, Groq, Together AI, Mistral AI, Claude, Hugging Face, GitHub Models, Copilot, Google AI Studio, Cohere, DeepInfra, Ollama, Cerebras, SambaNova, Fireworks, xAI, Perplexity, and NanoGPT. Vision availability depends on whether the specific model selected supports image input; if not, the platform will return an error. Tap Attach button or the + button. Multi-image upload supported with preview strip.\n63. IMAGE GENERATION: Type /image <prompt> or include \"generate image\", \"create image\", or \"draw\" in your message to generate an image directly in chat. Supports 9 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.\n68. FULL-SCREEN IMAGE VIEWER: Tap any AI-generated image to open it in a full-screen overlay viewer. Supports pinch-to-zoom (mobile) and scroll-wheel zoom (desktop). Pan the image when zoomed in. Double-tap to reset zoom. Top bar shows zoom +/− controls and a download button. Tap the background or × to close.\n69. IMAGE MODEL DISPLAY: AI-generated image cards now show both the provider name and the exact model used (e.g. \"Pollinations AI · flux-realism\", \"Gemini Imagen · imagen-3.0-generate-002\"), so you always know which model generated which image.\n105. OCR FOR ATTACHED IMAGES: Settings → App tab includes OCR toggle. When ON, image uploads are processed with free on-device OCR (Tesseract.js) and extracted text is attached as context automatically. The OCR worker is auto-reset on failure so subsequent image uploads can retry without needing a page reload. PDF files are blocked from the Personal Library with a helpful toast message since they cannot be read as plain text.",
             "integrations": "112. GITHUB INTEGRATION: Secure OAuth-based GitHub integration for repository operations. Configure in Settings → API → GitHub Integration with Personal Access Token. Features: create issues, fetch repository data, code review workflows, connection testing. Uses secure token-based authentication via /api/github proxy.\n113. SLACK INTEGRATION: Secure OAuth-based Slack integration for team communication. Configure in Settings → API → Slack Integration with Bot Token. Features: send messages to channels, fetch channel list, team communication, connection testing. Uses secure token-based authentication via /api/slack proxy.",
-            "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: App name \"SnoahAI\" (left), model badge (center), four icon buttons on the right: Voice Mode (🎤), Temp Chat (clock 🕐), Search (🔍), New Chat (+). Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Input toolbar is a slim single-row chip strip (⚡ Smart, 🧠 Thinking, effort, 🔍 Web Search, Canvas, Templates) with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (25 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face/OpenAI DALL-E 3/Ideogram/Stability AI/Leonardo AI with multi-key pools), Video Generation (fal.ai/Runway/Kling/Gemini Omni Flash/Luma with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
+            "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: app name \"SnoahAI\" centred, model badge under it, hamburger menu and Voice Mode (mic) on the left, Temp Chat (clock), Search and New Chat (+) on the right. Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Input toolbar is a slim single-row chip strip (⚡ Smart, 🧠 Thinking, effort, 🔍 Web Search, Canvas, Templates) with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (25 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face/OpenAI DALL-E 3/Ideogram/Stability AI/Leonardo AI with multi-key pools), Video Generation (fal.ai/Runway/Kling/Gemini Omni Flash/Luma with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
             "library": "26.1. PERSONAL LIBRARY (LOCAL RAG): Preferences → Saved Items → Library. Users can upload text-based files/notes into a per-chat-project local library. Relevant snippets from this library are injected into AI context automatically before responses.",
             "limits": "LIMITATIONS:\n- AI training has a cutoff date and cannot access real-time info by default\n- For today's date, current news, live data: enable Web Search (🔍) — works on ALL platforms. Gemini uses native Google Search grounding; all other platforms receive search results injected as context via your chosen Web Search Platform (Tavily/Brave/Serper/Custom/Gemini fallback).\n- All data is stored locally on the device — no cloud sync between devices",
             "memory": "48. AUTO MEMORY: Settings → Auto Memory toggle. When enabled, SnoahAI automatically extracts and saves important facts about the user from each conversation (name, profession, goals, preferences, ongoing projects, relationships, constraints, etc.) into a local memory bank. The memory extractor uses deduplication — it will never save the same fact twice. Memory is injected as context into every future chat so the AI can give more personalized, context-aware responses. Uses Gemini for extraction if a Gemini key is available; otherwise uses the currently active AI platform. Memory can be viewed and cleared in Settings → Auto Memory. Additionally, any AI can save manual memories when the user asks — it outputs [MEMORY: facts] which is parsed and saved automatically.\n80. MANUAL MEMORY SAVES: Any AI platform can save facts to memory. When the user says \"save this to memory\" or \"remember this\", the AI includes [MEMORY: fact1. fact2.] in its response. The app parses these tags, saves the facts to the memory bank, and removes the tags from displayed text. Auto Memory extraction also now works with all platforms — uses Gemini if available, otherwise uses the currently active platform.",
@@ -13388,10 +13420,53 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         // Free browser voice (Web Speech API) for listening and speaking.
         // The AI reply itself comes from the user's configured chat platform/key
         // via the normal submitMessage flow — no separate paid voice service.
+        // v4.21: the overlay is light and clean (no emojis anywhere) and the
+        // voice history is scoped per chat, so a new chat starts empty.
         let v420VoiceActive = false;
         let v420VoiceSR = null;
         let v420VoiceListening = false;
         let v420VoiceBusy = false;
+        let v420VoiceMuted = false;
+        let v420VoiceHistories = null; // lazy map: chatId -> [{role, text}]
+        // Strip emojis from voice text (AI replies can contain them).
+        function v420StripEmoji(s) {
+            return String(s || '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{1F1E6}-\u{1F1FF}]/gu, '');
+        }
+        // Clean voice text for display and speech: drop markdown + emojis.
+        function v420CleanVoiceText(s) {
+            let t = String(s || '');
+            t = t.replace(/```[\s\S]*?```/g, ' ');
+            t = t.replace(/`([^`]*)`/g, '$1');
+            t = t.replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1');
+            t = t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+            t = t.replace(/\*\*/g, '').replace(/__/g, '');
+            t = t.replace(/^#{1,6}\s+/gm, '');
+            t = t.replace(/<[^>]+>/g, ' ');
+            t = v420StripEmoji(t);
+            t = t.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+            return t;
+        }
+        function v420VoiceLoadHistories() {
+            if (v420VoiceHistories) return v420VoiceHistories;
+            try { v420VoiceHistories = JSON.parse(localStorage.getItem('snoah_voice_histories') || '{}') || {}; } catch (e) { v420VoiceHistories = {}; }
+            return v420VoiceHistories;
+        }
+        function v420VoiceSaveHistories() {
+            if (!v420VoiceHistories) return;
+            if (typeof isTempChat !== 'undefined' && isTempChat) return; // temp chats are not saved
+            try {
+                const ids = Object.keys(v420VoiceHistories);
+                if (ids.length > 20) { const keep = ids.slice(-20); const pruned = {}; keep.forEach(function (id) { pruned[id] = v420VoiceHistories[id]; }); v420VoiceHistories = pruned; }
+                localStorage.setItem('snoah_voice_histories', JSON.stringify(v420VoiceHistories));
+            } catch (e) {}
+        }
+        function v420VoiceChatKey() { return (typeof currentChatId !== 'undefined' && currentChatId) ? String(currentChatId) : 'welcome'; }
+        function v420VoiceGetHistory() {
+            const all = v420VoiceLoadHistories();
+            const key = v420VoiceChatKey();
+            if (!all[key]) all[key] = [];
+            return all[key];
+        }
         function v420PreferredVoice() {
             if (!('speechSynthesis' in window)) return null;
             const voices = window.speechSynthesis.getVoices() || [];
@@ -13403,25 +13478,50 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             return getBestVoice();
         }
         function v420VoiceSetStatus(s) { const el = document.getElementById('v420-voice-status'); if (el) el.textContent = s; }
-        function v420VoiceAddTranscript(role, text) {
+        const V420_WAVE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="shrink-0 mt-0.5 text-[#8C897D]"><line x1="3" y1="10" x2="3" y2="14"/><line x1="7.5" y1="7" x2="7.5" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16.5" y1="7" x2="16.5" y2="17"/><line x1="21" y1="10" x2="21" y2="14"/></svg>';
+        function v420VoiceRenderTurn(role, text) {
             const tr = document.getElementById('v420-voice-transcript');
             if (!tr) return;
             const div = document.createElement('div');
-            div.className = role === 'you' ? 'flex justify-end' : 'flex justify-start';
-            div.innerHTML = '<div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-[14px] leading-relaxed ' + (role === 'you' ? 'bg-[#D25D38] text-white rounded-br-md' : 'bg-white/10 text-white rounded-bl-md') + '">' + escapeHTML(String(text || '')).slice(0, 2000) + '</div>';
+            if (role === 'you') {
+                div.className = 'flex justify-end';
+                div.innerHTML = '<div class="max-w-[85%] px-4 py-2.5 rounded-2xl bg-[#E8EDF3] text-[#2C2B29] text-[15px] leading-relaxed">' + escapeHTML(String(text || '')).slice(0, 2000) + '</div>';
+            } else {
+                div.className = 'flex items-start gap-2.5';
+                div.innerHTML = V420_WAVE_SVG + '<div class="flex-1 text-[15px] leading-relaxed text-[#2C2B29]">' + escapeHTML(String(text || '')).slice(0, 2000) + '</div>';
+            }
             tr.appendChild(div);
             tr.scrollTop = tr.scrollHeight;
+        }
+        // Render this chat's own voice history (empty for a new chat, seeded
+        // with just the welcome line). Never shows another chat's turns.
+        function v420VoiceRenderHistory() {
+            const tr = document.getElementById('v420-voice-transcript');
+            if (!tr) return;
+            tr.innerHTML = '';
+            const hist = v420VoiceGetHistory();
+            if (!hist.length) {
+                hist.push({ role: 'ai', text: "Hi, I'm SnoahAI. Tap the mic and talk to me — I'll answer with your configured chat AI, out loud." });
+                v420VoiceSaveHistories();
+            }
+            hist.forEach(function (m) { v420VoiceRenderTurn(m.role, m.text); });
+            tr.scrollTop = tr.scrollHeight;
+        }
+        function v420VoiceAddTranscript(role, text) {
+            const clean = v420CleanVoiceText(text).slice(0, 2000);
+            if (!clean) return;
+            const hist = v420VoiceGetHistory();
+            hist.push({ role: role, text: clean });
+            if (hist.length > 40) hist.splice(0, hist.length - 40);
+            v420VoiceSaveHistories();
+            v420VoiceRenderTurn(role, clean);
         }
         window.openVoiceConversation = function() {
             const modal = document.getElementById('v420-voice-modal');
             if (!modal) return;
             modal.classList.remove('hidden');
             v420VoiceActive = true;
-            const tr = document.getElementById('v420-voice-transcript');
-            if (tr && !tr.dataset.welcomed) {
-                tr.dataset.welcomed = '1';
-                v420VoiceAddTranscript('ai', "Hi, I'm SnoahAI. Tap the mic and talk to me — I'll answer with your configured chat AI, out loud.");
-            }
+            v420VoiceRenderHistory(); // this chat's own voice turns (empty for a new chat)
             v420VoiceSetStatus('Listening…');
             v420VoiceListen();
         };
@@ -13438,11 +13538,16 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             if (v420VoiceListening) { v420VoiceStopListening(); v420VoiceSetStatus('Paused — tap the mic to talk.'); }
             else { try { window.speechSynthesis.cancel(); } catch (e) {} v420VoiceSetStatus('Listening…'); v420VoiceListen(); }
         };
+        function v420VoiceMicListening(on) {
+            const mic = document.getElementById('v420-voice-mic');
+            if (!mic) return;
+            if (on) { mic.style.boxShadow = '0 0 0 5px rgba(210,93,56,0.22), 0 12px 28px rgba(0,0,0,0.14)'; mic.style.color = '#D25D38'; }
+            else { mic.style.boxShadow = ''; mic.style.color = ''; }
+        }
         function v420VoiceStopListening() {
             v420VoiceListening = false;
             if (v420VoiceSR) { try { v420VoiceSR.stop(); } catch (e) {} v420VoiceSR = null; }
-            const mic = document.getElementById('v420-voice-mic');
-            if (mic) mic.style.background = '#D25D38';
+            v420VoiceMicListening(false);
         }
         function v420VoiceListen() {
             if (!v420VoiceActive || v420VoiceBusy) return;
@@ -13461,8 +13566,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             let finalText = '';
             sr.onstart = function () {
                 v420VoiceListening = true;
-                const mic = document.getElementById('v420-voice-mic');
-                if (mic) mic.style.background = '#22C55E';
+                v420VoiceMicListening(true);
             };
             sr.onresult = function (e) {
                 let interim = '';
@@ -13474,8 +13578,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             };
             sr.onend = function () {
                 v420VoiceListening = false;
-                const mic = document.getElementById('v420-voice-mic');
-                if (mic) mic.style.background = '#D25D38';
+                v420VoiceMicListening(false);
                 v420VoiceSR = null;
                 if (!v420VoiceActive || v420VoiceBusy) return;
                 const t = finalText.trim();
@@ -13493,8 +13596,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         // Speak the AI reply with the free browser voice (preference voice + speed).
         function v420SpeakReply(text) {
             return new Promise(function (resolve) {
+                if (v420VoiceMuted) { resolve(); return; }
                 if (!('speechSynthesis' in window)) { resolve(); return; }
-                const clean = String(text || '').replace(/<[^>]+>/g, ' ').replace(/```[\s\S]*?```/g, ' ').replace(/\*\*/g, '').replace(/\*/g, '').replace(/#{1,6}\s?/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim().slice(0, 1500);
+                const clean = v420CleanVoiceText(text).slice(0, 1500);
                 if (!clean) { resolve(); return; }
                 try { window.speechSynthesis.cancel(); } catch (e) {}
                 const u = new SpeechSynthesisUtterance(clean);
@@ -13547,6 +13651,31 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             if (!t) return;
             if (inp) inp.value = '';
             v420VoiceSend(t);
+        };
+        // v4.21: bottom controls — "+" shows/hides the type-instead row.
+        window.v420VoiceToggleType = function() {
+            const row = document.getElementById('v420-voice-type-row');
+            if (!row) return;
+            const show = row.classList.contains('hidden');
+            row.classList.toggle('hidden', !show);
+            if (show) { const inp = document.getElementById('v420-voice-text'); if (inp) inp.focus(); }
+        };
+        // v4.21: speaker button mutes/unmutes the AI's spoken replies.
+        window.v420VoiceToggleMute = function() {
+            v420VoiceMuted = !v420VoiceMuted;
+            const on = document.getElementById('v420-voice-speaker-on');
+            const off = document.getElementById('v420-voice-speaker-off');
+            const btn = document.getElementById('v420-voice-speaker');
+            if (on) on.classList.toggle('hidden', v420VoiceMuted);
+            if (off) off.classList.toggle('hidden', !v420VoiceMuted);
+            if (btn) btn.title = v420VoiceMuted ? 'Unmute voice replies' : 'Mute voice replies';
+            if (v420VoiceMuted) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        };
+        // v4.21: gear opens Voice & Media preferences (voice session ends;
+        // the per-chat history is saved, so reopening continues it).
+        window.v420VoiceOpenSettings = function() {
+            closeVoiceConversation();
+            if (typeof openPreferencesModal === 'function') openPreferencesModal();
         };
 
         // v4.14: shared, richer image-generating loading card (spinner + a
