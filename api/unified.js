@@ -358,8 +358,9 @@ async function handleVideoProvider(provider, req, res, apiKey, apiSecret) {
       return res.status(200).json({ taskId: d.id });
     }
     if (provider === 'fal') {
-      // v4.18: fal.ai — free to start ($10 signup credits + free MiniMax H3 Max
-      // runs). Queue API: submit → poll status → fetch result. Auth is the
+      // v4.19: fal.ai — pay-per-use (free credits work only on fal.ai's own
+      // website, not through the API). Queue API: submit → poll status →
+      // fetch result. Auth is the
       // literal word "Key" (NOT Bearer); the key is "<key_id>:<key_secret>".
       const FAL_MODELS = {
         'minimax-h3-max': 'minimax/h3-max/text-to-video',
