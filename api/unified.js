@@ -2,7 +2,7 @@
 // Consolidates multiple OpenAI-compatible API providers into a single endpoint
 // Providers: NVIDIA, xAI, HuggingFace, DeepInfra, Cohere, NanoGPT, DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen
 // Image Generation: NVIDIA NIM, OpenAI DALL-E 3, Ideogram, Stability AI, Leonardo AI via ?provider=<id>&type=image
-// Video Generation (async start/status/ping): Runway, Kling, Luma via ?provider=<id>&type=video&action=start|status|ping
+// Video Generation (async start/status/ping): Runway, Kling, Luma, fal.ai via ?provider=<id>&type=video&action=start|status|ping
 // Usage: /api/unified?provider=nvidia|xai|huggingface|deepinfra|cohere|nanogpt|deepseek|kimi|glm|qwen[&type=image|video]
 
 export default async function handler(req, res) {
@@ -141,9 +141,9 @@ export default async function handler(req, res) {
   }
 
   if (type === 'video') {
-    const VIDEO_PROVIDERS = ['runway', 'kling', 'luma'];
+    const VIDEO_PROVIDERS = ['runway', 'kling', 'luma', 'fal'];
     if (!VIDEO_PROVIDERS.includes(provider)) {
-      return res.status(400).json({ error: `Video generation not supported for ${provider}. Supported: ${VIDEO_PROVIDERS.join(', ')} (Veo runs direct from the client on the Gemini key).` });
+      return res.status(400).json({ error: `Video generation not supported for ${provider}. Supported: ${VIDEO_PROVIDERS.join(', ')} (Gemini Omni Flash runs direct from the client on the Gemini key).` });
     }
     return handleVideoProvider(provider, req, res, apiKey, req.headers['x-api-secret']);
   }
@@ -356,6 +356,67 @@ async function handleVideoProvider(provider, req, res, apiKey, apiSecret) {
       if (!r.ok) return res.status(r.status).json({ error: d.detail || d.message || 'Luma error' });
       if (!d.id) return res.status(502).json({ error: 'Luma did not return a generation id' });
       return res.status(200).json({ taskId: d.id });
+    }
+    if (provider === 'fal') {
+      // v4.18: fal.ai — free to start ($10 signup credits + free MiniMax H3 Max
+      // runs). Queue API: submit → poll status → fetch result. Auth is the
+      // literal word "Key" (NOT Bearer); the key is "<key_id>:<key_secret>".
+      const FAL_MODELS = {
+        'minimax-h3-max': 'minimax/h3-max/text-to-video',
+        'kling-1.6': 'fal-ai/kling-video/v1.6/standard/text-to-video',
+        'hunyuan': 'fal-ai/hunyuan-video',
+        'ltx': 'fal-ai/ltx-video',
+        'seedance-1.5-pro': 'fal-ai/bytedance/seedance/v1.5/pro/text-to-video'
+      };
+      const modelKey = FAL_MODELS[body.model] ? body.model : 'minimax-h3-max';
+      const endpoint = FAL_MODELS[modelKey];
+      const headers = { 'Content-Type': 'application/json', 'Authorization': 'Key ' + apiKey };
+      const qbase = 'https://queue.fal.run/' + endpoint;
+      if (action === 'ping') {
+        // Auth-only check: a made-up request id → 404 means the key is accepted,
+        // 401/403 means it is not. Never starts (or charges for) a render.
+        const r = await fetch(qbase + '/requests/00000000-0000-0000-0000-000000000000/status', { headers });
+        return res.status(200).json({ ok: r.status !== 401 && r.status !== 403, status: r.status });
+      }
+      if (action === 'status') {
+        const id = req.query.id;
+        if (!id) return res.status(400).json({ error: 'Missing request id' });
+        const r = await fetch(qbase + '/requests/' + encodeURIComponent(id) + '/status', { headers });
+        const d = await r.json().catch(() => ({}));
+        const st = String(d.status || '').toUpperCase();
+        if (r.status === 202 || st === 'IN_QUEUE' || st === 'IN_PROGRESS') {
+          return res.status(200).json({ status: st || 'IN_PROGRESS' });
+        }
+        if (!r.ok) return res.status(r.status).json({ error: d.detail || d.message || d.error || 'fal.ai status error' });
+        if (st === 'FAILED' || st === 'CANCELLED' || d.error) {
+          const msg = (d.error && (d.error.message || d.error)) || d.detail || 'fal.ai generation failed';
+          return res.status(502).json({ error: msg });
+        }
+        // 200 + COMPLETED: fetch the result to get the video URL. (COMPLETED
+        // alone does not prove success — the result may still carry an error.)
+        const rr = await fetch(qbase + '/requests/' + encodeURIComponent(id), { headers });
+        const rd = await rr.json().catch(() => ({}));
+        if (!rr.ok) return res.status(rr.status).json({ error: rd.detail || rd.message || rd.error || 'fal.ai result error' });
+        if (rd.error) return res.status(502).json({ error: (rd.error.message || rd.error) || 'fal.ai generation failed' });
+        const vid = (rd && rd.video) || (rd && rd.data && rd.data.video) || (rd && rd.output && rd.output.video) || null;
+        const url = vid ? (typeof vid === 'string' ? vid : vid.url) : null;
+        if (!url) return res.status(502).json({ error: 'fal.ai did not return a video URL' });
+        return res.status(200).json({ status: 'COMPLETED', url });
+      }
+      const prompt = String(body.prompt || '').trim();
+      if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+      // Hunyuan does not support 1:1 — fall back to 16:9 for it.
+      let aspect = ['16:9', '9:16', '1:1'].includes(body.aspect_ratio) ? body.aspect_ratio : '16:9';
+      if (modelKey === 'hunyuan' && aspect === '1:1') aspect = '16:9';
+      const dur = [5, 10].includes(parseInt(body.duration, 10)) ? String(parseInt(body.duration, 10)) : '5';
+      const input = { prompt, aspect_ratio: aspect };
+      if (modelKey === 'kling-1.6' || modelKey === 'minimax-h3-max' || modelKey === 'seedance-1.5-pro') input.duration = dur;
+      if (modelKey === 'kling-1.6') input.cfg_scale = 0.5;
+      const r = await fetch(qbase, { method: 'POST', headers, body: JSON.stringify(input) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: d.detail || d.message || (d.error && d.error.message) || d.error || 'fal.ai error' });
+      if (!d.request_id) return res.status(502).json({ error: 'fal.ai did not return a request id' });
+      return res.status(200).json({ taskId: d.request_id });
     }
     return res.status(400).json({ error: 'Unknown video provider: ' + provider });
   } catch (e) {
