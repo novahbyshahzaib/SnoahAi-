@@ -2,8 +2,8 @@
 // Consolidates multiple OpenAI-compatible API providers into a single endpoint
 // Providers: NVIDIA, xAI, HuggingFace, DeepInfra, Cohere, NanoGPT, DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen
 // Image Generation: NVIDIA NIM, OpenAI DALL-E 3, Ideogram, Stability AI, Leonardo AI via ?provider=<id>&type=image
-// Video Generation (async start/status/ping): Runway, Kling, Luma, fal.ai, CogVideoX, Pollinations via ?provider=<id>&type=video&action=start|status|ping
-// v4.20: CogVideoX-Flash is FREE on Zhipu's pricing table (uses the Zhipu GLM key); Pollinations video (seedance/wan) is FREE via gen.pollinations.ai (no key needed). Neither has been tested with a real key yet — labelled free per the providers' pricing.
+// Video Generation (async start/status/ping): Runway, Kling, Luma, fal.ai, CogVideoX, Pollinations, Magic Hour via ?provider=<id>&type=video&action=start|status|ping
+// v4.22: Magic Hour is the free video platform (free credits on signup, no card; LTX 2.5 / Wan 2.2 / MiniMax H3 at 480p). Pollinations video is PAID-ONLY (all models paid_only, priced in Pollen) — the v4.20 FREE label was wrong. CogVideoX needs a Zhipu account (may not be available in India). Magic Hour is labelled free per its own pricing; not yet tested with a real key.
 // Usage: /api/unified?provider=nvidia|xai|huggingface|deepinfra|cohere|nanogpt|deepseek|kimi|glm|qwen[&type=image|video]
 
 export default async function handler(req, res) {
@@ -21,8 +21,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Missing provider parameter. Use ?provider=nvidia|xai|huggingface|deepinfra|cohere|nanogpt[&type=image]' });
   }
 
-  if (!apiKey && !(type === 'video' && provider === 'pollinations')) {
-    // v4.20: Pollinations video is free and needs no key — let it through without one.
+  if (!apiKey) {
     return res.status(401).json({ error: 'Missing API key. Add your API key in SnoahAI Settings.' });
   }
 
@@ -143,13 +142,9 @@ export default async function handler(req, res) {
   }
 
   if (type === 'video') {
-    const VIDEO_PROVIDERS = ['runway', 'kling', 'luma', 'fal', 'cogvideox', 'pollinations'];
+    const VIDEO_PROVIDERS = ['runway', 'kling', 'luma', 'fal', 'cogvideox', 'pollinations', 'magichour'];
     if (!VIDEO_PROVIDERS.includes(provider)) {
       return res.status(400).json({ error: `Video generation not supported for ${provider}. Supported: ${VIDEO_PROVIDERS.join(', ')} (Gemini Omni Flash runs direct from the client on the Gemini key).` });
-    }
-    // v4.20: Pollinations video is free and needs no key — allow the call through without one.
-    if (provider === 'pollinations' && !apiKey) {
-      return handleVideoProvider(provider, req, res, '', req.headers['x-api-secret']);
     }
     return handleVideoProvider(provider, req, res, apiKey, req.headers['x-api-secret']);
   }
@@ -438,9 +433,10 @@ async function handleVideoProvider(provider, req, res, apiKey, apiSecret) {
       return res.status(200).json({ taskId: d.request_id });
     }
     if (provider === 'cogvideox') {
-      // v4.20: Zhipu BigModel CogVideoX. cogvideox-flash is FREE on Zhipu's
-      // official pricing table (standing free pricing, no card); cogvideox is
-      // CogVideoX-3 (paid, ~¥1/video). Same Zhipu GLM key as the chat
+      // v4.22: Zhipu BigModel CogVideoX. cogvideox-flash is free on Zhipu's
+      // pricing table, but it needs a Zhipu account — signup/login may not
+      // work in India, so it is no longer the default free option. cogvideox
+      // is CogVideoX-3 (paid, ~¥1/video). Same Zhipu GLM key as the chat
       // platform — no extra key. Async: POST generations → GET generations/{id}.
       // Response: { id, task_status: 'SUCCESS'|'FAIL'|'PROCESSING',
       // video_result: [{ url, cover_image_url }] }. image_url does image-to-video
@@ -482,35 +478,178 @@ async function handleVideoProvider(provider, req, res, apiKey, apiSecret) {
       if (!taskId) return res.status(502).json({ error: 'CogVideoX did not return a generation id' });
       return res.status(200).json({ taskId });
     }
-    if (provider === 'pollinations') {
-      // v4.20: Pollinations video — FREE models (seedance, wan, grok-video)
-      // via gen.pollinations.ai/video. No key needed; a Pollinations key (from
-      // Settings → Image Generation) is used when set, for higher limits. The
-      // video URL itself triggers generation when the <video> element loads
-      // it, so start just builds the URL and status returns it as ready.
-      // NOT yet tested with a real key — labelled free per Pollinations.
-      const POLL_MODELS = ['seedance', 'wan', 'grok-video'];
-      const modelKey = POLL_MODELS.includes(body.model) ? body.model : 'seedance';
-      const pollKey = (apiKey || '').trim();
+    if (provider === 'magichour') {
+      // v4.22: Magic Hour — the free video platform. Free credits on signup,
+      // no card (magichour.ai/developer). Free-tier models at 480p: LTX 2.5,
+      // Wan 2.2, MiniMax H3 (Kling 3.0 and Seedance 1.5 need a paid plan).
+      // Text-to-video: POST /v1/text-to-video {end_seconds, style:{prompt},
+      // aspect_ratio, model, resolution, audio, name} -> {id}. Image-to-video:
+      // POST /v1/image-to-video {assets:{image_file_path}, end_seconds,
+      // style:{prompt}, model, resolution, audio} -> {id}. The image must be
+      // uploaded first via POST /v1/files/upload-urls, then PUT to the
+      // returned upload_url. Status: GET /v1/video-projects/{id} ->
+      // {status: queued|rendering|complete|error|canceled, downloads:[{url}]}.
+      // Auth is Bearer. Labelled free per Magic Hour's own pricing; not yet
+      // tested with a real key.
+      const MH_MODELS = ['ltx-2.5', 'wan-2.2', 'minimax-h3'];
+      const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
+      const mhBase = 'https://api.magichour.ai/v1';
       if (action === 'ping') {
-        const r = await fetch('https://gen.pollinations.ai/video/models');
-        return res.status(200).json({ ok: r.status === 200, status: r.status });
+        // Auth-only check: a made-up id -> 404 means the key is accepted,
+        // 401/403 means it is not. Never starts (or charges for) a render.
+        const r = await fetch(mhBase + '/video-projects/00000000-0000-0000-0000-000000000000', { headers });
+        return res.status(200).json({ ok: r.status !== 401 && r.status !== 403, status: r.status });
       }
+      if (action === 'status') {
+        const id = req.query.id;
+        if (!id) return res.status(400).json({ error: 'Missing project id' });
+        const r = await fetch(mhBase + '/video-projects/' + encodeURIComponent(id), { headers });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: (d && (d.message || d.error)) || 'Magic Hour status error' });
+        const st = String(d.status || '').toLowerCase();
+        if (st === 'error' || st === 'failed' || st === 'canceled' || st === 'cancelled') {
+          return res.status(502).json({ error: (d && (d.message || d.error)) || 'Magic Hour generation failed' });
+        }
+        if (st === 'complete' || st === 'completed' || st === 'success') {
+          const dl = Array.isArray(d.downloads) ? d.downloads : [];
+          const url = (dl.length && (dl[0].url || dl[0])) || (d.download && (d.download.url || d.download)) || null;
+          if (!url || typeof url !== 'string') return res.status(502).json({ error: 'Magic Hour did not return a video URL' });
+          return res.status(200).json({ status: 'COMPLETED', url });
+        }
+        return res.status(200).json({ status: st || 'rendering' });
+      }
+      const prompt = String(body.prompt || '').trim();
+      if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+      const model = MH_MODELS.includes(body.model) ? body.model : 'ltx-2.5';
+      // Free tier is 480p, audio off. Wan 2.2 is 5s; LTX 2.5 / MiniMax H3 take 5 or 10.
+      const dur = model === 'wan-2.2' ? 5 : ([5, 10].includes(parseInt(body.duration, 10)) ? parseInt(body.duration, 10) : 5);
+      const aspect = ['16:9', '9:16', '1:1'].includes(body.aspect_ratio) ? body.aspect_ratio : '16:9';
+      if (body.image) {
+        // Image-to-video: Wan 2.2 is the documented image-to-video model.
+        // Upload the image to Magic Hour storage first, then create the job.
+        let bytes, ext, mime;
+        const img = String(body.image);
+        if (img.indexOf('data:') === 0) {
+          const m = /^data:([^;,]+)?(;base64)?,([\s\S]*)$/.exec(img);
+          if (!m) return res.status(400).json({ error: 'Magic Hour could not read the image' });
+          mime = m[1] || 'image/png';
+          ext = (mime.split('/')[1] || 'png').replace(/[^a-z0-9]/gi, '') || 'png';
+          if (ext === 'jpeg') ext = 'jpg';
+          bytes = Buffer.from(m[3] || '', 'base64');
+        } else {
+          const ir = await fetch(img);
+          if (!ir.ok) return res.status(502).json({ error: 'Magic Hour could not download the image to animate' });
+          mime = (ir.headers.get('content-type') || 'image/png').split(';')[0].trim();
+          ext = (mime.split('/')[1] || 'png').replace(/[^a-z0-9]/gi, '') || 'png';
+          if (ext === 'jpeg') ext = 'jpg';
+          bytes = Buffer.from(await ir.arrayBuffer());
+        }
+        if (!bytes || !bytes.length) return res.status(400).json({ error: 'Magic Hour could not read the image' });
+        const up = await fetch(mhBase + '/files/upload-urls', { method: 'POST', headers, body: JSON.stringify({ items: [{ type: 'image', extension: ext }] }) });
+        const upData = await up.json().catch(() => ({}));
+        const item = upData && Array.isArray(upData.items) ? upData.items[0] : null;
+        if (!up.ok || !item || !item.upload_url || !item.file_path) {
+          return res.status(up.status || 502).json({ error: (upData && (upData.message || upData.error)) || 'Magic Hour did not return an image upload URL' });
+        }
+        const put = await fetch(item.upload_url, { method: 'PUT', headers: { 'Content-Type': mime }, body: bytes });
+        if (!put.ok) return res.status(502).json({ error: 'Magic Hour image upload failed (HTTP ' + put.status + ')' });
+        const r = await fetch(mhBase + '/image-to-video', {
+          method: 'POST', headers,
+          body: JSON.stringify({ assets: { image_file_path: item.file_path }, end_seconds: 5, style: { prompt }, model: 'wan-2.2', resolution: '480p', audio: false, name: 'SnoahAI image-to-video' })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return res.status(r.status).json({ error: (d && (d.message || d.error)) || 'Magic Hour image-to-video error' });
+        if (!d.id) return res.status(502).json({ error: 'Magic Hour did not return a project id' });
+        return res.status(200).json({ taskId: d.id });
+      }
+      const r = await fetch(mhBase + '/text-to-video', {
+        method: 'POST', headers,
+        body: JSON.stringify({ end_seconds: dur, style: { prompt }, aspect_ratio: aspect, model, resolution: '480p', audio: false, name: 'SnoahAI video' })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return res.status(r.status).json({ error: (d && (d.message || d.error)) || 'Magic Hour error' });
+      if (!d.id) return res.status(502).json({ error: 'Magic Hour did not return a project id' });
+      return res.status(200).json({ taskId: d.id });
+    }
+    if (provider === 'pollinations') {
+      // v4.22: Pollinations video is PAID-ONLY. Every video model is
+      // paid_only, priced in Pollen credits — the v4.20 FREE label was
+      // wrong (a "free" video URL just 400s). Correct model names are the
+      // full ids from GET /video/models, e.g. bytedance/seedance-2.5.
+      // The video URL itself triggers generation when loaded, so start
+      // validates the model against the live list and probes the URL
+      // (ranged GET) before ever calling it ready — a failed generation
+      // is returned as an error, never as a "COMPLETED" video card.
+      const POLL_MODELS = ['bytedance/seedance-2.5', 'alibaba/wan-2.6', 'minimax/minimax-h3-max'];
+      // v4.22: an unknown model id (e.g. the old v4.20 'seedance') is a clear
+      // 400, not a silent fallback — the old name 400s at generation time
+      // and used to surface as a broken video card.
+      const requestedModel = body.model;
+      if (requestedModel && POLL_MODELS.indexOf(requestedModel) === -1) {
+        return res.status(400).json({ error: 'Pollinations does not offer the model "' + requestedModel + '". Pick a model from Settings → Video.' });
+      }
+      const modelKey = requestedModel || 'bytedance/seedance-2.5';
+      const pollKey = (apiKey || '').trim();
       const buildUrl = (prompt, image) => {
         let url = 'https://gen.pollinations.ai/video/' + encodeURIComponent(prompt) + '?model=' + encodeURIComponent(modelKey) + '&duration=' + ([5, 10].includes(parseInt(body.duration, 10)) ? parseInt(body.duration, 10) : 5) + '&aspectRatio=' + encodeURIComponent(body.aspect_ratio || '16:9') + '&nologo=true';
         if (image) url += '&image=' + encodeURIComponent(image);
         if (pollKey) url += '&key=' + encodeURIComponent(pollKey);
         return url;
       };
+      // Probe a built video URL: 2xx + video content means a real video is
+      // served; 4xx/5xx means generation failed (surface the provider
+      // error); a timeout / 202 means it is still rendering.
+      async function probePollinationsUrl(url) {
+        const ctrl = new AbortController();
+        const to = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000);
+        try {
+          const r = await fetch(url, { method: 'GET', headers: { Range: 'bytes=0-0' }, signal: ctrl.signal });
+          try { if (r.body) await r.body.cancel(); } catch (e) {}
+          if (r.status === 202) return { ready: false, pending: true };
+          if (r.status === 402) return { ready: false, error: 'Pollinations Video needs Pollen credits — buy Pollen credit at pollinations.ai, then try again.' };
+          if (r.status === 401 || r.status === 403) return { ready: false, error: 'Pollinations key rejected — check the key in Settings → Video.' };
+          if (r.status === 400) return { ready: false, error: 'Pollinations rejected this video — the model or prompt may be invalid, or the account has no Pollen credit.' };
+          if (r.status >= 400) return { ready: false, error: 'Pollinations Video failed (HTTP ' + r.status + ').' };
+          const ct = (r.headers.get('content-type') || '').toLowerCase();
+          if (ct && ct.indexOf('application/json') !== -1) return { ready: false, error: 'Pollinations Video failed — the provider did not return a video.' };
+          return { ready: true };
+        } catch (e) {
+          return { ready: false, pending: true };
+        } finally { clearTimeout(to); }
+      }
+      if (action === 'ping') {
+        const r = await fetch('https://gen.pollinations.ai/video/models');
+        return res.status(200).json({ ok: r.status === 200, status: r.status });
+      }
       if (action === 'status') {
-        // The task id IS the video URL (built at start). Hand it back as ready.
+        // The task id IS the video URL (built at start). Only call it
+        // ready once the URL actually serves video.
         const url = req.query.id;
         if (!url) return res.status(400).json({ error: 'Missing video url' });
+        const probe = await probePollinationsUrl(url);
+        if (probe.error) return res.status(502).json({ error: probe.error });
+        if (!probe.ready) return res.status(200).json({ status: 'PROCESSING' });
         return res.status(200).json({ status: 'COMPLETED', url });
       }
       const prompt = String(body.prompt || '').trim();
       if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
-      return res.status(200).json({ taskId: buildUrl(prompt, body.image || null) });
+      // Validate the model against the live list so an invalid model
+      // fails here with a clear error instead of a broken video card.
+      try {
+        const mr = await fetch('https://gen.pollinations.ai/video/models');
+        const md = await mr.json().catch(() => null);
+        const list = Array.isArray(md) ? md : (md && Array.isArray(md.models) ? md.models : null);
+        if (list) {
+          const names = list.map(function (m) { return typeof m === 'string' ? m : (m.id || m.name || ''); });
+          if (names.length && names.indexOf(modelKey) === -1) {
+            return res.status(400).json({ error: 'Pollinations does not offer the model "' + modelKey + '". Pick a model from Settings → Video.' });
+          }
+        }
+      } catch (e) { /* list check is best-effort; the URL probe below still guards the card */ }
+      const url = buildUrl(prompt, body.image || null);
+      const probe = await probePollinationsUrl(url);
+      if (probe.error) return res.status(502).json({ error: probe.error });
+      return res.status(200).json({ taskId: url });
     }
     return res.status(400).json({ error: 'Unknown video provider: ' + provider });
   } catch (e) {

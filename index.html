@@ -737,7 +737,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.21</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.22</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -1186,15 +1186,16 @@
                             Video Generation
                             <span class="ml-1.5 px-1.5 py-0.5 bg-[#FEF3C7] text-[#92400E] rounded text-[9px] font-bold border border-[#FDE68A]">NEW</span>
                         </label>
-                        <p class="text-[12px] text-[#737166] mb-3 leading-relaxed">Generate videos directly in chat. Use <code class="bg-[#F2F0E9] px-1 rounded">/video</code> or say "make a video of…" — the AI turns your words into a video and a glowing animated card shows it rendering. Videos take a few minutes to make. <strong>Video is pay-per-use</strong> — buy credit in the provider's dashboard and add your API key here. There is no free video API: free credits from any provider only work on that provider's own website, not through the API.</p>
+                        <p class="text-[12px] text-[#737166] mb-3 leading-relaxed">Generate videos directly in chat. Use <code class="bg-[#F2F0E9] px-1 rounded">/video</code> or say "make a video of…" — the AI turns your words into a video and a glowing animated card shows it rendering. Videos take a few minutes to make. <strong>Magic Hour is FREE</strong> — sign up at <a href="https://magichour.ai/developer" target="_blank" class="underline text-[#D25D38]">magichour.ai/developer</a> (no credit card) and you get free credits for LTX 2.5, Wan 2.2 and MiniMax H3 at 480p. Other video providers are pay-per-use with your own API key.</p>
 
                         <label class="text-[11px] font-semibold text-[#5B5951] mb-1.5 uppercase tracking-wide block">Video Platform</label>
                         <div class="relative mb-4">
                             <select id="settings-video-platform" onchange="switchVideoPlatform(this.value)"
                                 class="w-full px-3 py-2.5 pr-9 rounded-xl border border-[#E5E3DB] bg-white text-[13px] font-semibold text-[#2C2B29] focus:outline-none focus:border-[#D25D38] appearance-none cursor-pointer">
+                                <option value="magichour">Magic Hour — FREE</option>
                                 <option value="runway">Runway Gen-4</option>
-                                <option value="cogvideox">Zhipu CogVideoX — FREE 🎁</option>
-                                <option value="pollinations">Pollinations Video — FREE 🎁</option>
+                                <option value="cogvideox">Zhipu CogVideoX</option>
+                                <option value="pollinations">Pollinations Video (paid)</option>
                                 <option value="fal">fal.ai — Pay-per-use</option>
                                 <option value="kling">Kling</option>
                                 <option value="veo">Gemini Omni Flash (replaces Veo 3)</option>
@@ -1205,8 +1206,26 @@
                             </div>
                         </div>
 
+                        <!-- Magic Hour Section (v4.22: FREE video platform — free credits on signup, no card) -->
+                        <div id="vid-section-magichour">
+                            <p class="text-[11px] font-semibold text-[#5B5951] mb-1 uppercase tracking-wide">Magic Hour Keys <span class="normal-case font-bold text-green-600">— FREE</span></p>
+                            <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">Free credits on signup — no credit card. LTX 2.5, Wan 2.2 and MiniMax H3 at 480p are covered by the free plan (720p/1080p and Kling 3.0 / Seedance 1.5 need a paid plan). Get a key at <a href="https://magichour.ai/developer" target="_blank" class="underline text-[#D25D38]">magichour.ai/developer</a>. Free per Magic Hour's pricing; not yet tested with a real key.</p>
+                            <div id="magichour-video-keys-list" class="space-y-2 mb-2"></div>
+                            <div class="flex gap-2 mb-3">
+                                <input type="password" id="settings-magichour-video-newkey" placeholder="Add Magic Hour API key…"
+                                    class="flex-1 bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20 font-mono">
+                                <button onclick="addMagicHourVideoKey()" class="px-3 py-2 bg-[#D25D38] text-white rounded-xl text-[13px] font-semibold hover:bg-[#B84E2E] transition-colors shrink-0">Add</button>
+                            </div>
+                            <select id="settings-magichour-video-model"
+                                class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20">
+                                <option value="ltx-2.5">LTX 2.5 — fast, free at 480p</option>
+                                <option value="wan-2.2">Wan 2.2 — also powers image-to-video</option>
+                                <option value="minimax-h3">MiniMax H3 — 5s / 10s, free at 480p</option>
+                            </select>
+                        </div>
+
                         <!-- Runway Section -->
-                        <div id="vid-section-runway">
+                        <div id="vid-section-runway" class="hidden">
                             <p class="text-[11px] font-semibold text-[#5B5951] mb-1.5 uppercase tracking-wide">Runway Keys</p>
                             <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">Add multiple keys for auto-rotation. Get a key at <a href="https://runwayml.com" target="_blank" class="underline text-[#D25D38]">runwayml.com</a>.</p>
                             <div id="runway-video-keys-list" class="space-y-2 mb-2"></div>
@@ -1268,26 +1287,33 @@
                             </select>
                         </div>
 
-                        <!-- CogVideoX Section (v4.20: FREE on Zhipu's pricing table — reuses your Zhipu GLM key) -->
+                        <!-- CogVideoX Section (v4.22: needs a Zhipu account — signup/login may not be available in India) -->
                         <div id="vid-section-cogvideox" class="hidden">
-                            <p class="text-[11px] font-semibold text-[#5B5951] mb-1 uppercase tracking-wide">Zhipu CogVideoX <span class="normal-case font-bold text-green-600">— FREE 🎁</span></p>
-                            <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">CogVideoX-Flash is free on Zhipu's pricing table — no card, no trial. It reuses your Zhipu GLM key from Settings → API Keys, so no extra key is needed. Free per Zhipu's pricing; not yet tested with a real key.</p>
+                            <p class="text-[11px] font-semibold text-[#5B5951] mb-1 uppercase tracking-wide">Zhipu CogVideoX</p>
+                            <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">CogVideoX-Flash is free on Zhipu's pricing table. It reuses your Zhipu GLM key from Settings → API Keys, so no extra key is needed. Note: it needs a Zhipu account, and signup/login may not be available in India.</p>
                             <select id="settings-cogvideox-video-model"
                                 class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20">
-                                <option value="cogvideox-flash">CogVideoX-Flash — FREE 🎁</option>
+                                <option value="cogvideox-flash">CogVideoX-Flash</option>
                                 <option value="cogvideox">CogVideoX-3 — paid (~¥1/video)</option>
                             </select>
                         </div>
 
-                        <!-- Pollinations Video Section (v4.20: FREE — no key needed) -->
+                        <!-- Pollinations Video Section (v4.22: PAID-ONLY — all video models are priced in Pollen credits) -->
                         <div id="vid-section-pollinations" class="hidden">
-                            <p class="text-[11px] font-semibold text-[#5B5951] mb-1 uppercase tracking-wide">Pollinations Video <span class="normal-case font-bold text-green-600">— FREE 🎁</span></p>
-                            <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">Free video models — no key needed. Add a Pollinations key in Settings → Image Generation for higher limits. Free per Pollinations; not yet tested with a real key.</p>
+                            <p class="text-[11px] font-semibold text-[#5B5951] mb-1 uppercase tracking-wide">Pollinations Video <span class="normal-case font-normal text-[#A3A095]">— Paid-only</span></p>
+                            <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">Paid-only — every Pollinations video model is priced in Pollen credits; there is no free video model. Add a Pollinations key below, or the request is charged to your account's Pollen balance.</p>
+                            <p class="text-[11px] font-semibold text-[#5B5951] mb-1.5 uppercase tracking-wide">Pollinations Keys</p>
+                            <div id="pollinations-video-keys-list" class="space-y-2 mb-2"></div>
+                            <div class="flex gap-2 mb-3">
+                                <input type="password" id="settings-pollinations-video-newkey" placeholder="Add Pollinations API key…"
+                                    class="flex-1 bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20 font-mono">
+                                <button onclick="addPollinationsVideoKey()" class="px-3 py-2 bg-[#D25D38] text-white rounded-xl text-[13px] font-semibold hover:bg-[#B84E2E] transition-colors shrink-0">Add</button>
+                            </div>
                             <select id="settings-pollinations-video-model"
                                 class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20">
-                                <option value="seedance">Seedance — FREE 🎁 (best quality)</option>
-                                <option value="wan">Wan — FREE 🎁 (image-to-video, with audio)</option>
-                                <option value="grok-video">Grok Video — FREE 🎁</option>
+                                <option value="bytedance/seedance-2.5">Seedance 2.5 — bytedance/seedance-2.5</option>
+                                <option value="alibaba/wan-2.6">Wan 2.6 — alibaba/wan-2.6</option>
+                                <option value="minimax/minimax-h3-max">MiniMax H3 Max — minimax/minimax-h3-max</option>
                             </select>
                         </div>
 
@@ -2194,7 +2220,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.21</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.22</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2954,9 +2980,10 @@
                                     <p class="text-[11px] text-[#A3A095]">Which provider animates a still image</p>
                                 </div>
                                 <select id="pref-i2v-provider" onchange="setI2VProviderPref(this.value)" class="max-w-[150px] bg-white border border-[#E5E3DB] rounded-xl px-2 py-1.5 text-[12px] text-[#2C2B29] focus:outline-none focus:border-[#D25D38] shrink-0">
-                                    <option value="auto">Auto — free first 🎁</option>
-                                    <option value="pollinations">Pollinations — FREE 🎁</option>
-                                    <option value="cogvideox">CogVideoX — FREE 🎁</option>
+                                    <option value="auto">Auto — free first</option>
+                                    <option value="magichour">Magic Hour — FREE</option>
+                                    <option value="pollinations">Pollinations (paid)</option>
+                                    <option value="cogvideox">CogVideoX</option>
                                     <option value="current">Current video platform</option>
                                 </select>
                             </div>
@@ -3080,7 +3107,7 @@
             <div class="absolute inset-0 bg-[#2C2B29]/40 backdrop-blur-sm" onclick="closeAnimateModal()"></div>
             <div class="animate-modal relative bg-[#FAF9F6] rounded-[24px] w-full max-w-md shadow-2xl border border-[#E5E3DB] z-10 overflow-hidden">
                 <div class="flex items-center justify-between px-5 py-4 border-b border-[#EAE8E0]">
-                    <h2 class="font-serif font-semibold text-[17px]">Animate this image 🎬</h2>
+                    <h2 class="font-serif font-semibold text-[17px]">Animate this image</h2>
                     <button onclick="closeAnimateModal()" class="p-1.5 text-[#8C897D] hover:bg-[#EAE8E0] rounded-full transition-colors text-[18px] leading-none">&times;</button>
                 </div>
                 <div class="p-5 space-y-3">
@@ -3236,38 +3263,45 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.21</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.22</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.21</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.22</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Magic Hour — a Real Free Video Maker</strong> — The new default video platform. Sign up at magichour.ai/developer (no credit card) and you get free credits for LTX 2.5, Wan 2.2 and MiniMax H3 at 480p. Add your key in Settings → Video and pick a model.</li>
+                             <li><strong>Honest Pollinations Pricing</strong> — Correction: Pollinations Video is paid-only — every video model is priced in Pollen credits, and the old "free" model names were invalid. It now uses the correct model names (Seedance 2.5, Wan 2.6, MiniMax H3 Max) and shows a clear error instead of a broken video card when generation fails.</li>
+                             <li><strong>CogVideoX Note</strong> — CogVideoX needs a Zhipu account, and signup/login may not be available in India, so it is no longer the default free option.</li>
+                             <li><strong>No Emojis in Video Names</strong> — Video provider names and video screens are now plain text only — no gift or film emojis anywhere in the video UI.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.21 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Voice Conversation, Redesigned</strong> — A clean, light voice screen: white card, your messages in pale blue bubbles, AI replies with a small audio icon, a big round mic button at the bottom, and simple controls (type, speaker, close). No emojis anywhere in the voice screen.</li>
                              <li><strong>Centred App Name</strong> — The SnoahAI name now stays exactly in the centre of the top bar. The voice (mic) button moved to the left, right next to the menu.</li>
                              <li><strong>Voice History Per Chat</strong> — Each chat now has its own voice conversation. A new chat opens with an empty voice screen; going back to an older chat shows that chat's own voice history.</li>
                          </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.20 — Previous Release</h3>
                          <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
-                             <li><strong>Free Video Models 🎁</strong> — Two new video makers marked FREE: CogVideoX-Flash (free on Zhipu's pricing, uses your Zhipu GLM key) and Pollinations Video (Seedance, Wan and Grok — no key needed). Pick them in Settings → Video.</li>
-                             <li><strong>Animate Images 🎬</strong> — Every image now has an Animate button: turn a still image into a short video. You can also just type "animate this image" in chat.</li>
-                             <li><strong>Edit Images by Prompt ✏️</strong> — Every image now has an Edit button: describe the change ("make the sky a sunset") and a new edited image appears — the original stays in the chat.</li>
+                             <li><strong>Free Video Models</strong> — Correction (v4.22): the Pollinations Video "FREE" label was wrong — Pollinations video is paid-only. Two new video makers were added: CogVideoX-Flash (free on Zhipu's pricing, uses your Zhipu GLM key) and Pollinations Video. Pick them in Settings → Video.</li>
+                             <li><strong>Animate Images</strong> — Every image now has an Animate button: turn a still image into a short video. You can also just type "animate this image" in chat.</li>
+                             <li><strong>Edit Images by Prompt</strong> — Every image now has an Edit button: describe the change ("make the sky a sunset") and a new edited image appears — the original stays in the chat.</li>
                              <li><strong>Voice Conversation</strong> — Tap the mic in the header to talk with SnoahAI: free browser voice listens and speaks, while the AI reply comes from your configured chat platform. No paid voice service needed.</li>
-                             <li><strong>Voice &amp; Media Preferences ✨</strong> — Eight new settings in Preferences: voice, voice speed, read replies aloud, auto-play videos, image-to-video provider, chat export format (Text / Markdown), reading mode, and daily auto-backup.</li>
+                             <li><strong>Voice &amp; Media Preferences</strong> — Eight new settings in Preferences: voice, voice speed, read replies aloud, auto-play videos, image-to-video provider, chat export format (Text / Markdown), reading mode, and daily auto-backup.</li>
                          </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.19 — Previous Release</h3>
                          <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
-                             <li><strong>Honest Video Pricing ✅</strong> — Correction: there is no free video API. fal.ai is pay-per-use — add purchased credit in your fal.ai dashboard; its free credits only work on fal.ai's own website, not through the API. The same goes for Runway and Luma. fal.ai is still the cheapest pay-per-use video maker, with no monthly fee.</li>
+                             <li><strong>Honest Video Pricing</strong> — Correction: there is no free video API. fal.ai is pay-per-use — add purchased credit in your fal.ai dashboard; its free credits only work on fal.ai's own website, not through the API. The same goes for Runway and Luma. fal.ai is still the cheapest pay-per-use video maker, with no monthly fee.</li>
                          </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.18 — Previous Release</h3>
                          <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
-                             <li><strong>Video with fal.ai 🎬</strong> — fal.ai added as a pay-per-use video maker: pick from MiniMax, Kling, Hunyuan, LTX and Seedance in Settings → Video.</li>
-                             <li><strong>Veo 3 Replaced by Gemini Omni Flash 🎬</strong> — Google retired Veo 3, so the Veo option now uses Gemini Omni Flash instead, on your Gemini key. Same place, same button.</li>
+                             <li><strong>Video with fal.ai</strong> — fal.ai added as a pay-per-use video maker: pick from MiniMax, Kling, Hunyuan, LTX and Seedance in Settings → Video.</li>
+                             <li><strong>Veo 3 Replaced by Gemini Omni Flash</strong> — Google retired Veo 3, so the Veo option now uses Gemini Omni Flash instead, on your Gemini key. Same place, same button.</li>
                          </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.17 — Previous Release</h3>
                          <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
-                             <li><strong>12 New AI Platforms ✨</strong> — Four new chat AIs (DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen), four new image makers (DALL-E 3, Ideogram, Stability AI, Leonardo AI) and four video makers (Runway, Kling, Google Veo 3, Luma). Add your key for each one in Settings.</li>
-                             <li><strong>Make Videos in Chat 🎬</strong> — Just ask, e.g. "make a video of a sunset over the ocean", or type <code>/video &lt;prompt&gt;</code>. The AI turns your words into a video prompt and a beautiful animated video card appears while it renders, then plays the finished video.</li>
-                             <li><strong>Animated Video Cards 🌈</strong> — Video cards have a glowing, colour-shifting border, shimmering progress and live stage updates ("Dreaming up frames…", "Rendering motion…") while your video is being made.</li>
+                             <li><strong>12 New AI Platforms</strong> — Four new chat AIs (DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen), four new image makers (DALL-E 3, Ideogram, Stability AI, Leonardo AI) and four video makers (Runway, Kling, Google Veo 3, Luma). Add your key for each one in Settings.</li>
+                             <li><strong>Make Videos in Chat</strong> — Just ask, e.g. "make a video of a sunset over the ocean", or type <code>/video &lt;prompt&gt;</code>. The AI turns your words into a video prompt and a beautiful animated video card appears while it renders, then plays the finished video.</li>
+                             <li><strong>Animated Video Cards</strong> — Video cards have a glowing, colour-shifting border, shimmering progress and live stage updates ("Dreaming up frames…", "Rendering motion…") while your video is being made.</li>
                          </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.16 — Previous Release</h3>
                          <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
@@ -4110,8 +4144,10 @@
         let leonardoImageModel = localStorage.getItem('leonardoImageModel') || '6bef9f1b-29cb-40c7-b9df-32b51c1f67d3';
         // v4.17: video generation
         // v4.19: default video platform is Runway again — fal.ai is pay-per-use, not free
-        // v4.20: new users default to CogVideoX (free) — existing users keep their saved platform
-        let videoPlatform = localStorage.getItem('snoah_video_platform') || 'cogvideox';
+        // v4.22: new users default to Magic Hour (free) — existing users with
+        // the old CogVideoX/Pollinations "free" defaults are migrated to it
+        let videoPlatform = localStorage.getItem('snoah_video_platform') || 'magichour';
+        if (videoPlatform === 'cogvideox' || videoPlatform === 'pollinations') videoPlatform = 'magichour';
         let videoAspect = localStorage.getItem('snoah_video_aspect') || '16:9';
         let videoDuration = parseInt(localStorage.getItem('snoah_video_duration') || '5', 10) || 5;
         let runwayVideoKeys = _loadKeys('runwayVideoKeys');
@@ -4128,11 +4164,21 @@
         let falVideoKeys = _loadKeys('falVideoKeys');
         let falVideoKeyIdx = 0;
         let falVideoModel = localStorage.getItem('falVideoModel') || 'minimax-h3-max';
-        // v4.20: free video models — CogVideoX-Flash (free on Zhipu's pricing table,
-        // reuses the Zhipu GLM key) and Pollinations video (free, no key needed).
-        // Neither has been tested with a real key yet — labelled free per the providers' pricing.
+        // v4.22: Magic Hour is the free video platform (free credits on signup,
+        // no card; LTX 2.5 / Wan 2.2 / MiniMax H3 at 480p). Pollinations video
+        // is PAID-ONLY (all models paid_only, Pollen credits) — the v4.20 FREE
+        // label was wrong. CogVideoX needs a Zhipu account (may not be
+        // available in India). Magic Hour labelled free per its own pricing;
+        // not yet tested with a real key.
+        let magicHourVideoKeys = _loadKeys('magicHourVideoKeys');
+        let magicHourVideoKeyIdx = 0;
+        let magicHourVideoModel = localStorage.getItem('magicHourVideoModel') || 'ltx-2.5';
         let cogvideoxVideoModel = localStorage.getItem('cogvideoxVideoModel') || 'cogvideox-flash';
-        let pollinationsVideoModel = localStorage.getItem('pollinationsVideoModel') || 'seedance';
+        let pollinationsVideoKeys = _loadKeys('pollinationsVideoKeys');
+        let pollinationsVideoKeyIdx = 0;
+        let pollinationsVideoModel = localStorage.getItem('pollinationsVideoModel') || 'bytedance/seedance-2.5';
+        if (pollinationsVideoModel === 'seedance' || pollinationsVideoModel === 'grok-video') pollinationsVideoModel = 'bytedance/seedance-2.5';
+        if (pollinationsVideoModel === 'wan') pollinationsVideoModel = 'alibaba/wan-2.6';
         // v4.20: Voice & Media preferences (Preferences → Voice & Media).
         let v420VoiceSpeed = parseFloat(localStorage.getItem('snoah_voice_speed') || '1') || 1;
         let v420VoiceName = localStorage.getItem('snoah_voice_name') || '';
@@ -6704,6 +6750,10 @@
             if (cogModelSel) cogModelSel.value = cogvideoxVideoModel;
             const polVidModelSel = document.getElementById('settings-pollinations-video-model');
             if (polVidModelSel) polVidModelSel.value = pollinationsVideoModel;
+            const mhModelSel = document.getElementById('settings-magichour-video-model');
+            if (mhModelSel) mhModelSel.value = magicHourVideoModel;
+            renderMagicHourVideoKeysList();
+            renderPollinationsVideoKeysList();
             const vidAspectSel = document.getElementById('settings-video-aspect');
             if (vidAspectSel) vidAspectSel.value = videoAspect;
             const vidDurSel = document.getElementById('settings-video-duration');
@@ -7282,6 +7332,8 @@
             if (cogModelSel2) { cogvideoxVideoModel = cogModelSel2.value; localStorage.setItem('cogvideoxVideoModel', cogvideoxVideoModel); }
             const polVidModelSel2 = document.getElementById('settings-pollinations-video-model');
             if (polVidModelSel2) { pollinationsVideoModel = polVidModelSel2.value; localStorage.setItem('pollinationsVideoModel', pollinationsVideoModel); }
+            const mhModelSel2 = document.getElementById('settings-magichour-video-model');
+            if (mhModelSel2) { magicHourVideoModel = mhModelSel2.value; localStorage.setItem('magicHourVideoModel', magicHourVideoModel); }
             // Save Notion parent page
             const npInput = document.getElementById('settings-notionparent');
             if (npInput) {
@@ -8060,6 +8112,13 @@
         function renderFalVideoKeysList() { v417RenderKeyPool('fal-video-keys-list', falVideoKeys, 'removeFalVideoKey'); }
         function addFalVideoKey() { v417AddKey('settings-fal-video-newkey', falVideoKeys, 'falVideoKeys', 'fal.ai', renderFalVideoKeysList); }
         function removeFalVideoKey(i) { v417RemoveKey(falVideoKeys, 'falVideoKeys', i, renderFalVideoKeysList); }
+        // v4.22: Magic Hour (free) and Pollinations (paid-only) video key pools
+        function renderMagicHourVideoKeysList() { v417RenderKeyPool('magichour-video-keys-list', magicHourVideoKeys, 'removeMagicHourVideoKey'); }
+        function addMagicHourVideoKey() { v417AddKey('settings-magichour-video-newkey', magicHourVideoKeys, 'magicHourVideoKeys', 'Magic Hour', renderMagicHourVideoKeysList); }
+        function removeMagicHourVideoKey(i) { v417RemoveKey(magicHourVideoKeys, 'magicHourVideoKeys', i, renderMagicHourVideoKeysList); }
+        function renderPollinationsVideoKeysList() { v417RenderKeyPool('pollinations-video-keys-list', pollinationsVideoKeys, 'removePollinationsVideoKey'); }
+        function addPollinationsVideoKey() { v417AddKey('settings-pollinations-video-newkey', pollinationsVideoKeys, 'pollinationsVideoKeys', 'Pollinations', renderPollinationsVideoKeysList); }
+        function removePollinationsVideoKey(i) { v417RemoveKey(pollinationsVideoKeys, 'pollinationsVideoKeys', i, renderPollinationsVideoKeysList); }
         function saveKlingSecret() {
             const input = document.getElementById('settings-kling-secret');
             const val = (input && input.value || '').trim();
@@ -8074,7 +8133,7 @@
         function switchVideoPlatform(val, silent) {
             videoPlatform = val;
             if (!silent) localStorage.setItem('snoah_video_platform', val);
-            ['runway','kling','veo','luma','fal','cogvideox','pollinations'].forEach(p => {
+            ['runway','kling','veo','luma','fal','cogvideox','pollinations','magichour'].forEach(p => {
                 const sec = document.getElementById('vid-section-' + p);
                 if (sec) sec.classList.toggle('hidden', val !== p);
             });
@@ -8082,6 +8141,8 @@
             else if (val === 'kling') { renderKlingVideoKeysList(); const st = document.getElementById('kling-secret-status'); if (st) st.textContent = klingSecret ? 'Secret saved ✓' : 'No secret saved yet'; }
             else if (val === 'luma') renderLumaVideoKeysList();
             else if (val === 'fal') renderFalVideoKeysList();
+            else if (val === 'magichour') renderMagicHourVideoKeysList();
+            else if (val === 'pollinations') renderPollinationsVideoKeysList();
         }
         async function testVideoConnection() {
             const btn = document.getElementById('test-video-connection-btn');
@@ -8099,14 +8160,26 @@
                     const r = await fetch('/api/unified?provider=cogvideox&type=video&action=ping', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': (glmKeys[0] || glmApiKey) }, body: JSON.stringify({}) });
                     const d = await r.json().catch(() => ({}));
                     if (!r.ok) { done(false, (d.error || ('HTTP ' + r.status))); return; }
-                    done(!!d.ok, d.ok ? 'CogVideoX connection OK — key accepted. CogVideoX-Flash is free.' : 'Key rejected by Zhipu (HTTP ' + (d.status || '?') + '). Check the GLM key in Settings → API Keys.');
+                    done(!!d.ok, d.ok ? 'CogVideoX connection OK — key accepted.' : 'Key rejected by Zhipu (HTTP ' + (d.status || '?') + '). Check the GLM key in Settings → API Keys.');
                     return;
                 }
                 if (videoPlatform === 'pollinations') {
-                    const r = await fetch('/api/unified?provider=pollinations&type=video&action=ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+                    // v4.22: Pollinations video is PAID-ONLY — a key is required.
+                    const pKey = (pollinationsVideoKeys[pollinationsVideoKeyIdx] || pollinationsVideoKeys[0] || '').trim();
+                    if (!pKey) { done(false, 'Pollinations Video is paid-only — add a Pollinations API key in Settings → Video first (it charges Pollen credits).'); return; }
+                    const r = await fetch('/api/unified?provider=pollinations&type=video&action=ping', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': pKey }, body: JSON.stringify({}) });
                     const d = await r.json().catch(() => ({}));
                     if (!r.ok) { done(false, (d.error || ('HTTP ' + r.status))); return; }
-                    done(!!d.ok, d.ok ? 'Pollinations video is ready — free, no key needed.' : 'Pollinations video is not reachable right now. Try again in a moment.');
+                    done(!!d.ok, d.ok ? 'Pollinations video is reachable — paid-only, charged in Pollen credits.' : 'Pollinations video is not reachable right now. Try again in a moment.');
+                    return;
+                }
+                if (videoPlatform === 'magichour') {
+                    const mhKey = (magicHourVideoKeys[magicHourVideoKeyIdx] || magicHourVideoKeys[0] || '').trim();
+                    if (!mhKey) { done(false, 'No Magic Hour key set — sign up free at magichour.ai/developer and add your key in Settings → Video.'); return; }
+                    const r = await fetch('/api/unified?provider=magichour&type=video&action=ping', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': mhKey }, body: JSON.stringify({}) });
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok) { done(false, (d.error || ('HTTP ' + r.status))); return; }
+                    done(!!d.ok, d.ok ? 'Magic Hour connection OK — key accepted. LTX 2.5, Wan 2.2 and MiniMax H3 at 480p are free.' : 'Key rejected by Magic Hour (HTTP ' + (d.status || '?') + '). Check the key in Settings → Video.');
                     return;
                 }
                 const key = videoPlatform === 'runway' ? (runwayVideoKeys[runwayVideoKeyIdx] || runwayVideoKeys[0] || '')
@@ -9817,7 +9890,7 @@ self.onmessage = async (event) => {
         }
 
         function backupChats() {
-            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','groqTtsVoice','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','groqTtsKeys','groqTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
+            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','groqTtsVoice','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','groqTtsKeys','groqTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
             const settings = {};
             settingsKeys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) settings[k] = v; });
             const data = { version: 2, app: 'SnoahAI', exported: new Date().toISOString(), chats: allChats, settings };
@@ -9859,7 +9932,7 @@ self.onmessage = async (event) => {
         }
         function refreshStorageStats() {
             const chatStr = localStorage.getItem('snoah_all_chats') || '';
-            const apiKeyNames = ['snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','pollinationsApiKeys','openaiTtsKeys','groqTtsKeys','nvidiaImageKeys','togetherImageKeys','hfImageKeys','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys'];
+            const apiKeyNames = ['snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','pollinationsApiKeys','openaiTtsKeys','groqTtsKeys','nvidiaImageKeys','togetherImageKeys','hfImageKeys','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','magicHourVideoKeys','pollinationsVideoKeys','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys'];
             let keysBytes = 0;
             apiKeyNames.forEach(k => { const v = localStorage.getItem(k); if (v) keysBytes += new TextEncoder().encode(v).length; });
             const memNames = ['snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library'];
@@ -13267,20 +13340,18 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
 
         // ── v4.20: IMAGE-TO-VIDEO + IMAGE EDITING BY PROMPT ─────────────
         // Which provider animates an image. Preference: auto (free first) /
-        // pollinations / cogvideox / current video platform (if it takes an image).
-        // A data: URL (base64) can't travel as a Pollinations query param, so
-        // CogVideoX (which accepts base64 image data) wins for those.
+        // magichour / pollinations / cogvideox / current video platform (if it
+        // takes an image). v4.22: Magic Hour (free, Wan 2.2) is the default —
+        // it accepts base64 image data, so data: URLs work with it too.
         function pickImageVideoProvider(imageSrc) {
-            const isData = imageSrc && imageSrc.indexOf('data:') === 0;
             const pref = v420I2VProvider || 'auto';
             if (pref === 'current' && IMAGE_TO_VIDEO_PROVIDERS.indexOf(videoPlatform) !== -1) {
-                if (isData && videoPlatform === 'pollinations') return 'cogvideox';
                 return videoPlatform;
             }
-            if (pref === 'pollinations') return isData ? 'cogvideox' : 'pollinations';
+            if (pref === 'magichour') return 'magichour';
+            if (pref === 'pollinations') return 'pollinations';
             if (pref === 'cogvideox') return 'cogvideox';
-            if (isData) return 'cogvideox';
-            return 'pollinations';
+            return 'magichour';
         }
         function lastGeneratedImage() {
             for (let i = messages.length - 1; i >= 0; i--) {
@@ -13293,7 +13364,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             return null;
         }
         let v420AnimateRegId = null;
-        let v420AnimateProvider = 'pollinations';
+        let v420AnimateProvider = 'magichour';
         window.animateImageCard = function(regId) {
             const rec = v420ImageRegistry[regId];
             if (!rec) { showToast('Image not found — try generating it again'); return; }
@@ -13336,12 +13407,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             messages.push(userMsg);
             if (messages.length === 1) saveCurrentChat();
             messagesWrapper.appendChild(buildUserMessageDiv('Animate this image: ' + motionPrompt, [{ src: displaySrc, name: 'image' }], messages.length - 1));
-            const modelForProvider = providerId === 'pollinations' ? 'wan' : providerId === 'cogvideox' ? (cogvideoxVideoModel || 'cogvideox-flash') : providerId === 'kling' ? (klingVideoModel || 'kling-v2-1') : undefined;
+            const modelForProvider = providerId === 'pollinations' ? 'alibaba/wan-2.6' : providerId === 'magichour' ? 'wan-2.2' : providerId === 'cogvideox' ? (cogvideoxVideoModel || 'cogvideox-flash') : providerId === 'kling' ? (klingVideoModel || 'kling-v2-1') : undefined;
             const k0 = videoKeyFor(providerId);
-            const missingKey = providerId !== 'pollinations' && !k0.key;
+            const missingKey = !k0.key;
             const confirmText = missingKey
-                ? 'I would love to animate that image, but ' + providerLabel + ' needs an API key first. Add it in Settings → Video, then tap Animate again. 🎬'
-                : 'Animating your image with ' + providerLabel + ' — it takes a few minutes, so I will show the video here as soon as it is ready. 🎬';
+                ? (providerId === 'magichour'
+                    ? 'I would love to animate that image, but Magic Hour needs an API key first — sign up free at magichour.ai/developer (no credit card) and add your key in Settings → Video, then tap Animate again.'
+                    : 'I would love to animate that image, but ' + providerLabel + ' needs an API key first. Add it in Settings → Video, then tap Animate again.')
+                : 'Animating your image with ' + providerLabel + ' — it takes a few minutes, so I will show the video here as soon as it is ready.';
             const aiMsg = { id: generateMessageId(), role: 'model', text: confirmText, aiPlatform: platform, aiModel: getActiveModelIdForPlatform(platform) };
             messages.push(aiMsg);
             renderAIResponse(aiMsg, true, messages.length - 1);
@@ -14087,9 +14160,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         // The text AI owns the video flow: it detects the request, refines the
         // prompt with the current text model, confirms in chat, and drives the
         // animated video card from generating to ready.
-        const VIDEO_PROVIDER_LABELS = { fal: 'fal.ai', runway: 'Runway Gen-4', kling: 'Kling', veo: 'Gemini Omni Flash', luma: 'Luma Dream Machine', cogvideox: 'Zhipu CogVideoX 🎁 FREE', pollinations: 'Pollinations Video 🎁 FREE' };
-        // v4.20: which video providers accept an image as the first frame (image-to-video).
-        const IMAGE_TO_VIDEO_PROVIDERS = ['pollinations', 'cogvideox', 'kling'];
+        const VIDEO_PROVIDER_LABELS = { fal: 'fal.ai', runway: 'Runway Gen-4', kling: 'Kling', veo: 'Gemini Omni Flash', luma: 'Luma Dream Machine', cogvideox: 'Zhipu CogVideoX', pollinations: 'Pollinations Video', magichour: 'Magic Hour — FREE' };
+        // v4.22: which video providers accept an image as the first frame (image-to-video). Magic Hour (free, Wan 2.2) is the default.
+        const IMAGE_TO_VIDEO_PROVIDERS = ['magichour', 'pollinations', 'cogvideox', 'kling'];
         const VIDEO_STAGES = ['Dreaming up frames…', 'Sketching the scene…', 'Rendering motion…', 'Adding detail…', 'Polishing light and colour…', 'Almost there…'];
         function videoKeyFor(p) {
             if (p === 'runway') return { key: runwayVideoKeys[runwayVideoKeyIdx] || runwayVideoKeys[0] || '', secret: '' };
@@ -14099,8 +14172,10 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             if (p === 'veo') return { key: (geminiKeys && geminiKeys[0]) || apiKey || '', secret: '' };
             // v4.20: CogVideoX reuses the Zhipu GLM key (same key for all Zhipu services).
             if (p === 'cogvideox') return { key: (glmKeys && glmKeys[0]) || glmApiKey || '', secret: '' };
-            // v4.20: Pollinations video is free — a key is optional (higher limits only).
-            if (p === 'pollinations') return { key: (pollinationsKeys && pollinationsKeys[0]) || '', secret: '' };
+            // v4.22: Magic Hour key pool (free on signup, no card).
+            if (p === 'magichour') return { key: magicHourVideoKeys[magicHourVideoKeyIdx] || magicHourVideoKeys[0] || '', secret: '' };
+            // v4.22: Pollinations video is PAID-ONLY — its own key pool (Pollen credits).
+            if (p === 'pollinations') return { key: pollinationsVideoKeys[pollinationsVideoKeyIdx] || pollinationsVideoKeys[0] || '', secret: '' };
             return { key: '', secret: '' };
         }
         function detectVideoRequest(text) {
@@ -14219,7 +14294,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 '<div class="vid-orbit"><span>✦</span></div>' +
                 '<div class="relative px-5 py-5">' +
                 '<div class="flex items-start gap-3">' +
-                '<span class="video-card-icon text-[28px] leading-none mt-0.5">🎬</span>' +
+                '<span class="video-card-icon leading-none mt-0.5"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D25D38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg></span>' +
                 '<div class="flex-1 min-w-0">' +
                 '<p class="text-[14px] font-bold text-[#2C2B29] leading-snug">Making your video…</p>' +
                 '<p class="vid-stage text-[12px] text-[#D25D38] font-semibold mt-0.5">Dreaming up frames…</p>' +
@@ -14248,11 +14323,11 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             return '<div class="video-card-frame max-w-full">' +
                 '<div class="video-card video-card-reveal bg-white rounded-[21px] overflow-hidden shadow-sm max-w-full">' +
                 '<div class="relative">' +
-                '<video src="' + src + '" controls' + autoplayAttr + ' loop muted playsinline preload="metadata"></video>' +
+                '<video src="' + src + '" controls' + autoplayAttr + ' loop muted playsinline preload="metadata" data-vprov="' + safeProvider + '" data-vprompt="' + encodeURIComponent(prompt).replace(/'/g, '%27') + '" onerror="window.v417VideoLoadFailed && window.v417VideoLoadFailed(this)"></video>' +
                 '<span class="img-card-sparkle" style="top:44px;left:14px;font-size:14px;animation-delay:.1s">✦</span>' +
                 '<span class="img-card-sparkle" style="top:30%;right:16px;font-size:11px;animation-delay:.6s">✦</span>' +
                 '<div class="img-card-badge absolute top-2 left-2 bg-black/60 backdrop-blur-sm rounded-full px-2 py-1 flex items-center gap-1">' +
-                '<span class="text-[10px]">🎬</span><span class="text-[9px] text-white font-semibold">Generated video</span>' +
+                '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg><span class="text-[9px] text-white font-semibold">Generated video</span>' +
                 '</div>' +
                 '<a download="snoah-video.mp4" href="' + src + '" class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-full p-2 shadow-sm hover:bg-white transition-colors" title="Download video">' +
                 '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5951" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
@@ -14271,12 +14346,25 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             const safeMsg = escapeHTML(msg || 'Video generation failed.');
             const enc = encodeURIComponent(prompt || '').replace(/'/g, '%27');
             return '<div class="video-card-frame max-w-full"><div class="video-card bg-white rounded-[21px] overflow-hidden shadow-sm max-w-full px-5 py-5">' +
-                '<p class="text-[14px] font-bold text-[#2C2B29]">🎬 Video could not be made</p>' +
+                '<p class="text-[14px] font-bold text-[#2C2B29]">Video could not be made</p>' +
                 '<p class="text-[13px] text-[#737166] mt-1 leading-relaxed">' + safeMsg + '</p>' +
                 '<p class="text-[11px] text-[#A3A095] mt-1">Provider: ' + escapeHTML(providerLabel || '') + '</p>' +
                 '<button onclick="regenerateVideo(\'' + enc + '\')" class="mt-3 px-3 py-2 rounded-full bg-[#D25D38] text-white text-[12px] font-semibold hover:bg-[#B84E2E] transition-colors">↻ Retry video</button>' +
                 '</div></div>';
         }
+        // v4.22: safety net — if a finished video URL fails to load (dead link,
+        // provider error), swap the card for a clear error instead of a
+        // black/broken player. Guarded so it only fires once per element.
+        window.v417VideoLoadFailed = function (el) {
+            try {
+                if (!el || el.dataset.vFailed) return;
+                el.dataset.vFailed = '1';
+                const frame = el.closest ? el.closest('.video-card-frame') : null;
+                if (!frame) return;
+                const prompt = decodeURIComponent(el.dataset.vprompt || '');
+                frame.outerHTML = buildVideoErrorCard(el.dataset.vprov || 'Video', prompt, 'The video link did not load — the provider may have failed to make it. Try again, or pick another provider in Settings → Video.');
+            } catch (e) { console.error('Video load handler failed', e); }
+        };
         window.regenerateVideo = function(encPrompt) {
             try {
                 if (isLoading || isStreaming) return;
@@ -14338,22 +14426,23 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         async function generateVideo(prompt, cardDiv, opts) {
             opts = opts || {};
             let providerId = videoPlatform || 'runway';
-            // v4.20: image-to-video — if the selected platform can't take an
+            // v4.22: image-to-video — if the selected platform can't take an
             // image, switch to the user's preferred image-to-video provider
-            // (Pollinations wan, free, by default) so the animation still happens.
+            // (Magic Hour, free, by default) so the animation still happens.
             if (opts.image && IMAGE_TO_VIDEO_PROVIDERS.indexOf(providerId) === -1) {
                 providerId = pickImageVideoProvider(opts.image);
             }
             const providerLabel = VIDEO_PROVIDER_LABELS[providerId] || providerId;
-            const modelLabel = opts.model || (providerId === 'runway' ? (runwayVideoModel || 'gen4_turbo') : providerId === 'kling' ? (klingVideoModel || 'kling-v2-1') : providerId === 'fal' ? (falVideoModel || 'minimax-h3-max') : providerId === 'veo' ? 'gemini-omni-1.2-flash' : providerId === 'cogvideox' ? (cogvideoxVideoModel || 'cogvideox-flash') : providerId === 'pollinations' ? (pollinationsVideoModel || 'seedance') : (lumaVideoModel || 'ray-2'));
+            const modelLabel = opts.model || (providerId === 'runway' ? (runwayVideoModel || 'gen4_turbo') : providerId === 'kling' ? (klingVideoModel || 'kling-v2-1') : providerId === 'fal' ? (falVideoModel || 'minimax-h3-max') : providerId === 'veo' ? 'gemini-omni-1.2-flash' : providerId === 'cogvideox' ? (cogvideoxVideoModel || 'cogvideox-flash') : providerId === 'pollinations' ? (pollinationsVideoModel || 'bytedance/seedance-2.5') : providerId === 'magichour' ? (magicHourVideoModel || 'ltx-2.5') : (lumaVideoModel || 'ray-2'));
             const k = videoKeyFor(providerId);
             const startTime = Date.now();
             let stageTimer = null;
             function setStage(i) { const el = cardDiv.querySelector('.vid-stage'); if (el) el.textContent = VIDEO_STAGES[i % VIDEO_STAGES.length]; }
             function setPct(p) { const bar = cardDiv.querySelector('.vid-bar-fill'); const pct = cardDiv.querySelector('.vid-pct'); if (bar) bar.style.width = p + '%'; if (pct) pct.textContent = p + '%'; }
-            // v4.20: Pollinations video is free — no key needed.
-            if (!k.key && providerId !== 'pollinations') {
-                const keyMsg = providerId === 'cogvideox' ? 'No Zhipu GLM key set. CogVideoX reuses your Zhipu GLM key — add it in Settings → API Keys, then try again.' : 'No API key set for ' + providerLabel + '. Add your key in Settings → Video, then try again.';
+            // v4.22: every video provider needs a key now — Pollinations is
+            // paid-only (the v4.20 "free, no key" label was wrong).
+            if (!k.key) {
+                const keyMsg = providerId === 'magichour' ? 'No Magic Hour key set. Sign up free at magichour.ai/developer (no credit card) and add your key in Settings → Video, then try again.' : providerId === 'pollinations' ? 'Pollinations Video is paid-only — add a Pollinations API key in Settings → Video (it charges Pollen credits), then try again.' : providerId === 'cogvideox' ? 'No Zhipu GLM key set. CogVideoX reuses your Zhipu GLM key — add it in Settings → API Keys, then try again. Note: a Zhipu account may not be available in India.' : 'No API key set for ' + providerLabel + '. Add your key in Settings → Video, then try again.';
                 cardDiv.innerHTML = buildVideoErrorCard(providerLabel, prompt, keyMsg);
                 return null;
             }
@@ -14433,18 +14522,20 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             messagesWrapper.appendChild(userDiv);
             const providerLabel = VIDEO_PROVIDER_LABELS[videoPlatform] || videoPlatform;
             const k0 = videoKeyFor(videoPlatform);
-            // v4.20: Pollinations video is free — no key needed.
-            const missingKey = (videoPlatform !== 'pollinations') && (!k0.key || (videoPlatform === 'kling' && !k0.secret));
+            // v4.22: every video provider needs a key — Pollinations is paid-only.
+            const missingKey = (!k0.key || (videoPlatform === 'kling' && !k0.secret));
             let confirmText;
             let refined = null;
             if (missingKey) {
-                confirmText = videoPlatform === 'cogvideox'
-                    ? 'I would love to make that video, but CogVideoX needs your Zhipu GLM key first — it reuses the same key as Zhipu GLM chat. Add it in Settings → API Keys, then ask me again and I will make it for you. 🎬'
-                    : 'I would love to make that video, but ' + providerLabel + ' needs an API key first. Add it in Settings → Video' + (videoPlatform === 'kling' ? ' (Kling needs both an Access Key and a Secret Key)' : '') + ', then ask me again and I will make it for you. 🎬';
+                confirmText = videoPlatform === 'magichour'
+                    ? 'I would love to make that video, but Magic Hour needs an API key first — sign up free at magichour.ai/developer (no credit card) and add your key in Settings → Video, then ask me again and I will make it for you.'
+                    : videoPlatform === 'cogvideox'
+                    ? 'I would love to make that video, but CogVideoX needs your Zhipu GLM key first — it reuses the same key as Zhipu GLM chat. Add it in Settings → API Keys, then ask me again and I will make it for you.'
+                    : 'I would love to make that video, but ' + providerLabel + ' needs an API key first. Add it in Settings → Video' + (videoPlatform === 'kling' ? ' (Kling needs both an Access Key and a Secret Key)' : '') + ', then ask me again and I will make it for you.';
             } else {
                 const hints = parseVideoHints(processedText);
                 refined = await refineVideoPrompt(videoPrompt, hints);
-                confirmText = 'Making your video of ' + refined.prompt + ' 🎬\n\nI am rendering it with ' + providerLabel + ' (' + refined.aspect + ', about ' + refined.duration + 's) — it takes a few minutes, so I will show it here as soon as it is ready.';
+                confirmText = 'Making your video of ' + refined.prompt + '\n\nI am rendering it with ' + providerLabel + ' (' + refined.aspect + ', about ' + refined.duration + 's) — it takes a few minutes, so I will show it here as soon as it is ready.';
             }
             const aiMsg = { id: generateMessageId(), role: 'model', text: confirmText, aiPlatform: platform, aiModel: getActiveModelIdForPlatform(platform) };
             messages.push(aiMsg);
@@ -14454,7 +14545,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             messagesWrapper.appendChild(cardDiv);
             scrollToBottom();
             if (missingKey) {
-                cardDiv.innerHTML = buildVideoErrorCard(providerLabel, videoPrompt, 'No API key set for ' + providerLabel + '. Add your key in Settings → Video, then try again.');
+                const mhMsg = videoPlatform === 'magichour' ? 'No Magic Hour key set. Sign up free at magichour.ai/developer (no credit card) and add your key in Settings → Video, then try again.' : 'No API key set for ' + providerLabel + '. Add your key in Settings → Video, then try again.';
+                cardDiv.innerHTML = buildVideoErrorCard(providerLabel, videoPrompt, mhMsg);
             } else {
                 const rec = await generateVideo(refined.prompt, cardDiv, { aspect: refined.aspect, duration: refined.duration });
                 if (rec && rec.src) { aiMsg.generatedVideos = [rec]; saveCurrentChat(); }
