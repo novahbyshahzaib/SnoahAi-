@@ -737,7 +737,7 @@
                     </div>
                     <!-- Desktop-only sidebar footer (tap the version 7 times to unlock Developer Settings) -->
                     <div class="hidden md:block mt-auto px-5 py-4 border-t border-[#EAE8E0]">
-                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.22</span></p>
+                        <p class="text-[11px] text-[#A3A095] leading-relaxed"><span id="settings-version-label" onclick="devSettingsTap()" class="font-semibold text-[#5B5951] cursor-pointer select-none" title="SnoahAI version">SnoahAI · v4.23</span></p>
                         <p class="text-[11px] text-[#A3A095] leading-relaxed mt-0.5">Settings are saved on this device only.</p>
                     </div>
                 </div>
@@ -2220,7 +2220,7 @@
                                 </div>
                             </button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.22</span></p>
+                        <p class="text-[11px] text-[#A3A095] mt-3 text-center"><span id="settings-version-label-mobile" onclick="devSettingsTap()" class="cursor-pointer select-none">SnoahAI · v4.23</span></p>
                         <!-- Developer Settings (hidden until unlocked by tapping the version 7 times) -->
                         <div id="developer-settings-section" class="hidden mt-4 border-t border-[#EAE8E0] pt-4">
                             <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Developer Settings</label>
@@ -2314,6 +2314,13 @@
                         <div>
                             <span class="text-[14px] text-[#5B5951] block">Selective Free Credits</span>
                             <span class="text-[11px] text-[#A3A095]">Free models • No key needed</span>
+                        </div>
+                    </button>
+                    <button onclick="openAiDetectionModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
+                        <i data-lucide="shield" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <div>
+                            <span class="text-[14px] text-[#5B5951] block">AI Detection</span>
+                            <span class="text-[11px] text-[#A3A095]">Check if an image is AI-made</span>
                         </div>
                     </button>
                 </div>
@@ -3244,6 +3251,73 @@
             </div>
         </div>
 
+        <!-- ===== AI DETECTION MODAL (v4.23) ===== -->
+        <!-- Viewer-facing: anyone can check whether an image was made or edited
+             by AI — no sign-in, no API key. The check runs through the app's own
+             /api/detect server endpoint (TruthScan, server-side key), so the
+             visitor never sees or sends a key. -->
+        <div id="ai-detection-modal" class="absolute inset-0 z-[70] flex items-center justify-center p-5 hidden">
+            <div class="absolute inset-0 bg-[#2C2B29]/40 backdrop-blur-sm" onclick="closeAiDetectionModal()"></div>
+            <div class="animate-modal relative bg-[#FAF9F6] rounded-[24px] w-full max-w-[560px] shadow-2xl border border-[#E5E3DB] z-10 overflow-hidden flex flex-col" style="max-height: 88%;">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-[#EAE8E0] shrink-0">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-[#F2F0E9] flex items-center justify-center">
+                            <i data-lucide="shield" class="w-4 h-4 text-[#D25D38]"></i>
+                        </div>
+                        <h2 class="font-serif font-semibold text-[17px]">AI Detection</h2>
+                    </div>
+                    <button onclick="closeAiDetectionModal()" class="p-1.5 text-[#8C897D] hover:bg-[#EAE8E0] rounded-full transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto flex-1 text-[13px] text-[#5B5951] leading-relaxed space-y-4">
+                    <p>Check whether an image was made or edited by AI. Free — 2 checks a week, no sign-in needed.</p>
+                    <div class="flex items-center justify-between bg-[#F2F0E9] border border-[#E5E3DB] rounded-xl px-3.5 py-2.5">
+                        <span class="font-semibold text-[13px] text-[#2C2B29]">Checks left this week</span>
+                        <span id="detect-remaining" class="text-[13px] font-bold text-[#D25D38]">2 / 2 left</span>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest mb-2">What to check</p>
+                        <div class="grid grid-cols-4 gap-2" id="detect-types">
+                            <button type="button" data-detect-type="image" class="detect-type-btn px-2 py-2.5 rounded-xl border text-[13px] font-semibold text-center transition-colors bg-[#D25D38] text-white border-[#D25D38]">Image</button>
+                            <button type="button" data-detect-type="video" disabled title="Coming soon" class="px-2 py-2.5 rounded-xl border text-[13px] font-semibold text-center bg-white text-[#A3A095] border-[#E5E3DB] cursor-not-allowed">Video <span class="text-[10px] font-bold">SOON</span></button>
+                            <button type="button" data-detect-type="audio" disabled title="Coming soon" class="px-2 py-2.5 rounded-xl border text-[13px] font-semibold text-center bg-white text-[#A3A095] border-[#E5E3DB] cursor-not-allowed">Audio <span class="text-[10px] font-bold">SOON</span></button>
+                            <button type="button" data-detect-type="text" disabled title="Coming soon" class="px-2 py-2.5 rounded-xl border text-[13px] font-semibold text-center bg-white text-[#A3A095] border-[#E5E3DB] cursor-not-allowed">Text <span class="text-[10px] font-bold">SOON</span></button>
+                        </div>
+                        <p class="text-[11px] text-[#A3A095] mt-1.5">Images and PDFs work now — for a PDF, only the first page is checked. Video, audio and text checks are coming soon.</p>
+                    </div>
+                    <div id="detect-dropzone" onclick="document.getElementById('detect-file-input').click()" class="border-2 border-dashed border-[#E5E3DB] hover:border-[#D25D38]/60 rounded-xl px-4 py-6 text-center cursor-pointer transition-colors bg-white">
+                        <div class="flex justify-center mb-2">
+                            <i data-lucide="image" class="w-7 h-7 text-[#A3A095]"></i>
+                        </div>
+                        <p class="text-[13px] font-semibold text-[#2C2B29]">Tap to choose an image, or drop one here</p>
+                        <p class="text-[11px] text-[#A3A095] mt-1">JPG, PNG, WebP, GIF, HEIC, AVIF, BMP, TIFF, SVG or PDF · under 3 MB</p>
+                        <input id="detect-file-input" type="file" accept="image/*,.pdf" class="hidden" onchange="detectOnFile(this.files && this.files[0])">
+                    </div>
+                    <div id="detect-preview" class="hidden bg-white border border-[#E5E3DB] rounded-xl p-3.5">
+                        <div class="flex items-start gap-3">
+                            <img id="detect-preview-img" alt="Selected image" class="w-16 h-16 object-cover rounded-lg border border-[#E5E3DB] shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <p id="detect-preview-name" class="text-[13px] font-semibold text-[#2C2B29] truncate"></p>
+                                <p id="detect-preview-size" class="text-[11px] text-[#A3A095] mt-0.5"></p>
+                                <button onclick="detectClearFile()" class="text-[12px] text-[#D25D38] font-semibold mt-1">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="detect-setup-note" class="hidden bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] rounded-xl px-3.5 py-2.5 text-[13px] font-medium">AI Detection is being set up. Please check back soon.</div>
+                    <div id="detect-limit-note" class="hidden bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] rounded-xl px-3.5 py-2.5 text-[13px] font-medium">You have used your 2 AI checks for this week. Please come back next week.</div>
+                    <div id="detect-status" class="hidden items-center gap-2 bg-[#F2F0E9] border border-[#E5E3DB] rounded-xl px-3.5 py-2.5 text-[13px] text-[#5B5951]">
+                        <i data-lucide="search" class="w-4 h-4 text-[#D25D38] animate-pulse shrink-0"></i>
+                        <span id="detect-status-text">Uploading your image…</span>
+                    </div>
+                    <div id="detect-error" class="hidden bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] rounded-xl px-3.5 py-2.5 text-[13px]"></div>
+                    <div id="detect-result" class="hidden space-y-3"></div>
+                    <button id="detect-check-btn" onclick="detectRunCheck()" disabled class="w-full px-4 py-3 bg-[#D25D38] hover:bg-[#B94E2E] text-white rounded-xl text-[14px] font-semibold transition-colors disabled:opacity-50">Check this image</button>
+                    <p class="text-[11px] text-[#A3A095] leading-relaxed">Detection gives a best-effort verdict with a confidence score — not proof. When in doubt, check the original source of the image.</p>
+                </div>
+            </div>
+        </div>
+
         <div id="updates-modal" class="absolute inset-0 z-[70] flex items-center justify-center p-5 hidden">
             <div class="absolute inset-0 bg-[#2C2B29]/40 backdrop-blur-sm" onclick="closeUpdatesModal()"></div>
             <div class="animate-modal relative bg-[#FAF9F6] rounded-[24px] w-full shadow-2xl border border-[#E5E3DB] z-10 overflow-hidden flex flex-col" style="max-height: 88%;">
@@ -3263,12 +3337,17 @@
                     <div class="text-center space-y-2">
                          <div class="text-3xl">🚀</div>
                          <h3 class="font-serif font-semibold text-[18px] text-[#2C2B29]">SnoahAI — Latest Updates</h3>
-<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.22</span>
+<span class="inline-block px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold uppercase tracking-wider border border-[#FDE68A]">v4.23</span>
                      </div>
 
                      <div>
-                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.22</h3>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.23</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>AI Detection</strong> — Check whether an image was made or edited by AI. Tap AI Detection in the menu, upload any photo, and get a clear verdict with a confidence score and key indicators. Free — 2 checks a week, no sign-in needed.</li>
+                             <li><strong>Video, Audio &amp; Text Checks Coming Soon</strong> — Image checks are live now; video, audio and text checks are on the way.</li>
+                         </ul>
+                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.22 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Magic Hour — a Real Free Video Maker</strong> — The new default video platform. Sign up at magichour.ai/developer (no credit card) and you get free credits for LTX 2.5, Wan 2.2 and MiniMax H3 at 480p. Add your key in Settings → Video and pick a model.</li>
                              <li><strong>Honest Pollinations Pricing</strong> — Correction: Pollinations Video is paid-only — every video model is priced in Pollen credits, and the old "free" model names were invalid. It now uses the correct model names (Seedance 2.5, Wan 2.6, MiniMax H3 Max) and shows a clear error instead of a broken video card when generation fails.</li>
                              <li><strong>CogVideoX Note</strong> — CogVideoX needs a Zhipu account, and signup/login may not be available in India, so it is no longer the default free option.</li>
@@ -5174,6 +5253,374 @@
                 fcRenderMessages();
                 fcUpdateRemaining();
             }
+        }
+
+        // ── v4.23: AI DETECTION ──────────────────────────────────────────
+        // Viewer-facing: anyone can check whether an image was made or edited
+        // by AI. The visitor never sees or sends a key — the check runs through
+        // the app's own /api/detect server endpoint (TruthScan, server-side
+        // key). Free: 2 checks per week per device (server-enforced, same
+        // device-fingerprint pattern as free credits); the local counter below
+        // is only a display mirror — the server's x-detect-remaining header
+        // and the GET /api/detect response are authoritative.
+        const DETECT_WEEKLY_LIMIT = 2;
+        let detectFile = null; // { name, type, data (base64) } prepared for upload
+        let detectRunning = false;
+        let detectDropBound = false;
+        const DETECT_EXTS = { jpg: 1, jpeg: 1, jfif: 1, png: 1, webp: 1, heic: 1, heif: 1, avif: 1, bmp: 1, tiff: 1, tif: 1, gif: 1, svg: 1, pdf: 1 };
+        const DETECT_MIMES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', bmp: 'image/bmp', tiff: 'image/tiff', tif: 'image/tiff', gif: 'image/gif', svg: 'image/svg+xml', pdf: 'application/pdf' };
+        function detectWeekKey() {
+            const now = new Date();
+            const day = (now.getUTCDay() + 6) % 7;
+            const thursday = new Date(now);
+            thursday.setUTCDate(now.getUTCDate() - day + 3);
+            const year = thursday.getUTCFullYear();
+            const firstThursday = new Date(Date.UTC(year, 0, 4));
+            const fday = (firstThursday.getUTCDay() + 6) % 7;
+            firstThursday.setUTCDate(4 - fday + 3);
+            const week = 1 + Math.round((thursday - firstThursday) / (7 * 24 * 3600 * 1000));
+            return year + '-W' + String(week).padStart(2, '0');
+        }
+        function detectReadUsage() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('snoah_detect_usage_v1') || '{}');
+                if (raw.week === detectWeekKey() && typeof raw.used === 'number') return raw.used;
+            } catch (e) {}
+            return 0;
+        }
+        function detectWriteUsage(used) {
+            try { localStorage.setItem('snoah_detect_usage_v1', JSON.stringify({ week: detectWeekKey(), used: used })); } catch (e) {}
+        }
+        function detectRemaining() { return Math.max(0, DETECT_WEEKLY_LIMIT - detectReadUsage()); }
+        function detectSyncRemaining(remaining) {
+            const r = Number(remaining);
+            if (!Number.isFinite(r)) return;
+            const used = Math.max(0, Math.min(DETECT_WEEKLY_LIMIT, DETECT_WEEKLY_LIMIT - Math.floor(r)));
+            if (used > detectReadUsage()) detectWriteUsage(used);
+            detectUpdateRemaining();
+        }
+        function detectSyncFromResponse(res) {
+            try {
+                if (res && res.headers && typeof res.headers.get === 'function') {
+                    const rem = res.headers.get('x-detect-remaining');
+                    if (rem !== null && rem !== undefined) detectSyncRemaining(rem);
+                }
+            } catch (e) {}
+        }
+        function detectUpdateRemaining() {
+            const left = detectRemaining();
+            const el = document.getElementById('detect-remaining');
+            if (el) el.textContent = left + ' / ' + DETECT_WEEKLY_LIMIT + ' left';
+            const note = document.getElementById('detect-limit-note');
+            if (note) note.classList.toggle('hidden', left > 0);
+            const btn = document.getElementById('detect-check-btn');
+            if (btn) btn.disabled = left <= 0 || !detectFile || detectRunning;
+        }
+        async function detectRefreshRemaining() {
+            try {
+                const res = await fetch('/api/detect?device_id=' + encodeURIComponent(getDeviceId()));
+                detectSyncFromResponse(res);
+                const data = await res.json().catch(() => ({}));
+                if (data && data.configured === false) {
+                    const n = document.getElementById('detect-setup-note');
+                    if (n) n.classList.remove('hidden');
+                }
+                if (data && typeof data.remaining === 'number') detectSyncRemaining(data.remaining);
+            } catch (e) {}
+            detectUpdateRemaining();
+        }
+        function detectEscape(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function detectShowStatus(text) {
+            const box = document.getElementById('detect-status');
+            const label = document.getElementById('detect-status-text');
+            if (label) label.textContent = text;
+            if (box) { box.classList.remove('hidden'); box.classList.add('flex'); }
+        }
+        function detectHideStatus() {
+            const box = document.getElementById('detect-status');
+            if (box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+        }
+        function detectShowError(msg) {
+            const box = document.getElementById('detect-error');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+        function detectHideError() {
+            const box = document.getElementById('detect-error');
+            if (box) box.classList.add('hidden');
+        }
+        function detectHideResult() {
+            const box = document.getElementById('detect-result');
+            if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+        }
+        function openAiDetectionModal() {
+            if (isSidebarOpen) toggleSidebar();
+            document.getElementById('ai-detection-modal').classList.remove('hidden');
+            lucide.createIcons();
+            detectRefreshRemaining();
+            detectUpdateRemaining();
+            if (!detectDropBound) {
+                detectDropBound = true;
+                const dz = document.getElementById('detect-dropzone');
+                if (dz) {
+                    dz.addEventListener('dragover', function (e) { e.preventDefault(); });
+                    dz.addEventListener('drop', function (e) {
+                        e.preventDefault();
+                        detectOnFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+                    });
+                }
+            }
+        }
+        function closeAiDetectionModal() {
+            document.getElementById('ai-detection-modal').classList.add('hidden');
+        }
+        function detectClearFile() {
+            detectFile = null;
+            const input = document.getElementById('detect-file-input');
+            if (input) input.value = '';
+            const prev = document.getElementById('detect-preview');
+            if (prev) prev.classList.add('hidden');
+            detectHideError();
+            detectHideResult();
+            detectUpdateRemaining();
+        }
+        function detectFileToBase64(blob) {
+            return new Promise(function (resolve, reject) {
+                const r = new FileReader();
+                r.onload = function () {
+                    const s = String(r.result || '');
+                    const i = s.indexOf('base64,');
+                    resolve(i >= 0 ? s.slice(i + 7) : s);
+                };
+                r.onerror = function () { reject(new Error('read')); };
+                r.readAsDataURL(blob);
+            });
+        }
+        // Downscale large photos before upload: Vercel's request body caps at
+        // ~4.5MB, and the user's connection can be slow. A 1600px JPEG keeps
+        // plenty of signal for detection. Returns a downscaled {name, type,
+        // blob} or null to keep the original file (small enough already, or
+        // not decodable here — e.g. HEIC — in which case the server's size
+        // check answers with a clear message).
+        function detectDownscaleImage(file) {
+            return new Promise(function (resolve) {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = function () {
+                    try {
+                        const MAX = 1600;
+                        const w = img.naturalWidth || 0, h = img.naturalHeight || 0;
+                        if ((w <= MAX && h <= MAX && file.size <= 3 * 1024 * 1024) || !w || !h) {
+                            URL.revokeObjectURL(url);
+                            resolve(null);
+                            return;
+                        }
+                        const scale = Math.min(1, MAX / Math.max(w, h));
+                        const cw = Math.max(1, Math.round(w * scale));
+                        const ch = Math.max(1, Math.round(h * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = cw; canvas.height = ch;
+                        canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+                        URL.revokeObjectURL(url);
+                        canvas.toBlob(function (blob) {
+                            if (!blob) { resolve(null); return; }
+                            const base = (file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
+                            resolve({ name: base + '.jpg', type: 'image/jpeg', blob: blob });
+                        }, 'image/jpeg', 0.85);
+                    } catch (e) { URL.revokeObjectURL(url); resolve(null); }
+                };
+                img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+                img.src = url;
+            });
+        }
+        async function detectOnFile(file) {
+            if (!file || detectRunning) return;
+            detectHideError();
+            detectHideResult();
+            const ext = (String(file.name || '').split('.').pop() || '').toLowerCase();
+            if (!DETECT_EXTS[ext]) {
+                detectShowError('Please choose an image file (JPG, PNG, WebP, GIF, HEIC, AVIF, BMP, TIFF, SVG) or a PDF.');
+                return;
+            }
+            detectShowStatus('Preparing your image…');
+            let sendBlob = file;
+            let sendName = file.name || ('image.' + ext);
+            let sendType = file.type || DETECT_MIMES[ext];
+            try {
+                if (ext !== 'pdf' && (file.type || '').indexOf('image/') === 0) {
+                    const down = await detectDownscaleImage(file);
+                    if (down) { sendBlob = down.blob; sendName = down.name; sendType = down.type; }
+                }
+            } catch (e) {}
+            if (sendBlob.size < 1024) {
+                detectHideStatus();
+                detectShowError('That image is too small to check (under 1 KB). Please use a larger image.');
+                return;
+            }
+            if (sendBlob.size > 3.5 * 1024 * 1024) {
+                detectHideStatus();
+                detectShowError('That image is too large. Please use an image under 3 MB.');
+                return;
+            }
+            let b64 = '';
+            try { b64 = await detectFileToBase64(sendBlob); } catch (e) {
+                detectHideStatus();
+                detectShowError('That file could not be read. Please try a different image.');
+                return;
+            }
+            detectFile = { name: sendName, type: sendType, data: b64 };
+            detectHideStatus();
+            const prev = document.getElementById('detect-preview');
+            const img = document.getElementById('detect-preview-img');
+            const nameEl = document.getElementById('detect-preview-name');
+            const sizeEl = document.getElementById('detect-preview-size');
+            if (img) {
+                if (ext === 'pdf') {
+                    img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#D25D38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>');
+                } else {
+                    img.src = URL.createObjectURL(file);
+                }
+            }
+            if (nameEl) nameEl.textContent = file.name || sendName;
+            if (sizeEl) sizeEl.textContent = (sendBlob.size / 1024).toFixed(0) + ' KB' + (ext === 'pdf' ? ' · PDF — only the first page is checked' : '');
+            if (prev) prev.classList.remove('hidden');
+            detectUpdateRemaining();
+        }
+        function detectFinishRun() {
+            detectRunning = false;
+            detectUpdateRemaining();
+        }
+        async function detectRunCheck() {
+            if (detectRunning || !detectFile) return;
+            if (detectRemaining() <= 0) { detectUpdateRemaining(); return; }
+            detectRunning = true;
+            detectUpdateRemaining();
+            detectHideError();
+            detectHideResult();
+            detectShowStatus('Uploading your image…');
+            try {
+                const res = await fetch('/api/detect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'start',
+                        type: 'image',
+                        file_name: detectFile.name,
+                        content_type: detectFile.type,
+                        data: detectFile.data,
+                        device_id: getDeviceId()
+                    })
+                });
+                detectSyncFromResponse(res);
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    detectHideStatus();
+                    detectShowError((data && data.error) || 'Something went wrong. Please try again.');
+                    if (res.status === 429 && /2 AI checks/.test(data.error || '')) detectWriteUsageRecord(DETECT_WEEKLY_LIMIT);
+                    if (res.status === 503) {
+                        const n = document.getElementById('detect-setup-note');
+                        if (n) n.classList.remove('hidden');
+                    }
+                    detectFinishRun();
+                    return;
+                }
+                if (!data || !data.id) {
+                    detectHideStatus();
+                    detectShowError('The detection service did not return a check id. Please try again.');
+                    detectFinishRun();
+                    return;
+                }
+                detectShowStatus('Analysing your image…');
+                detectPollStatus(data.id, 0);
+            } catch (err) {
+                detectHideStatus();
+                detectShowError('Could not reach the server. Check your connection and try again.');
+                detectFinishRun();
+            }
+        }
+        async function detectPollStatus(id, attempt) {
+            if (attempt > 40) {
+                detectHideStatus();
+                detectShowError('The check is taking too long. Please try again.');
+                detectFinishRun();
+                return;
+            }
+            await new Promise(function (r) { setTimeout(r, 1500); });
+            const modal = document.getElementById('ai-detection-modal');
+            if (!modal || modal.classList.contains('hidden')) { detectFinishRun(); return; }
+            try {
+                const res = await fetch('/api/detect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'status', id: id })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    detectHideStatus();
+                    detectShowError((data && data.error) || 'Could not read the check result. Please try again.');
+                    detectFinishRun();
+                    return;
+                }
+                if (data.status === 'pending') {
+                    detectShowStatus(attempt > 6 ? 'Still analysing — almost there…' : 'Analysing your image…');
+                    detectPollStatus(id, attempt + 1);
+                    return;
+                }
+                if (data.status === 'failed' || !data.verdict) {
+                    detectHideStatus();
+                    detectShowError((data && data.error) || 'The detection service could not check this image. Please try a different image.');
+                    detectFinishRun();
+                    return;
+                }
+                detectHideStatus();
+                detectRenderResult(data);
+                detectFinishRun();
+            } catch (e) {
+                detectHideStatus();
+                detectShowError('Could not reach the server. Check your connection and try again.');
+                detectFinishRun();
+            }
+        }
+        function detectRenderResult(r) {
+            const box = document.getElementById('detect-result');
+            if (!box) return;
+            const verdict = String(r.verdict || 'Unknown');
+            const conf = typeof r.confidence === 'number' ? Math.round(r.confidence) : null;
+            const aiScore = typeof r.ai_score === 'number' ? Math.round(r.ai_score) : null;
+            let tone;
+            if (verdict === 'AI Generated') tone = { bg: '#FEF2F2', border: '#FECACA', text: '#991B1B', bar: '#DC2626', label: 'AI Generated' };
+            else if (verdict === 'Real') tone = { bg: '#F0FDF4', border: '#BBF7D0', text: '#166534', bar: '#16A34A', label: 'Real' };
+            else tone = { bg: '#FFFBEB', border: '#FDE68A', text: '#92400E', bar: '#D97706', label: verdict };
+            let html = '<div class="rounded-xl border px-4 py-3.5" style="background:' + tone.bg + ';border-color:' + tone.border + ';">'
+                + '<p class="text-[11px] font-bold uppercase tracking-widest" style="color:' + tone.text + ';">Verdict</p>'
+                + '<p class="text-[20px] font-serif font-semibold leading-tight" style="color:' + tone.text + ';">' + detectEscape(tone.label) + '</p>';
+            if (conf !== null) {
+                html += '<p class="text-[13px] mt-1" style="color:' + tone.text + ';">' + conf + '% confident this image is ' + detectEscape(tone.label.toLowerCase()) + '</p>'
+                    + '<div class="h-2 rounded-full bg-white/70 mt-2 overflow-hidden"><div class="h-full rounded-full" style="width:' + Math.max(0, Math.min(100, conf)) + '%;background:' + tone.bar + ';"></div></div>';
+            }
+            if (aiScore !== null) {
+                html += '<p class="text-[11px] mt-2 opacity-80" style="color:' + tone.text + ';">AI score ' + aiScore + ' / 100</p>';
+            }
+            html += '</div>';
+            if (Array.isArray(r.key_indicators) && r.key_indicators.length > 0) {
+                html += '<div class="bg-white border border-[#E5E3DB] rounded-xl px-4 py-3.5"><p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest mb-2">Key indicators</p><ul class="list-disc list-inside space-y-1 text-[13px] text-[#2C2B29]">'
+                    + r.key_indicators.map(function (k) { return '<li>' + detectEscape(k) + '</li>'; }).join('') + '</ul></div>';
+            }
+            if (r.reasoning) {
+                html += '<div class="bg-white border border-[#E5E3DB] rounded-xl px-4 py-3.5"><p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest mb-1.5">Why this verdict</p><p class="text-[13px] text-[#2C2B29]">' + detectEscape(r.reasoning) + '</p></div>';
+            }
+            if (Array.isArray(r.warnings) && r.warnings.length > 0) {
+                html += '<div class="bg-white border border-[#E5E3DB] rounded-xl px-4 py-3.5"><p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest mb-1.5">Notes</p><ul class="list-disc list-inside space-y-1 text-[13px] text-[#2C2B29]">'
+                    + r.warnings.map(function (w) { return '<li>' + detectEscape(w) + '</li>'; }).join('') + '</ul></div>';
+            }
+            if (r.heatmap_url) {
+                html += '<div class="bg-white border border-[#E5E3DB] rounded-xl px-4 py-3.5"><p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest mb-2">Heatmap</p><img src="' + detectEscape(r.heatmap_url) + '" alt="AI detection heatmap" class="w-full rounded-lg border border-[#E5E3DB]" onerror="this.parentElement.style.display=\'none\'"><p class="text-[11px] text-[#A3A095] mt-1.5">Highlighted areas look the most AI-made.</p></div>';
+            }
+            box.innerHTML = html;
+            box.classList.remove('hidden');
         }
 
         function openContactModal() {
@@ -12917,6 +13364,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "files": "4. FILE ATTACHMENTS (📎 Attach button): Upload documents — PDFs, text files (.txt), CSVs, JSON, Markdown (.md), XML, .doc/.docx. Document content is extracted and sent as context to the AI. Combine with images in the same message.\n106. AI GENERATED DOWNLOAD FILES: The AI can output [FILE: ...] or [FILE_B64: ...] blocks and SnoahAI renders downloadable file cards with correct file extensions.",
             "formatting": "60. CHEMISTRY RENDERING: KaTeX mhchem extension is loaded alongside KaTeX. Chemistry equations using \\\\ce{...} notation render beautifully in both inline ($...$) and display ($$...$$) math blocks. Examples: $\\\\ce{H2O}$ renders as water, $\\\\ce{2H2 + O2 -> 2H2O}$ renders a balanced equation with arrow. Use \\\\ce{} for any chemical formula or reaction equation.\n61. MATH & MARKDOWN RENDERING: All lines in the AI response go through processInlineRaw() which handles: display math ($$...$$), inline math ($...$), chemistry (\\\\ce{}), HTML escaping, bold/italic/code/link Markdown in the correct order. The renderer also supports: blockquotes (> text renders with a styled left accent bar), horizontal rules (---, ***, or ___ render as dividers), and ~~~ as an alternate code fence alongside backtick fences. All markdown state (blockquotes, lists, tables, code blocks) is properly flushed when switching context to prevent malformed output.",
             "free-credits": "114. SELECTIVE FREE CREDITS: Users can chat with AI without any API key. A \"Selective Free Credits\" section in the sidebar opens a popup with three free platforms — OpenRouter (default model nvidia/nemotron-3-ultra-550b-a55b:free), Groq (default openai/gpt-oss-20b), Gemini (default gemini-2.5-flash) — each with switchable free models. The limit is 20 free messages per day per user, shown as an \"X / 20 left\" counter; when the limit is reached the user must wait until tomorrow or turn free credits off and use their own API keys. No API key is ever asked for, entered, or stored for free credits — requests go through the app's own /api/free-credits server endpoint using the owner's keys. A toggle in the popup, \"Use free credits in main chat\", restricts the MAIN chat to only those 3 free platforms with no key (turning it off restores all platforms and the user's own keys). In free-credits mode auto-memory extraction and auto-titling are skipped, multi-AI is limited to a single platform, and streaming works normally. If a user asks how to use SnoahAI for free or without an API key, explain this feature.",
+            "ai-detection": "115. AI DETECTION: Anyone can check whether an image was made or edited by AI — tap AI Detection in the sidebar menu, upload a photo (or a PDF — only its first page is checked), and get a clear verdict (AI Generated, Real, Digitally Edited or AI Edited) with a confidence score, key indicators and, for AI images, a heatmap. Free — 2 checks a week, no sign-in and no API key needed. Video, audio and text checks are coming soon. Detection is a best-effort verdict, not proof — when in doubt, check the original source of the image. If a check fails, the app shows a clear message, never a blank result.",
             "images": "3. IMAGE UPLOAD (📎 Attach button / + button): Upload images for AI to analyze. Supported on ALL platforms that accept the OpenAI-compatible image_url format — including Gemini, OpenRouter, NVIDIA, Groq, Together AI, Mistral AI, Claude, Hugging Face, GitHub Models, Copilot, Google AI Studio, Cohere, DeepInfra, Ollama, Cerebras, SambaNova, Fireworks, xAI, Perplexity, and NanoGPT. Vision availability depends on whether the specific model selected supports image input; if not, the platform will return an error. Tap Attach button or the + button. Multi-image upload supported with preview strip.\n63. IMAGE GENERATION: Type /image <prompt> or include \"generate image\", \"create image\", or \"draw\" in your message to generate an image directly in chat. Supports 9 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.\n68. FULL-SCREEN IMAGE VIEWER: Tap any AI-generated image to open it in a full-screen overlay viewer. Supports pinch-to-zoom (mobile) and scroll-wheel zoom (desktop). Pan the image when zoomed in. Double-tap to reset zoom. Top bar shows zoom +/− controls and a download button. Tap the background or × to close.\n69. IMAGE MODEL DISPLAY: AI-generated image cards now show both the provider name and the exact model used (e.g. \"Pollinations AI · flux-realism\", \"Gemini Imagen · imagen-3.0-generate-002\"), so you always know which model generated which image.\n105. OCR FOR ATTACHED IMAGES: Settings → App tab includes OCR toggle. When ON, image uploads are processed with free on-device OCR (Tesseract.js) and extracted text is attached as context automatically. The OCR worker is auto-reset on failure so subsequent image uploads can retry without needing a page reload. PDF files are blocked from the Personal Library with a helpful toast message since they cannot be read as plain text.",
             "integrations": "112. GITHUB INTEGRATION: Secure OAuth-based GitHub integration for repository operations. Configure in Settings → API → GitHub Integration with Personal Access Token. Features: create issues, fetch repository data, code review workflows, connection testing. Uses secure token-based authentication via /api/github proxy.\n113. SLACK INTEGRATION: Secure OAuth-based Slack integration for team communication. Configure in Settings → API → Slack Integration with Bot Token. Features: send messages to channels, fetch channel list, team communication, connection testing. Uses secure token-based authentication via /api/slack proxy.",
             "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: app name \"SnoahAI\" centred, model badge under it, hamburger menu and Voice Mode (mic) on the left, Temp Chat (clock), Search and New Chat (+) on the right. Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Input toolbar is a slim single-row chip strip (⚡ Smart, 🧠 Thinking, effort, 🔍 Web Search, Canvas, Templates) with a Smart live hint line under it when Smart is on; main text input (with Attach 📎 plus-icon on the left and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (25 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face/OpenAI DALL-E 3/Ideogram/Stability AI/Leonardo AI with multi-key pools), Video Generation (fal.ai/Runway/Kling/Gemini Omni Flash/Luma with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
