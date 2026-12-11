@@ -14811,7 +14811,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         // The spoken AI reply now uses the app's configured TTS platform
         // (ElevenLabs / OpenAI / Groq / Gemini) first — the same voices the
         // Read button uses — then the server voice (/api/voice-tts, Groq
-        // PlayAI) when no platform is configured, and only falls back to
+        // Orpheus) when no platform is configured, and only falls back to
         // Web Speech when neither is available. Web Speech then uses the
         // most natural voice available (getBestVoice), never a Google TTS
         // voice by preference.
@@ -14875,7 +14875,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             } catch (e) { return null; }
             return null;
         }
-        // v4.26: server voice (Groq PlayAI TTS via /api/voice-tts, owner's
+        // v4.26: server voice (Groq Orpheus TTS via /api/voice-tts, owner's
         // server key — no user setup). Returns a blob URL, or null.
         async function v420FetchServerTtsAudio(text) {
             try {
