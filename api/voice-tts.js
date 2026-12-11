@@ -4,15 +4,22 @@
 // Voice-conversation replies use the visitor's configured TTS platform
 // first (ElevenLabs / OpenAI / Groq / Gemini, client-side with their own
 // keys). When no platform is configured, this proxy is the next step: it
-// speaks the text with Groq PlayAI TTS (playai-tts, Arista-PlayAI) using
-// the OWNER's server-side GROQ_API_KEY, which lives only in the Vercel env
-// var and is read from process.env here, on the server, only. The visitor
-// never supplies a key and never sees one. Device Web Speech is only the
-// last resort, so the reply never falls back to a Google TTS voice.
+// speaks the text with Groq Orpheus TTS (canopylabs/orpheus-v1-english,
+// voice "troy") using the OWNER's server-side GROQ_API_KEY, which lives
+// only in the Vercel env var and is read from process.env here, on the
+// server, only. The visitor never supplies a key and never sees one.
+// Device Web Speech is only the last resort, so the reply never falls
+// back to a Google TTS voice.
 //
 // This exists because Android Chrome's on-device voices are Google TTS
 // voices — without a server voice, voice-conversation replies would sound
 // like Google TTS on the owner's phone.
+//
+// NOTE (2026-12-11): Groq retired its PlayAI TTS model (playai-tts) — the
+// model this proxy first shipped with. Groq's speech endpoint now offers
+// only the Orpheus models, and Orpheus accepts at most 200 characters per
+// request, so longer replies are split into <=200-char chunks, each
+// synthesised separately, and the WAV audio is merged server-side.
 //
 // Security rules (do not weaken them):
 // - NEVER read the key from the request body, query, or headers. Any
@@ -25,7 +32,10 @@
 //   returned to the caller and discarded, nothing is stored server-side.
 
 const GROQ_TTS_URL = 'https://api.groq.com/openai/v1/audio/speech';
+const GROQ_TTS_MODEL = 'canopylabs/orpheus-v1-english';
+const GROQ_TTS_VOICE = 'troy';
 const MAX_TEXT = 1500;
+const ORPHEUS_MAX_CHARS = 200;
 const UPSTREAM_TIMEOUT_MS = 30000;
 
 // Light per-IP rate limit: 30 requests per minute per IP (in-memory;
@@ -43,6 +53,92 @@ function _voiceTtsLimited(ip) {
 function sendJson(res, status, obj) {
   res.setHeader('Content-Type', 'application/json');
   return res.status(status).json(obj);
+}
+
+// Split text into <=200-char pieces (Orpheus limit), breaking at sentence
+// ends first, then commas/semicolons, then word boundaries. Short pieces
+// are merged back together so a normal reply needs few upstream calls.
+function splitForTts(text) {
+  const pieces = [];
+  const sentences = text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [text];
+  for (const s of sentences) {
+    let part = (s || '').trim();
+    if (!part) continue;
+    while (part.length > ORPHEUS_MAX_CHARS) {
+      let cut = Math.max(part.lastIndexOf(',', ORPHEUS_MAX_CHARS), part.lastIndexOf(';', ORPHEUS_MAX_CHARS));
+      if (cut < 40) cut = part.lastIndexOf(' ', ORPHEUS_MAX_CHARS);
+      if (cut <= 0) cut = ORPHEUS_MAX_CHARS;
+      pieces.push(part.slice(0, cut).trim());
+      part = part.slice(cut).replace(/^[,;\s]+/, '').trim();
+    }
+    if (part) pieces.push(part);
+  }
+  const merged = [];
+  for (const p of pieces) {
+    const last = merged[merged.length - 1];
+    if (last && (last.length + 1 + p.length) <= ORPHEUS_MAX_CHARS) merged[merged.length - 1] = last + ' ' + p;
+    else merged.push(p);
+  }
+  return merged.filter(function (p) { return !!p; });
+}
+
+// Parse a WAV buffer into { fmt, data } where fmt describes the PCM
+// format and data is the raw audio bytes. Returns null if unparseable.
+function parseWav(buf) {
+  if (!buf || buf.length < 44) return null;
+  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE') return null;
+  let fmt = null;
+  let data = null;
+  let off = 12;
+  while (off + 8 <= buf.length) {
+    const id = buf.toString('ascii', off, off + 4);
+    const size = buf.readUInt32LE(off + 4);
+    if (id === 'fmt ' && size >= 16) {
+      fmt = {
+        audioFormat: buf.readUInt16LE(off + 8),
+        channels: buf.readUInt16LE(off + 10),
+        sampleRate: buf.readUInt32LE(off + 12),
+        byteRate: buf.readUInt32LE(off + 16),
+        blockAlign: buf.readUInt16LE(off + 20),
+        bitsPerSample: buf.readUInt16LE(off + 22)
+      };
+    } else if (id === 'data') {
+      data = buf.slice(off + 8, off + 8 + size);
+    }
+    off += 8 + size + (size % 2);
+  }
+  if (!fmt || !data || !data.length) return null;
+  return { fmt: fmt, data: data };
+}
+
+// Merge same-format WAV chunks into one WAV buffer.
+function mergeWavs(chunks) {
+  const parsed = chunks.map(parseWav).filter(Boolean);
+  if (!parsed.length) return null;
+  const base = parsed[0];
+  const datas = [base.data];
+  for (let i = 1; i < parsed.length; i++) {
+    const p = parsed[i];
+    if (p.fmt.audioFormat !== base.fmt.audioFormat || p.fmt.channels !== base.fmt.channels ||
+        p.fmt.sampleRate !== base.fmt.sampleRate || p.fmt.bitsPerSample !== base.fmt.bitsPerSample) continue;
+    datas.push(p.data);
+  }
+  const pcm = Buffer.concat(datas);
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(base.fmt.audioFormat, 20);
+  header.writeUInt16LE(base.fmt.channels, 22);
+  header.writeUInt32LE(base.fmt.sampleRate, 24);
+  header.writeUInt32LE(base.fmt.byteRate, 28);
+  header.writeUInt16LE(base.fmt.blockAlign, 32);
+  header.writeUInt16LE(base.fmt.bitsPerSample, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
 }
 
 module.exports = async (req, res) => {
@@ -64,29 +160,39 @@ module.exports = async (req, res) => {
     return sendJson(res, 400, { error: 'Send text to speak (up to 1500 characters).' });
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
-  try {
-    const upstream = await fetch(GROQ_TTS_URL, {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'playai-tts', input: text, voice: 'Arista-PlayAI', response_format: 'wav' }),
-      signal: controller.signal
-    });
-    if (!upstream.ok) {
-      if (upstream.status === 401 || upstream.status === 403) {
-        return sendJson(res, 503, { error: 'Voice replies are not set up yet. Please check back soon.' });
+  const chunks = splitForTts(text);
+  const wavs = [];
+  for (const chunk of chunks) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+    try {
+      const upstream = await fetch(GROQ_TTS_URL, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: GROQ_TTS_MODEL, input: chunk, voice: GROQ_TTS_VOICE, response_format: 'wav' }),
+        signal: controller.signal
+      });
+      if (!upstream.ok) {
+        // Status only in the log — never the key or the text.
+        console.error('[voice-tts] Groq speech failed, status ' + upstream.status);
+        if (upstream.status === 401 || upstream.status === 403) {
+          return sendJson(res, 503, { error: 'Voice replies are not set up yet. Please check back soon.' });
+        }
+        continue; // skip this chunk; the rest may still succeed
       }
-      return sendJson(res, 502, { error: 'Voice reply failed — please try again.' });
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      if (buf.length) wavs.push(buf);
+    } catch (e) {
+      console.error('[voice-tts] Groq speech request error: ' + (e && e.name ? e.name : 'fetch'));
+      continue;
+    } finally {
+      clearTimeout(timer);
     }
-    const buf = Buffer.from(await upstream.arrayBuffer());
-    if (!buf.length) return sendJson(res, 502, { error: 'Voice reply failed — please try again.' });
-    res.setHeader('Content-Type', 'audio/wav');
-    res.setHeader('Content-Length', String(buf.length));
-    return res.status(200).send(buf);
-  } catch (e) {
-    return sendJson(res, 502, { error: 'Voice reply failed — please try again.' });
-  } finally {
-    clearTimeout(timer);
   }
+
+  const merged = mergeWavs(wavs);
+  if (!merged) return sendJson(res, 502, { error: 'Voice reply failed — please try again.' });
+  res.setHeader('Content-Type', 'audio/wav');
+  res.setHeader('Content-Length', String(merged.length));
+  return res.status(200).send(merged);
 };
