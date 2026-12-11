@@ -162,6 +162,7 @@ module.exports = async (req, res) => {
 
   const chunks = splitForTts(text);
   const wavs = [];
+  let firstFailStatus = null; // upstream HTTP status of the first failed chunk (status only — diagnostic, never the key or text)
   for (const chunk of chunks) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
@@ -178,6 +179,7 @@ module.exports = async (req, res) => {
         if (upstream.status === 401 || upstream.status === 403) {
           return sendJson(res, 503, { error: 'Voice replies are not set up yet. Please check back soon.' });
         }
+        if (firstFailStatus === null) firstFailStatus = upstream.status;
         continue; // skip this chunk; the rest may still succeed
       }
       const buf = Buffer.from(await upstream.arrayBuffer());
@@ -191,7 +193,14 @@ module.exports = async (req, res) => {
   }
 
   const merged = mergeWavs(wavs);
-  if (!merged) return sendJson(res, 502, { error: 'Voice reply failed — please try again.' });
+  if (!merged) {
+    // The upstream status is returned so a caller can tell a key problem
+    // (503) from an upstream rejection (e.g. model terms not accepted in
+    // the Groq console) without exposing any upstream detail.
+    const err = { error: 'Voice reply failed — please try again.' };
+    if (firstFailStatus !== null) err.upstreamStatus = firstFailStatus;
+    return sendJson(res, 502, err);
+  }
   res.setHeader('Content-Type', 'audio/wav');
   res.setHeader('Content-Length', String(merged.length));
   return res.status(200).send(merged);
