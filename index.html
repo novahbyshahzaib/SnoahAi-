@@ -544,10 +544,25 @@
         #composer-box.inputbar-floating { border-radius: 36px !important; box-shadow: 0 14px 34px -10px rgba(60,40,20,.22), 0 2px 8px rgba(60,40,20,.06) !important; background: #FFFDF8 !important; border-color: #EDE6DA !important; }
         #composer-box.inputbar-floating .chip-strip { background: transparent !important; border-bottom-color: #F5EFE4 !important; }
         #composer-box.inputbar-floating > div:last-of-type { background: transparent !important; }
-        /* ── v4.26: ChatGPT dark pill + Claude light bar ── */
-        #composer-chatgpt #chat-input { color: #F5F3EF !important; }
-        #composer-chatgpt #chat-input::placeholder { color: #8C897D !important; }
-        #composer-claude #chat-input { min-height: 40px !important; }
+        /* ── v4.27: theme-aware input-bar surfaces + buttons ─────────────── */
+        /* Every style follows the app theme: white/cream surfaces in light
+           mode, the matching dark surfaces in dark mode. No style forces a
+           colour — the old dark-pill / white-bar hardcoding is gone. */
+        .ibs-surface { background: #FFFFFF !important; border-color: #E5E3DB !important; }
+        .dark .ibs-surface { background: #252422 !important; border-color: #3A3835 !important; }
+        .ibs-btn { color: #8C897D; }
+        .ibs-btn:hover { background: #F2F0E9; color: #D25D38; }
+        .dark .ibs-btn { color: #9B9891; }
+        .dark .ibs-btn:hover { background: #2A2926; color: #E08060; }
+        .dark .chip-strip { background: #252422 !important; border-bottom-color: #3A3835 !important; }
+        .dark #composer-box.inputbar-floating { background: #252422 !important; border-color: #3A3835 !important; }
+        .dark #composer-box.inputbar-floating .chip-strip { border-bottom-color: #3A3835 !important; }
+        .dark #voicenote-btn.voicenote-recording { background: #3A2A24 !important; }
+        /* Deck: chips sit below the input, so the divider goes on top. */
+        #composer-deck .chip-strip { border-bottom: none !important; border-top: 1px solid #F2F0E9 !important; }
+        .dark #composer-deck .chip-strip { border-top-color: #3A3835 !important; }
+        /* Studio: roomier input. */
+        #composer-studio #chat-input { min-height: 40px !important; }
         /* ── Voice note recording state (v4.25) ── */
         @keyframes vnPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(210,93,56,.35); } 50% { box-shadow: 0 0 0 7px rgba(210,93,56,0); } }
         #voicenote-btn.voicenote-recording { color: #D25D38 !important; background: #FDF4F2 !important; animation: vnPulse 1.2s ease-in-out infinite; }
@@ -913,7 +928,6 @@
                                 <option value="webspeech">Built-in (Free, No Key)</option>
                                 <option value="elevenlabs">ElevenLabs (10K chars/month free)</option>
                                 <option value="openai_tts">OpenAI TTS (Paid)</option>
-                                <option value="groq_tts">Groq TTS (Free Tier)</option>
                                 <option value="gemini_tts">Gemini TTS (Free)</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
@@ -971,23 +985,6 @@
                                 class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20">
                                 <option value="tts-1">TTS-1 (Standard)</option>
                                 <option value="tts-1-hd">TTS-1 HD (High Quality)</option>
-                            </select>
-                        </div>
-
-                        <!-- Groq TTS section -->
-                        <div id="tts-section-groq_tts" class="hidden">
-                            <p class="text-[12px] text-[#737166] mb-2 leading-relaxed">Free tier TTS via Groq. Add multiple keys for auto-rotation. Get a free key at <a href="https://console.groq.com" target="_blank" class="underline text-[#D25D38]">console.groq.com</a> (same key as chat).</p>
-                            <div id="groq-tts-keys-list" class="space-y-2 mb-2"></div>
-                            <div class="flex gap-2 mb-3">
-                                <input type="password" id="settings-groq-tts-newkey" placeholder="Add Groq API key…"
-                                    class="flex-1 bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20 font-mono">
-                                <button onclick="addGroqTtsKey()" class="px-3 py-2 bg-[#D25D38] text-white rounded-xl text-[13px] font-semibold hover:bg-[#B84E2E] transition-colors shrink-0">Add</button>
-                            </div>
-                            <select id="settings-groq-tts-voice"
-                                class="w-full bg-white border border-[#E5E3DB] rounded-xl px-3 py-2 text-[13px] text-[#2C2B29] focus:outline-none focus:ring-2 focus:ring-[#D25D38]/20">
-                                <option value="Arista-PlayAI">Arista-PlayAI</option>
-                                <option value="Atlas-PlayAI">Atlas-PlayAI</option>
-                                <option value="Fritz-PlayAI">Fritz-PlayAI</option>
                             </select>
                         </div>
 
@@ -2049,17 +2046,20 @@
                         </div>
                     </div>
 
-                    <!-- Input Bar Style (v4.25; v4.26 adds ChatGPT + Claude) -->
+                    <!-- Input Bar Style (v4.25; v4.26 adds Pro + Studio; v4.27 adds Deck, Panel, Rail) -->
                     <div>
                         <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Input Bar Style</label>
                         <div class="flex flex-wrap gap-2">
                             <button onclick="setInputBarStyle('original')" id="ibs-original" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Original</button>
                             <button onclick="setInputBarStyle('minimal')" id="ibs-minimal" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Minimal</button>
                             <button onclick="setInputBarStyle('floating')" id="ibs-floating" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Floating</button>
-                            <button onclick="setInputBarStyle('chatgpt')" id="ibs-chatgpt" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">ChatGPT</button>
-                            <button onclick="setInputBarStyle('claude')" id="ibs-claude" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Claude</button>
+                            <button onclick="setInputBarStyle('pro')" id="ibs-pro" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Pro</button>
+                            <button onclick="setInputBarStyle('studio')" id="ibs-studio" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Studio</button>
+                            <button onclick="setInputBarStyle('deck')" id="ibs-deck" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Deck</button>
+                            <button onclick="setInputBarStyle('panel')" id="ibs-panel" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Panel</button>
+                            <button onclick="setInputBarStyle('rail')" id="ibs-rail" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Rail</button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-1.5 leading-relaxed">Original is the classic SnoahAI bar. Minimal is a clean, flat bar. Floating is a soft pill with a warm shadow. ChatGPT is a dark pill with a + menu for Camera, Photos, Files, Plugins and Think harder. Claude is a light bar with a model picker pill.</p>
+                        <p class="text-[11px] text-[#A3A095] mt-1.5 leading-relaxed">Original is the classic SnoahAI bar. Minimal is a clean, flat bar. Floating is a soft pill with a warm shadow. Pro is a pill bar with a + menu for Camera, Photos, Files, Plugins and Think harder. Studio is a two-row bar with a model picker pill. Deck puts the feature chips below the input. Panel hides the features in an expandable panel. Rail puts the actions in a vertical rail beside the input. Every style has all features and follows the app theme.</p>
                     </div>
 
                     <!-- Divider -->
@@ -2495,7 +2495,7 @@
                     <div id="composer-box" data-inputbar-style="original" class="relative bg-white input-bg rounded-[28px] shadow-[0_2px_16px_-3px_rgba(0,0,0,0.07),0_8px_20px_-4px_rgba(0,0,0,0.05)] border border-[#E5E3DB] overflow-hidden flex flex-col">
 
                         <!-- Feature chips — v4.24: single slim row with a divider above the input, so the composer stays light and professional -->
-                        <div class="chip-strip flex items-center gap-1.5 px-3 pt-2.5 pb-2 bg-white flex-nowrap overflow-x-auto border-b border-[#F2F0E9]">
+                        <div id="feature-chips" class="chip-strip flex items-center gap-1.5 px-3 pt-2.5 pb-2 bg-white flex-nowrap overflow-x-auto border-b border-[#F2F0E9]">
                             <button id="btn-thinking" onclick="toggleFeature('thinking')" class="flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold transition-all duration-300 bg-[#F2F0E9] text-[#737166] border border-transparent hover:bg-[#EAE8E0] shrink-0">
                                 <i data-lucide="brain" class="w-3 h-3"></i> Thinking
                             </button>
@@ -2534,59 +2534,133 @@
                         </div>
                     </div>
 
-                    <!-- v4.26: ChatGPT-style dark pill composer — + menu, mic, waveform/send circle -->
-                    <div id="composer-chatgpt" class="hidden flex items-end gap-1 px-2 py-2 rounded-full border border-[#3A3835] shadow-[0_2px_16px_-3px_rgba(0,0,0,0.25)]" style="background:#2C2B29">
-                        <button onclick="toggleComposerPlusMenu(event)" title="More" class="p-2.5 text-[#D8D5CC] hover:text-white transition-colors rounded-full hover:bg-white/10 shrink-0">
-                            <i data-lucide="plus" class="w-[20px] h-[20px]"></i>
-                        </button>
-                        <div id="composer-slot-chatgpt" class="flex-1 flex min-w-0"></div>
-                        <button onclick="toggleVoiceInput()" title="Dictate" class="alt-mic-btn p-2.5 text-[#D8D5CC] hover:text-white transition-colors rounded-full hover:bg-white/10 shrink-0">
-                            <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
-                        </button>
-                        <button id="alt-circle-chatgpt" type="button" class="w-10 h-10 rounded-full bg-[#D25D38] text-white flex items-center justify-center shadow-md hover:bg-[#B84E2E] transition-colors shrink-0" title="Voice conversation">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
-                        </button>
-                    </div>
-
-                    <!-- v4.26: Claude-style light two-row composer — input on top, + / model pill / mic / waveform circle below -->
-                    <div id="composer-claude" class="hidden flex-col bg-white rounded-[24px] border border-[#E5E3DB] shadow-[0_2px_16px_-3px_rgba(0,0,0,0.07),0_8px_20px_-4px_rgba(0,0,0,0.05)] px-3 pt-2 pb-2">
-                        <div id="composer-slot-claude" class="flex min-w-0"></div>
-                        <div class="flex items-center gap-1.5 pt-1">
-                            <button onclick="toggleComposerPlusMenu(event)" title="More" class="p-2 text-[#8C897D] hover:text-[#D25D38] transition-colors rounded-full hover:bg-[#F2F0E9] shrink-0">
+                    <!-- v4.27: Pro — pill bar with a + menu (renamed from ChatGPT; now theme-aware, all features) -->
+                    <div id="composer-pro" class="hidden flex flex-col gap-2">
+                        <div id="composer-chips-pro"></div>
+                        <div class="ibs-surface flex items-end gap-1 px-2 py-2 rounded-full border shadow-[0_2px_16px_-3px_rgba(0,0,0,0.07),0_8px_20px_-4px_rgba(0,0,0,0.05)]">
+<button onclick="toggleComposerPlusMenu(event)" title="More" class="ibs-btn p-2.5 rounded-full transition-colors shrink-0">
                                 <i data-lucide="plus" class="w-[20px] h-[20px]"></i>
                             </button>
-                            <button id="alt-model-pill" onclick="openSettings()" title="Change model" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F0E9] text-[#5B5951] text-[12px] font-semibold hover:bg-[#EAE8E0] transition-colors max-w-[45%] shrink-0">
-                                <span id="alt-model-pill-label" class="truncate">Gemini</span>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="m6 9 6 6 6-6"/></svg>
-                            </button>
-                            <div class="flex-1"></div>
-                            <button onclick="toggleVoiceInput()" title="Dictate" class="alt-mic-btn p-2 text-[#8C897D] hover:text-[#D25D38] transition-colors rounded-full hover:bg-[#F2F0E9] shrink-0">
+                            <div id="composer-slot-pro" class="flex-1 flex min-w-0"></div>
+<button onclick="toggleVoiceInput()" title="Dictate" class="alt-mic-btn ibs-btn p-2.5 rounded-full transition-colors shrink-0">
                                 <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
                             </button>
-                            <button id="alt-circle-claude" type="button" class="w-10 h-10 rounded-full bg-[#2C2B29] text-white flex items-center justify-center shadow-md hover:bg-[#1a1918] transition-colors shrink-0" title="Voice conversation">
+                            <div id="composer-vn-pro" class="flex shrink-0 items-center"></div>
+<button id="alt-circle-pro" type="button" class="w-10 h-10 rounded-full bg-[#D25D38] text-white flex items-center justify-center shadow-md hover:bg-[#B84E2E] transition-colors shrink-0" title="Voice conversation">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
                             </button>
                         </div>
                     </div>
 
-                    <!-- v4.26: shared + menu — Camera / Photos / Files / Plugins / Think harder -->
-                    <div id="composer-plus-menu" class="hidden absolute bottom-full left-0 mb-2 w-[248px] rounded-[20px] shadow-2xl p-2 z-30" style="background:#2C2B29">
-                        <button onclick="composerPlusAction('camera')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left text-white text-[14px] font-medium">
+                    <!-- v4.27: Studio — two-row bar with a model picker pill (renamed from Claude; now theme-aware, all features) -->
+                    <div id="composer-studio" class="hidden ibs-surface flex flex-col rounded-[24px] border shadow-[0_2px_16px_-3px_rgba(0,0,0,0.07),0_8px_20px_-4px_rgba(0,0,0,0.05)] px-3 pt-2 pb-2">
+                        <div id="composer-chips-studio"></div>
+                        <div id="composer-slot-studio" class="flex min-w-0"></div>
+                        <div class="flex items-center gap-1.5 pt-1">
+<button onclick="toggleComposerPlusMenu(event)" title="More" class="ibs-btn p-2 rounded-full transition-colors shrink-0">
+                                <i data-lucide="plus" class="w-[20px] h-[20px]"></i>
+                            </button>
+<button id="alt-model-pill-studio" onclick="openSettings()" title="Change model" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F0E9] text-[#5B5951] text-[12px] font-semibold hover:bg-[#EAE8E0] transition-colors max-w-[45%] shrink-0">
+                                <span class="alt-model-pill-label truncate">Gemini</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div class="flex-1"></div>
+<button onclick="toggleVoiceInput()" title="Dictate" class="alt-mic-btn ibs-btn p-2 rounded-full transition-colors shrink-0">
+                                <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
+                            </button>
+                            <div id="composer-vn-studio" class="flex shrink-0 items-center"></div>
+<button id="alt-circle-studio" type="button" class="w-10 h-10 rounded-full bg-[#D25D38] text-white flex items-center justify-center shadow-md hover:bg-[#B84E2E] transition-colors shrink-0" title="Voice conversation">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- v4.27: Deck — input on top, feature chips below -->
+                    <div id="composer-deck" class="hidden ibs-surface flex flex-col rounded-[24px] border shadow-[0_2px_16px_-3px_rgba(0,0,0,0.07),0_8px_20px_-4px_rgba(0,0,0,0.05)] overflow-hidden">
+                        <div class="flex items-end gap-1 px-2 py-2">
+<button onclick="toggleComposerPlusMenu(event)" title="More" class="ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <i data-lucide="plus" class="w-[20px] h-[20px]"></i>
+                            </button>
+                            <div id="composer-slot-deck" class="flex-1 flex min-w-0"></div>
+<button onclick="toggleVoiceInput()" title="Dictate" class="alt-mic-btn ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
+                            </button>
+                            <div id="composer-vn-deck" class="flex shrink-0 items-center"></div>
+<button id="alt-circle-deck" type="button" class="w-10 h-10 rounded-full bg-[#D25D38] text-white flex items-center justify-center shadow-md hover:bg-[#B84E2E] transition-colors shrink-0" title="Voice conversation">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+                            </button>
+                        </div>
+                        <div id="composer-chips-deck"></div>
+                    </div>
+
+                    <!-- v4.27: Panel — compact bar with an expandable feature panel -->
+                    <div id="composer-panel" class="hidden ibs-surface flex flex-col rounded-[28px] border shadow-[0_2px_16px_-3px_rgba(0,0,0,0.07),0_8px_20px_-4px_rgba(0,0,0,0.05)] overflow-hidden">
+                        <div class="flex items-end gap-1 px-2 py-2">
+<button onclick="toggleComposerPlusMenu(event)" title="More" class="ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <i data-lucide="plus" class="w-[20px] h-[20px]"></i>
+                            </button>
+                            <div id="composer-slot-panel" class="flex-1 flex min-w-0"></div>
+<button onclick="toggleVoiceInput()" title="Dictate" class="alt-mic-btn ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
+                            </button>
+<button id="alt-circle-panel" type="button" class="w-10 h-10 rounded-full bg-[#D25D38] text-white flex items-center justify-center shadow-md hover:bg-[#B84E2E] transition-colors shrink-0" title="Voice conversation">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+                            </button>
+                            <button onclick="toggleComposerPanel(event)" title="Show features" class="ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <svg id="composer-panel-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition-transform"><path d="m18 15-6-6-6 6"/></svg>
+                            </button>
+                        </div>
+                        <div id="composer-panel-body" class="hidden border-t border-[#E5E3DB] px-2 pb-2 pt-1.5">
+                            <div id="composer-chips-panel"></div>
+                            <div class="flex items-center gap-1.5 pt-1.5">
+<button id="alt-model-pill-panel" onclick="openSettings()" title="Change model" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F2F0E9] text-[#5B5951] text-[12px] font-semibold hover:bg-[#EAE8E0] transition-colors max-w-[55%] shrink-0">
+                                <span class="alt-model-pill-label truncate">Gemini</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                                <div class="flex-1"></div>
+                                <div id="composer-vn-panel" class="flex shrink-0 items-center"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- v4.27: Rail — vertical icon rail beside the input -->
+                    <div id="composer-rail" class="hidden ibs-surface flex rounded-[24px] border shadow-[0_2px_16px_-3px_rgba(0,0,0,0.07),0_8px_20px_-4px_rgba(0,0,0,0.05)] overflow-hidden">
+                        <div class="flex flex-col items-center gap-1 px-1.5 py-2 border-r border-[#E5E3DB] shrink-0">
+<button onclick="toggleComposerPlusMenu(event)" title="More" class="ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <i data-lucide="plus" class="w-[20px] h-[20px]"></i>
+                            </button>
+<button onclick="toggleVoiceInput()" title="Dictate" class="alt-mic-btn ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
+                            </button>
+                            <div id="composer-vn-rail" class="flex shrink-0 items-center"></div>
+<button id="alt-circle-rail" type="button" class="w-10 h-10 rounded-full bg-[#D25D38] text-white flex items-center justify-center shadow-md hover:bg-[#B84E2E] transition-colors shrink-0" title="Voice conversation">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+                            </button>
+                        </div>
+                        <div class="flex-1 flex flex-col min-w-0">
+                            <div id="composer-chips-rail"></div>
+                            <div id="composer-slot-rail" class="flex min-w-0 px-2 py-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- v4.27: shared + menu — Camera / Photos / Files / Plugins / Think harder (theme-aware) -->
+                    <div id="composer-plus-menu" class="hidden absolute bottom-full left-0 mb-2 w-[248px] rounded-[20px] shadow-2xl p-2 z-30 ibs-surface border">
+                        <button onclick="composerPlusAction('camera')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
                             <i data-lucide="camera" class="w-5 h-5 shrink-0"></i> Camera
                         </button>
-                        <button onclick="composerPlusAction('photos')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left text-white text-[14px] font-medium">
+                        <button onclick="composerPlusAction('photos')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
                             <i data-lucide="image" class="w-5 h-5 shrink-0"></i> Photos
                         </button>
-                        <button onclick="composerPlusAction('files')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left text-white text-[14px] font-medium">
+                        <button onclick="composerPlusAction('files')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
                             <i data-lucide="paperclip" class="w-5 h-5 shrink-0"></i> Files
                         </button>
-                        <button onclick="composerPlusAction('plugins')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left text-white text-[14px] font-medium">
+                        <button onclick="composerPlusAction('plugins')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
                             <i data-lucide="layout-grid" class="w-5 h-5 shrink-0"></i> Plugins
                         </button>
-                        <div class="h-px bg-white/10 my-1"></div>
-                        <button id="composer-plus-think" onclick="composerPlusAction('think')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left text-white text-[14px] font-medium">
+                        <div class="h-px bg-[#F2F0E9] my-1"></div>
+                        <button id="composer-plus-think" onclick="composerPlusAction('think')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
                             <i data-lucide="brain" class="w-5 h-5 shrink-0"></i> <span class="flex-1">Think harder</span>
-                            <span id="composer-plus-think-check" class="hidden text-[#E8A88F] font-bold text-[16px] leading-none">&#10003;</span>
+                            <span id="composer-plus-think-check" class="hidden text-[#D25D38] font-bold text-[16px] leading-none">&#10003;</span>
                         </button>
                     </div>
                     <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(event)">
@@ -3458,13 +3532,20 @@
                      </div>
 
                      <div>
-                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.26</h3>
+                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.27</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Eight Input Bar Styles</strong> — Pro, Studio, Deck, Panel and Rail join Original, Minimal and Floating. Pick any of the eight in Settings → Themes.</li>
+                             <li><strong>Every Style Has Every Feature</strong> — Thinking, Length, Web, Canvas, Templates, attach, mic, voice note and send now work in all eight bars, not just the Original.</li>
+                             <li><strong>Theme-Aware Bars</strong> — Bars now match the app: light in light mode, dark in dark mode. No style forces its own colour.</li>
+                             <li><strong>Groq Voice Removed</strong> — The blocked Groq voice is gone (Groq retired the voice model). Voice replies use your configured TTS platform, then your device voice. Voice conversation and voice notes still transcribe with Groq Whisper — that part still works.</li>
+                         </ul>
+                        <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.26 — Previous Release</h3>
+                        <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Voice Conversation, No More Beeps</strong> — Starting and stopping voice chat no longer plays the phone's system beep, and the spoken reply now uses a natural voice with no setup needed.</li>
-                             <li><strong>Two New Input Bar Styles</strong> — ChatGPT (a dark pill with a + menu for Camera, Photos, Files, Plugins and Think harder) and Claude (a light bar with a model picker pill) join Original, Minimal and Floating. Pick any of the five in Settings → Themes.</li>
+                             <li><strong>Two New Input Bar Styles</strong> — Pro (a pill bar with a + menu for Camera, Photos, Files, Plugins and Think harder) and Studio (a two-row bar with a model picker pill) join Original, Minimal and Floating. Pick any of the five in Settings → Themes.</li>
                              <li><strong>Ask SnoahAi</strong> — The chat bar now invites you to ask, instead of saying "Message SnoahAI...".</li>
                              <li><strong>About Version, Fixed</strong> — The About screen now always shows the correct current version.</li>
-                         </ul>
+                        </ul>
                          <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.25 — Previous Release</h3>
                          <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Real App Icon + Installable</strong> — SnoahAI now has a proper logo — a bold 'S' mark in terracotta and cream — and installs as a real app on your phone, with an offline-ready home-screen icon.</li>
@@ -3708,7 +3789,7 @@
                             <li><strong>More Pollinations Models 🎨</strong> — Settings → Image Generation → Pollinations AI now offers 8 model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, and GPT Image.</li>
                             <li><strong>Temp Chat in Sidebar 🕐</strong> — The Temp Chat toggle moved from the input toolbar to the sidebar header. A clock icon button now sits to the left of the "+ New Chat" button for quick access without cluttering the chat input area.</li>
                             <li><strong>AI Platform &amp; Model Awareness 🤖</strong> — The AI now knows which platform and model it is currently running on. Ask "which AI are you?" or "what model is this?" and it will answer accurately based on your current Settings selection.</li>
-                            <li><strong>5 TTS Platforms 🔊</strong> — Settings → TTS Platform dropdown now offers: Built-in Web Speech (free, no key), ElevenLabs (existing, freemium), OpenAI TTS (paid, multi-key), Groq TTS (free tier, multi-key), and Gemini TTS (free, reuses Gemini key). Falls back to built-in if selected platform fails.</li>
+                            <li><strong>5 TTS Platforms 🔊</strong> — Settings → TTS Platform dropdown now offers: Built-in Web Speech (free, no key), ElevenLabs (existing, freemium), OpenAI TTS (paid, multi-key), and Gemini TTS (free, reuses Gemini key). Falls back to built-in if selected platform fails. <em>(Groq TTS was removed in v4.27 — Groq retired the voice model.)</em></li>
                             <li><strong>5 Image Generation Platforms 🖼️</strong> — Settings → Image Platform dropdown now includes NVIDIA NIM (free, FLUX.1/SDXL), Together AI (free+paid tier, FLUX.1/SDXL), and Hugging Face (free tier, FLUX.1/SD3.5). All support multi-key auto-rotation.</li>
                             <li><strong>Image &amp; TTS Usage Tracking 📊</strong> — Token Management dashboard now shows Images Generated per platform and TTS Characters Used per provider. Resets together with token usage.</li>
                             <li><strong>Image Generation 🖼️</strong> — Generate images directly in chat! Type <code>/image &lt;prompt&gt;</code> or say "generate image", "create image", or "draw". Supports two providers: Pollinations AI (add your key in Settings → Image Generation) and Gemini Imagen (reuses your Gemini key). Priority: Pollinations first if a key is set, then Gemini Imagen. Generated images appear as styled cards with a download button and provider label. A loading spinner is shown while generating.</li>
@@ -4179,7 +4260,7 @@
         // Single source of truth for the release version. The About dialog,
         // the Updates panel badge/heading and both Settings version labels
         // are set from it at startup, so they can never drift apart again.
-        const APP_VERSION = '4.26';
+        const APP_VERSION = '4.27';
         function syncAppVersionLabels() {
             const about = document.getElementById('about-version-label');
             if (about) about.textContent = 'Version ' + APP_VERSION;
@@ -4196,7 +4277,10 @@
         // Declared up here (not beside applyInputBarStyle) because the
         // startup code calls applyInputBarStyle() before the later
         // declarations run — a const down there would be a TDZ crash.
-        const INPUT_BAR_STYLES = ['original', 'minimal', 'floating', 'chatgpt', 'claude'];
+        const INPUT_BAR_STYLES = ['original', 'minimal', 'floating', 'pro', 'studio', 'deck', 'panel', 'rail'];
+        // v4.27: old style keys migrate to their new names ('chatgpt' was
+        // renamed Pro, 'claude' Studio) so nobody loses their choice.
+        const INPUT_BAR_STYLE_ALIASES = { chatgpt: 'pro', claude: 'studio' };
         const ALT_WAVE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>';
         const ALT_SEND_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
         const ALT_STOP_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
@@ -4456,14 +4540,13 @@
 
         // TTS platform
         let ttsPlatform = localStorage.getItem('ttsPlatform') || 'webspeech';
+        // v4.27: Groq TTS was removed (Groq retired playai-tts) — users who
+        // had it selected fall back to built-in Web Speech.
+        if (ttsPlatform === 'groq_tts') { ttsPlatform = 'webspeech'; try { localStorage.setItem('ttsPlatform', 'webspeech'); } catch (e) {} }
         // OpenAI TTS
         let openaiTtsKeys = _loadKeys('openaiTtsApiKeys');
         let openaiTtsKeyIdx = Math.max(0, parseInt(localStorage.getItem('openaiTtsKeyIndex') || '0'));
         if (openaiTtsKeyIdx >= openaiTtsKeys.length) openaiTtsKeyIdx = 0;
-        // Groq TTS
-        let groqTtsKeys = _loadKeys('groqTtsApiKeys');
-        let groqTtsKeyIdx = Math.max(0, parseInt(localStorage.getItem('groqTtsKeyIndex') || '0'));
-        if (groqTtsKeyIdx >= groqTtsKeys.length) groqTtsKeyIdx = 0;
 
         // Usage counters for image generation and TTS (session-based, stored in localStorage)
         let usageCounters = JSON.parse(localStorage.getItem('snoah_usage_counters') || 'null') || {
@@ -4479,7 +4562,6 @@
             videosCount: 0,
             elevenLabsCharsUsed: 0,
             openaiTtsCharsUsed: 0,
-            groqTtsCharsUsed: 0,
             geminiTtsCharsUsed: 0
         };
         function saveUsageCounters() {
@@ -4605,8 +4687,10 @@
         ];
         let fontSize = localStorage.getItem('snoah_fontsize') || 'md';
         let currentTheme = localStorage.getItem('snoah_theme') || 'default';
-        // v4.25: input bar style (Original / Minimal / Floating). Original is default.
+        // v4.25: input bar style (v4.27: eight styles). Original is default.
         let inputBarStyle = localStorage.getItem('snoah_inputbar_style') || 'original';
+        if (inputBarStyle === 'chatgpt') inputBarStyle = 'pro';
+        if (inputBarStyle === 'claude') inputBarStyle = 'studio';
         const themeAccents = { default:'#D25D38', ocean:'#1A6EBD', forest:'#2D7A4F', rose:'#C4396B' };
         let customPersona = localStorage.getItem('snoah_persona') || '';
         let userName = localStorage.getItem('snoah_user_name') || '';
@@ -6527,7 +6611,6 @@
             const ttsCounters = [
                 { key: 'elevenLabsCharsUsed', label: 'ElevenLabs TTS', color: '#F97316' },
                 { key: 'openaiTtsCharsUsed', label: 'OpenAI TTS', color: '#10A37F' },
-                { key: 'groqTtsCharsUsed', label: 'Groq TTS', color: '#F97316' },
                 { key: 'geminiTtsCharsUsed', label: 'Gemini TTS', color: '#4285F4' }
             ];
             ttsCounters.forEach(c => {
@@ -6583,7 +6666,7 @@
                 tokenUsage[p] = { promptTokens:0, completionTokens:0, totalTokens:0, requestCount:0 };
             });
             tokenUsage.history = [];
-            usageCounters = { pollinationsImagesCount:0, geminiImagesCount:0, nvidiaImagesCount:0, togetherImagesCount:0, hfImagesCount:0, elevenLabsCharsUsed:0, openaiTtsCharsUsed:0, groqTtsCharsUsed:0, geminiTtsCharsUsed:0 };
+            usageCounters = { pollinationsImagesCount:0, geminiImagesCount:0, nvidiaImagesCount:0, togetherImagesCount:0, hfImagesCount:0, elevenLabsCharsUsed:0, openaiTtsCharsUsed:0, geminiTtsCharsUsed:0 };
             saveUsageCounters();
             saveTokenUsage();
             renderTokenModal();
@@ -6736,7 +6819,7 @@
                 sendBtn.style.backgroundColor = '';
                 if (icon) { icon.innerHTML = '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'; }
             }
-            // v4.26: keep the ChatGPT / Claude circle buttons in sync.
+            // v4.26: keep the alt-bar circle buttons in sync.
             if (typeof updateAltComposerButtons === 'function') updateAltComposerButtons();
         }
 
@@ -7606,13 +7689,10 @@
             const klingSecretStatus = document.getElementById('kling-secret-status');
             if (klingSecretStatus) klingSecretStatus.textContent = klingSecret ? 'Secret saved ✓' : 'No secret saved yet';
             renderOpenaiTtsKeysList();
-            renderGroqTtsKeysList();
             const openaiTtsVoiceSel = document.getElementById('settings-openai-tts-voice');
             if (openaiTtsVoiceSel) openaiTtsVoiceSel.value = localStorage.getItem('openaiTtsVoice') || 'alloy';
             const openaiTtsModelSel = document.getElementById('settings-openai-tts-model');
             if (openaiTtsModelSel) openaiTtsModelSel.value = localStorage.getItem('openaiTtsModel') || 'tts-1';
-            const groqTtsVoiceSel = document.getElementById('settings-groq-tts-voice');
-            if (groqTtsVoiceSel) groqTtsVoiceSel.value = localStorage.getItem('groqTtsVoice') || 'Arista-PlayAI';
             const geminiTtsVoiceSel = document.getElementById('settings-gemini-tts-voice');
             if (geminiTtsVoiceSel) geminiTtsVoiceSel.value = localStorage.getItem('geminiTtsVoice') || 'Aoede';
             renderNotionKeyStatus();
@@ -8130,8 +8210,6 @@
             if (openaiTtsVoiceSel2) localStorage.setItem('openaiTtsVoice', openaiTtsVoiceSel2.value);
             const openaiTtsModelSel2 = document.getElementById('settings-openai-tts-model');
             if (openaiTtsModelSel2) localStorage.setItem('openaiTtsModel', openaiTtsModelSel2.value);
-            const groqTtsVoiceSel2 = document.getElementById('settings-groq-tts-voice');
-            if (groqTtsVoiceSel2) localStorage.setItem('groqTtsVoice', groqTtsVoiceSel2.value);
             const geminiTtsVoiceSel2 = document.getElementById('settings-gemini-tts-voice');
             if (geminiTtsVoiceSel2) localStorage.setItem('geminiTtsVoice', geminiTtsVoiceSel2.value);
             // Save Image Generation settings (keys saved immediately via addPolKey/removePolKey)
@@ -9076,43 +9154,10 @@
             renderOpenaiTtsKeysList();
         }
 
-        function renderGroqTtsKeysList() {
-            const list = document.getElementById('groq-tts-keys-list');
-            if (!list) return;
-            const validKeys = groqTtsKeys.filter(k => typeof k === 'string' && k.length > 0);
-            if (!validKeys.length) { list.innerHTML = '<p class="text-[12px] text-[#A3A095]">No keys added yet</p>'; return; }
-            list.innerHTML = validKeys.map((k, i) =>
-                '<div class="flex items-center gap-2 bg-[#F2F0E9] rounded-xl px-3 py-2">' +
-                '<span class="flex-1 font-mono text-[12px] text-[#5B5951] truncate">' +
-                (i === groqTtsKeyIdx ? '<span class="text-[10px] font-bold text-green-600 mr-1.5">ACTIVE</span>' : '') +
-                k.substring(0,8) + '••••••••' + k.slice(-4) + '</span>' +
-                '<button onclick="removeGroqTtsKey(' + i + ')" class="text-[#A3A095] hover:text-[#D25D38] transition-colors shrink-0 text-[18px] leading-none">&times;</button>' +
-                '</div>'
-            ).join('');
-        }
-        function addGroqTtsKey() {
-            const input = document.getElementById('settings-groq-tts-newkey');
-            const key = (input && input.value || '').trim();
-            if (!key) { showToast('Paste a key first'); return; }
-            if (groqTtsKeys.includes(key)) { showToast('Key already added'); return; }
-            groqTtsKeys.push(key);
-            localStorage.setItem('groqTtsApiKeys', JSON.stringify(groqTtsKeys));
-            input.value = '';
-            renderGroqTtsKeysList();
-            showToast('Groq TTS key added ✓ (' + groqTtsKeys.length + ' total)');
-        }
-        function removeGroqTtsKey(idx) {
-            groqTtsKeys.splice(idx, 1);
-            groqTtsKeyIdx = groqTtsKeys.length ? Math.min(groqTtsKeyIdx, groqTtsKeys.length - 1) : 0;
-            localStorage.setItem('groqTtsApiKeys', JSON.stringify(groqTtsKeys));
-            localStorage.setItem('groqTtsKeyIndex', String(groqTtsKeyIdx));
-            renderGroqTtsKeysList();
-        }
-
         function switchTtsPlatform(val, silent) {
             ttsPlatform = val;
             if (!silent) localStorage.setItem('ttsPlatform', val);
-            ['webspeech','elevenlabs','openai_tts','groq_tts','gemini_tts'].forEach(p => {
+            ['webspeech','elevenlabs','openai_tts','gemini_tts'].forEach(p => {
                 const sec = document.getElementById('tts-section-' + p);
                 if (sec) sec.classList.toggle('hidden', val !== p);
             });
@@ -10762,7 +10807,7 @@ self.onmessage = async (event) => {
         }
 
         function backupChats() {
-            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_models_recent','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_inputbar_style','snoah_chat_folders','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','groqTtsVoice','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','groqTtsKeys','groqTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
+            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_models_recent','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_inputbar_style','snoah_chat_folders','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
             const settings = {};
             settingsKeys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) settings[k] = v; });
             const data = { version: 2, app: 'SnoahAI', exported: new Date().toISOString(), chats: allChats, settings };
@@ -10804,7 +10849,7 @@ self.onmessage = async (event) => {
         }
         function refreshStorageStats() {
             const chatStr = localStorage.getItem('snoah_all_chats') || '';
-            const apiKeyNames = ['snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','pollinationsApiKeys','openaiTtsKeys','groqTtsKeys','nvidiaImageKeys','togetherImageKeys','hfImageKeys','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','magicHourVideoKeys','pollinationsVideoKeys','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys'];
+            const apiKeyNames = ['snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','pollinationsApiKeys','openaiTtsKeys','nvidiaImageKeys','togetherImageKeys','hfImageKeys','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','magicHourVideoKeys','pollinationsVideoKeys','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys'];
             let keysBytes = 0;
             apiKeyNames.forEach(k => { const v = localStorage.getItem(k); if (v) keysBytes += new TextEncoder().encode(v).length; });
             const memNames = ['snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library'];
@@ -10827,7 +10872,7 @@ self.onmessage = async (event) => {
         }
         function clearApiKeysStorage() {
             if (!confirm('Clear all API keys? You will need to re-enter them.')) return;
-            ['snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','pollinationsApiKeys','openaiTtsKeys','groqTtsKeys','nvidiaImageKeys','togetherImageKeys','hfImageKeys','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys'].forEach(k => localStorage.removeItem(k));
+            ['snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','pollinationsApiKeys','openaiTtsKeys','nvidiaImageKeys','togetherImageKeys','hfImageKeys','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys'].forEach(k => localStorage.removeItem(k));
             geminiKeys = []; orKeys = []; groqKeys = []; togetherKeys = []; mistralKeys = [];
             showToast('All API keys cleared ✓');
             refreshStorageStats();
@@ -10863,7 +10908,7 @@ self.onmessage = async (event) => {
                 const svg = micBtn.querySelector('svg');
                 if (svg) svg.innerHTML = lucide._svgs['mic'];
             }
-            // v4.26: the ChatGPT / Claude bars have their own mic buttons.
+            // v4.26: the alt bars have their own mic buttons.
             document.querySelectorAll('.alt-mic-btn').forEach(function (b) { b.classList.remove('mic-active'); b.style.color = ''; });
         }
 
@@ -10905,7 +10950,7 @@ self.onmessage = async (event) => {
             speechRecognition.onstart = () => {
                 isListening = true;
                 if (micBtn) micBtn.className = 'p-2 mb-0.5 rounded-full transition-all text-[#D25D38] bg-[#FDF4F2] mic-active';
-                // v4.26: highlight the ChatGPT / Claude mic buttons too.
+                // v4.26: highlight the alt-bar mic buttons too.
                 document.querySelectorAll('.alt-mic-btn').forEach(function (b) { b.classList.add('mic-active'); b.style.color = '#D25D38'; });
                 showToast('🎤 Listening… tap mic to stop');
             };
@@ -11596,25 +11641,67 @@ self.onmessage = async (event) => {
         // ChatGPT is a dark pill and Claude a light two-row bar, each with
         // its own + menu and waveform/send circle.
         // (INPUT_BAR_STYLES lives at the top of this script — see the TDZ note there.)
+        // ── INPUT BAR STYLE (v4.25; v4.26 adds Pro + Studio; v4.27 adds Deck, Panel, Rail) ──
+        // Eight styles share ONE #chat-input, ONE #feature-chips strip and
+        // ONE #voicenote-btn: they are moved between the active style's
+        // slots, so their value, focus, listeners and state survive a
+        // style switch. Original / Minimal / Floating keep the classic
+        // composer-box (chips + attach / mic / voice-note / send row);
+        // the other five are layout shells (pill, two-row bar, chips-below,
+        // collapsible panel, vertical rail) with their own + menu, mic,
+        // voice-note and waveform/send circle slots. Every style is
+        // theme-aware: surfaces use .ibs-surface (white in light mode,
+        // #252422 in dark mode) — no style forces a colour.
+        // (INPUT_BAR_STYLES lives at the top of this script — see the TDZ note there.)
         function applyInputBarStyle(name) {
+            if (INPUT_BAR_STYLE_ALIASES[name]) name = INPUT_BAR_STYLE_ALIASES[name];
             inputBarStyle = INPUT_BAR_STYLES.indexOf(name) >= 0 ? name : 'original';
             try { localStorage.setItem('snoah_inputbar_style', inputBarStyle); } catch (e) {}
             const box = document.getElementById('composer-box');
-            const chatgpt = document.getElementById('composer-chatgpt');
-            const claude = document.getElementById('composer-claude');
             const input = document.getElementById('chat-input');
-            const slotId = inputBarStyle === 'chatgpt' ? 'composer-slot-chatgpt' : inputBarStyle === 'claude' ? 'composer-slot-claude' : 'composer-slot-original';
+            const chips = document.getElementById('feature-chips');
+            const vnBtn = document.getElementById('voicenote-btn');
+            const sendBtn = document.getElementById('send-btn');
+            const isBoxStyle = inputBarStyle === 'original' || inputBarStyle === 'minimal' || inputBarStyle === 'floating';
+            // Move the shared #chat-input into the active style's slot.
+            const slotId = isBoxStyle ? 'composer-slot-original' : 'composer-slot-' + inputBarStyle;
             const slot = document.getElementById(slotId);
             if (slot && input && input.parentElement !== slot) slot.appendChild(input);
-            const isAlt = inputBarStyle === 'chatgpt' || inputBarStyle === 'claude';
+            // Move the shared feature-chip strip into the active style's slot
+            // (back to the top of composer-box for the classic styles).
+            if (chips) {
+                if (isBoxStyle) {
+                    if (box && box.firstChild !== chips) box.insertBefore(chips, box.firstChild);
+                } else {
+                    const chipSlot = document.getElementById('composer-chips-' + inputBarStyle);
+                    if (chipSlot && chips.parentElement !== chipSlot) chipSlot.appendChild(chips);
+                }
+            }
+            // Move the shared voice-note button into the active style's slot
+            // (back before the send button for the classic styles).
+            if (vnBtn) {
+                if (isBoxStyle) {
+                    if (sendBtn && sendBtn.parentElement) {
+                        const row = sendBtn.parentElement;
+                        if (vnBtn.parentElement !== row || vnBtn.nextElementSibling !== sendBtn) row.insertBefore(vnBtn, sendBtn);
+                    }
+                } else {
+                    const vnSlot = document.getElementById('composer-vn-' + inputBarStyle);
+                    if (vnSlot && vnBtn.parentElement !== vnSlot) vnSlot.appendChild(vnBtn);
+                }
+            }
+            // Show the active composer, hide the rest.
             if (box) {
                 box.classList.remove('inputbar-original', 'inputbar-minimal', 'inputbar-floating');
-                box.classList.toggle('hidden', isAlt);
-                if (!isAlt) box.classList.add('inputbar-' + inputBarStyle);
+                box.classList.toggle('hidden', !isBoxStyle);
+                if (isBoxStyle) box.classList.add('inputbar-' + inputBarStyle);
                 box.setAttribute('data-inputbar-style', inputBarStyle);
             }
-            if (chatgpt) chatgpt.classList.toggle('hidden', inputBarStyle !== 'chatgpt');
-            if (claude) claude.classList.toggle('hidden', inputBarStyle !== 'claude');
+            INPUT_BAR_STYLES.forEach(function (st) {
+                if (st === 'original' || st === 'minimal' || st === 'floating') return;
+                const el = document.getElementById('composer-' + st);
+                if (el) el.classList.toggle('hidden', st !== inputBarStyle);
+            });
             INPUT_BAR_STYLES.forEach(function (st) {
                 const b = document.getElementById('ibs-' + st);
                 if (b) {
@@ -11625,13 +11712,15 @@ self.onmessage = async (event) => {
                 }
             });
             closeComposerPlusMenu();
+            closeComposerPanel();
             updateAltComposerButtons();
             updateAltModelPill();
         }
         function setInputBarStyle(name) { applyInputBarStyle(name); showToast('Input bar style updated'); }
 
         // ── v4.26: alt composer circle (waveform / send / stop) ─────────
-        // The ChatGPT and Claude bars have one circle button: it opens
+        // Every alt bar (Pro, Studio, Deck, Panel, Rail) has one circle
+        // button: it opens
         // voice conversation when the input is empty, becomes a send arrow
         // when there is text or an attachment, and a stop square while the
         // AI is replying. Synced from updateSendButton().
@@ -11640,37 +11729,46 @@ self.onmessage = async (event) => {
         function updateAltComposerButtons() {
             const hasInput = (chatInput && chatInput.value.trim() !== '') || uploadedImages.length > 0 || uploadedImage !== null;
             const busy = isLoading || isStreaming;
-            ['chatgpt', 'claude'].forEach(function (style) {
+            ['pro', 'studio', 'deck', 'panel', 'rail'].forEach(function (style) {
                 const btn = document.getElementById('alt-circle-' + style);
                 if (!btn) return;
+                // v4.27: mirror onclick with ontouchend so a tap on a phone fires
+                // the same action even when the browser does not synthesize a
+                // compatibility click (same pattern as #send-btn). preventDefault
+                // stops the double-fire; debouncedSend's 300ms guard is the backstop.
                 if (busy) {
                     btn.innerHTML = ALT_STOP_SVG;
                     btn.title = 'Stop';
                     btn.onclick = function () { stopGeneration(); };
+                    btn.ontouchend = function (e) { if (e) e.preventDefault(); stopGeneration(); };
                 } else if (hasInput) {
                     btn.innerHTML = ALT_SEND_SVG;
                     btn.title = 'Send';
                     btn.onclick = function () { debouncedSend(); };
+                    btn.ontouchend = function (e) { if (e) e.preventDefault(); debouncedSend(); };
                 } else {
                     btn.innerHTML = ALT_WAVE_SVG;
                     btn.title = 'Voice conversation';
                     btn.onclick = function () { openVoiceConversation(); };
+                    btn.ontouchend = function (e) { if (e) e.preventDefault(); openVoiceConversation(); };
                 }
             });
         }
-        // ── v4.26: Claude-style model pill ───────────────────────────────
+        // ── v4.26: model pill (Studio + Panel) ───────────────────────────
         // Shows the active model id; tap opens Settings on the API tab
         // where the model is picked. Refreshed from updateModelLabels().
+        // v4.27: every style with a model pill uses the shared class, so
+        // all of them update — not just one id.
         function updateAltModelPill() {
-            const label = document.getElementById('alt-model-pill-label');
-            if (!label) return;
+            const labels = document.querySelectorAll('.alt-model-pill-label');
+            if (!labels.length) return;
             let activeModel = '';
             try {
                 activeModel = (typeof fcMainEnabled === 'function' && fcMainEnabled() && typeof _fcModelsReady !== 'undefined' && _fcModelsReady) ? fcMainSelectedModel() : getActiveModelIdForPlatform(platform);
             } catch (e) { activeModel = ''; }
-            label.textContent = activeModel || 'Gemini';
+            labels.forEach(function (label) { label.textContent = activeModel || 'Gemini'; });
         }
-        // ── v4.26: shared + menu (ChatGPT / Claude bars) ────────────────
+        // ── v4.26: shared + menu (alt bars) ─────────────────────────────
         function toggleComposerPlusMenu(e) {
             if (e) e.stopPropagation();
             const menu = document.getElementById('composer-plus-menu');
@@ -11712,6 +11810,23 @@ self.onmessage = async (event) => {
                 setThinkingMode('detailed');
                 showToast('Think harder on — detailed thinking');
             }
+        }
+
+        // ── v4.27: Panel style — collapsible feature panel ─────────────
+        function toggleComposerPanel(e) {
+            if (e) e.stopPropagation();
+            const body = document.getElementById('composer-panel-body');
+            const chev = document.getElementById('composer-panel-chevron');
+            if (!body) return;
+            const willOpen = body.classList.contains('hidden');
+            body.classList.toggle('hidden', !willOpen);
+            if (chev) chev.style.transform = willOpen ? 'rotate(180deg)' : '';
+        }
+        function closeComposerPanel() {
+            const body = document.getElementById('composer-panel-body');
+            if (body) body.classList.add('hidden');
+            const chev = document.getElementById('composer-panel-chevron');
+            if (chev) chev.style.transform = '';
         }
 
         // ── THEME ──────────────────────────────────────────────────────
@@ -11978,13 +12093,11 @@ self.onmessage = async (event) => {
                 _speakWithElevenLabs(clean, btn);
             } else if (platform === 'openai_tts' && openaiTtsKeys.length > 0) {
                 _speakWithOpenAITts(clean, btn);
-            } else if (platform === 'groq_tts' && groqTtsKeys.length > 0) {
-                _speakWithGroqTts(clean, btn);
             } else if (platform === 'gemini_tts') {
                 _speakWithGeminiTts(clean, btn);
             } else {
                 if (platform !== 'webspeech' && platform !== 'elevenlabs') {
-                    showToast(({'openai_tts':'OpenAI TTS','groq_tts':'Groq TTS','gemini_tts':'Gemini TTS'}[platform] || platform) + ' TTS failed, using built-in');
+                    showToast(({'openai_tts':'OpenAI TTS','gemini_tts':'Gemini TTS'}[platform] || platform) + ' TTS failed, using built-in');
                 }
                 _speakWithWebSpeech(clean, btn);
             }
@@ -12108,53 +12221,6 @@ self.onmessage = async (event) => {
                     const p = audio.play();
                     if (p) p.catch(() => { URL.revokeObjectURL(url); btn._elAudio = null; ttsActive = false; btn.classList.remove('tts-active','text-[#D25D38]'); btn._wasSpeaking = false; _speakWithWebSpeech(clean, btn); });
                 }).catch(() => { ttsActive = false; btn.classList.remove('tts-active','text-[#D25D38]'); btn._wasSpeaking = false; showToast('OpenAI TTS failed, using built-in'); _speakWithWebSpeech(clean, btn); });
-            };
-            tryNextKey();
-        }
-
-        function _speakWithGroqTts(clean, btn) {
-            const voice = localStorage.getItem('groqTtsVoice') || 'Arista-PlayAI';
-            ttsActive = true;
-            btn.classList.add('tts-active','text-[#D25D38]');
-            btn._wasSpeaking = true;
-            let triedCount = 0;
-            const tryNextKey = () => {
-                if (triedCount >= groqTtsKeys.length) {
-                    showToast('All Groq TTS keys failed, using built-in');
-                    ttsActive = false;
-                    btn.classList.remove('tts-active','text-[#D25D38]');
-                    btn._wasSpeaking = false;
-                    _speakWithWebSpeech(clean, btn);
-                    return;
-                }
-                const key = groqTtsKeys[groqTtsKeyIdx];
-                triedCount++;
-                fetch('https://api.groq.com/openai/v1/audio/speech', {
-                    method: 'POST',
-                    headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ model: 'playai-tts', voice: voice, input: clean, response_format: 'mp3' })
-                }).then(res => {
-                    if (res.status === 401 || res.status === 429) {
-                        showToast('Groq TTS key rotated');
-                        groqTtsKeyIdx = (groqTtsKeyIdx + 1) % groqTtsKeys.length;
-                        localStorage.setItem('groqTtsKeyIndex', String(groqTtsKeyIdx));
-                        tryNextKey();
-                        return null;
-                    }
-                    if (!res.ok) throw new Error('groq_tts_err_' + res.status);
-                    return res.blob();
-                }).then(blob => {
-                    if (!blob) return;
-                    usageCounters.groqTtsCharsUsed += clean.length;
-                    saveUsageCounters();
-                    const url = URL.createObjectURL(blob);
-                    const audio = new Audio(url);
-                    btn._elAudio = audio;
-                    audio.onended = () => { ttsActive = false; btn.classList.remove('tts-active','text-[#D25D38]'); btn._wasSpeaking = false; btn._elAudio = null; URL.revokeObjectURL(url); };
-                    audio.onerror = () => { ttsActive = false; btn.classList.remove('tts-active','text-[#D25D38]'); btn._wasSpeaking = false; btn._elAudio = null; URL.revokeObjectURL(url); _speakWithWebSpeech(clean, btn); };
-                    const p = audio.play();
-                    if (p) p.catch(() => { URL.revokeObjectURL(url); btn._elAudio = null; ttsActive = false; btn.classList.remove('tts-active','text-[#D25D38]'); btn._wasSpeaking = false; _speakWithWebSpeech(clean, btn); });
-                }).catch(() => { ttsActive = false; btn.classList.remove('tts-active','text-[#D25D38]'); btn._wasSpeaking = false; showToast('Groq TTS failed, using built-in'); _speakWithWebSpeech(clean, btn); });
             };
             tryNextKey();
         }
@@ -13860,9 +13926,9 @@ FEATURES:
 59. GLOBAL COMMUNITY CHAT: ☰ → Community — opens a full-screen live chat room shared by ALL SnoahAI users worldwide in real time. Powered by Firebase Firestore with onSnapshot for instant message delivery. Messages include sender name, time, and are stored in the 'community_chat' Firestore collection. The modal has two tabs: 💬 Live Chat (the global chat room) and 📬 Contact & Feedback (feedback form, feature poll, plus Telegram/Instagram/GitHub links). Max 500 chars per message, 3-second cooldown to prevent spam. The user's saved name from Settings is shown as their display name.
 60. CHEMISTRY RENDERING: KaTeX mhchem extension is loaded alongside KaTeX. Chemistry equations using \\ce{...} notation render beautifully in both inline ($...$) and display ($$...$$) math blocks. Examples: $\\ce{H2O}$ renders as water, $\\ce{2H2 + O2 -> 2H2O}$ renders a balanced equation with arrow. Use \\ce{} for any chemical formula or reaction equation.
 61. MATH & MARKDOWN RENDERING: All lines in the AI response go through processInlineRaw() which handles: display math ($$...$$), inline math ($...$), chemistry (\\ce{}), HTML escaping, bold/italic/code/link Markdown in the correct order. The renderer also supports: blockquotes (> text renders with a styled left accent bar), horizontal rules (---, ***, or ___ render as dividers), and ~~~ as an alternate code fence alongside backtick fences. All markdown state (blockquotes, lists, tables, code blocks) is properly flushed when switching context to prevent malformed output.
-62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Groq TTS (free tier, multi-key pool stored as groqTtsApiKeys, voices: Arista-PlayAI/Atlas-PlayAI/Fritz-PlayAI), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.
+62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.
 63. IMAGE GENERATION: Type /image <prompt> or include "generate image", "create image", or "draw" in your message to generate an image directly in chat. Supports 9 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.
-64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Groq TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().
+64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().
 65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit reasoning in the stream (delta.reasoning, delta.reasoning_content, delta.reasoning_details, Gemini thought parts — e.g. DeepSeek, Qwen, Nemotron) all have their reasoning content captured, including when a model emits thinking twice in one reply and displayed in the collapsible "💭 Thought Process" dropdown, cleanly separated from the main answer.
 66. PLATFORM & MODEL AWARENESS: The AI always knows which platform and model it is running on (injected dynamically into the system prompt). When asked "which AI are you?", "what model is this?", or "which platform?" it gives the accurate answer based on the current selection.
 67. ARTIFACTS: When the AI responds with a code block (any language), it is shown as a compact "Artifact Card" instead of a raw code block. The card shows a file icon, filename (e.g. index.html, script.js), language badge, line count, and a 5-line code preview. A dark "Open Artifact" button at the bottom opens a full-screen Artifact Viewer. The viewer has: a header bar with back arrow, filename, language badge, and close (X) button; a Preview/Code pill tab switcher. Preview tab renders the artifact in a sandboxed iframe (for HTML, SVG, JavaScript, CSS, TypeScript, JSX/TSX) or as a Mermaid diagram. Code tab shows the raw syntax-highlighted code with Copy and Download buttons. The iframe uses sandbox="allow-scripts allow-same-origin" for security.
@@ -13878,7 +13944,7 @@ FEATURES:
 78. UNIVERSAL WEB SEARCH: All 21+ AI platforms can now perform real-time web search. Web search is not limited to Gemini. When Web Search is ON, the app pre-fetches results from the configured Web Search Platform (Tavily/Brave/Serper/Custom/Gemini) and injects them into the selected AI's system context. The AI then answers using live data. The selected AI (Groq, NVIDIA, Claude, etc.) handles the actual response with web context.
 79. AI FEATURE CONTROL COMMANDS: The AI can toggle app features by including [SNOAH: feature=value] in its response. Features: canvas (on/off), thinking (on/off), web_search (on/off). When the user asks the AI to turn a feature on or off, the AI responds with the appropriate [SNOAH:...] command and the app applies it automatically. Control tags are removed from the displayed text.
 80. MANUAL MEMORY SAVES: Any AI platform can save facts to memory. When the user says "save this to memory" or "remember this", the AI includes [MEMORY: fact1. fact2.] in its response. The app parses these tags, saves the facts to the memory bank, and removes the tags from displayed text. Auto Memory extraction also now works with all platforms — uses Gemini if available, otherwise uses the currently active platform.
-82. INSTANT TTS: Text-to-Speech now speaks immediately using the device's built-in WebSpeech API without waiting for the browser voice list to load. All TTS platforms (WebSpeech, ElevenLabs, OpenAI TTS, Groq TTS, Gemini TTS) respond faster. The default is WebSpeech (free, no key).
+82. INSTANT TTS: Text-to-Speech now speaks immediately using the device's built-in WebSpeech API without waiting for the browser voice list to load. All TTS platforms (WebSpeech, ElevenLabs, OpenAI TTS, Gemini TTS) respond faster. The default is WebSpeech (free, no key).
 83. FIXED VOICE INPUT (STT): The microphone speech-to-text now works reliably. It starts SpeechRecognition directly without a competing getUserMedia audio stream. Tap the mic 🎤 button, speak your message, and the transcribed text appears live in the input bar. Tap again to stop.
 84. SMOOTH SCROLL DURING STREAMING: Users can now scroll freely up or down while an AI response is streaming. Auto-scroll pauses automatically the moment the user scrolls away from the bottom, and resumes when the user scrolls back near the bottom. Streaming no longer locks the viewport.
 85. SEPARATE COOKIES CONSENT: The new-user welcome screen now has two checkboxes. (1) Terms & Conditions (required — must be accepted to proceed). (2) Allow Multiple API Keys (optional — when checked, enables storing multiple API keys per platform with auto-rotation on rate limits). The cookies consent can also be toggled later in Preferences → App & Info → Multi-Key Storage.
@@ -13906,7 +13972,7 @@ FEATURES:
 107. CANVAS FULLSCREEN CONTROL: Artifact viewer includes a fullscreen button plus close (X) exit, enabling full-screen code/canvas viewing.
 108. PLATFORM-SPECIFIC PARAMETERS: Temperature, Top P, Top K, and Max Tokens are stored per selected AI platform and auto-load when switching platforms.
  109. TEXT SELECTION QUICK ACTIONS: When the user selects text inside any AI response, a floating dark toolbar appears above the selection with three buttons: Copy (copies the selected text), Ask AI (fills the chat input with "Explain this: [selected text]" ready to send), and Simplify (fills the chat input with "Simplify this in plain language: [selected text]" ready to send). The toolbar hides on click-outside, Escape, or after using an action. Only appears on AI message bubbles, not user messages.
-110. VOICE CONVERSATION MODE: Separate dedicated voice mode with natural voice-to-voice dialogue. Tap the microphone icon in the header to activate. Features turn-taking, interruption handling, auto-response, and live transcript. Listening records your voice and transcribes it with Groq Whisper (no on-device speech recognition, so no system beep plays when you start or stop); the AI reply uses your configured TTS platform (ElevenLabs, OpenAI, Groq, Gemini) first, then a server voice, and the most natural device voice only as a last resort. Starting and stopping plays a short chime — never a spoken sound.
+110. VOICE CONVERSATION MODE: Separate dedicated voice mode with natural voice-to-voice dialogue. Tap the microphone icon in the header to activate. Features turn-taking, interruption handling, auto-response, and live transcript. Listening records your voice and transcribes it with Groq Whisper (no on-device speech recognition, so no system beep plays when you start or stop); the AI reply uses your configured TTS platform (ElevenLabs, OpenAI, Gemini) first, and the most natural device voice only as a last resort. Starting and stopping plays a short chime — never a spoken sound.
 111. WORKFLOW AUTOMATION ENGINE: Multi-step task execution system with pre-built templates (Code Review, Code Execution, Debug Analysis, Documentation) and custom workflow builder. Access via Workflow button (⚡) in input toolbar. Executes steps sequentially with AI assistance, shows real-time progress, and saves execution history.
 112. GITHUB INTEGRATION: Secure OAuth-based GitHub integration for repository operations. Configure in Settings → API → GitHub Integration with Personal Access Token. Features: create issues, fetch repository data, code review workflows, connection testing. Uses secure token-based authentication via /api/github proxy.
 113. SLACK INTEGRATION: Secure OAuth-based Slack integration for team communication. Configure in Settings → API → Slack Integration with Bot Token. Features: send messages to channels, fetch channel list, team communication, connection testing. Uses secure token-based authentication via /api/slack proxy.
@@ -14001,8 +14067,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "temp-chat": "7. TEMP CHAT (🕐 Temp Chat button): Start a temporary conversation that won't be saved to chat history. Perfect for quick questions or sensitive topics. A yellow banner shows when Temp Chat is active. Toggle on/off with the clock icon button in the top header bar (to the left of the Search and New Chat icons on the right side of the header).",
             "templates": "6. TEMPLATES (🔖 Templates button): Pre-saved prompt starters. Built-in templates: Explain Simply, Clinical Summary, Compare & Contrast, Step by Step, AI Workflow, Action Checklist. Users can add custom templates with a name and text. Templates are saved to device storage.\n18. SLASH COMMANDS: Type / in the input box for quick shortcuts: /explain, /summarize, /translate, /shorter, /longer, /bullets, /code, /compare, /workflow, /checklist. These insert prompt templates instantly.",
             "thinking": "1. THINKING MODE (🧠 Thinking button): AI reasons step-by-step. A live collapsible \"💭 Thinking…\" block streams in real-time. Best for complex problems, math, logic. Available on all platforms. While the AI is thinking, a \"Skip ✕\" button appears in the thinking block header — tapping it immediately stops the thinking stream and re-sends the message without thinking so the AI replies directly. The partial thought is discarded. If the AI responds without using <think> tags despite thinking being enabled, the thought-process block shows a message indicating the model does not support structured thinking.\n5. THINKING MODE PROFILE (🧠 Auto/Normal/Detailed/Short button): Controls hidden reasoning depth only. Auto lets model decide; Normal is balanced; Detailed is deeper; Short is concise.\n65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit reasoning in the stream (delta.reasoning, delta.reasoning_content, delta.reasoning_details, Gemini thought parts — e.g. DeepSeek, Qwen, Nemotron) all have their reasoning content captured, including when a model emits thinking twice in one reply and displayed in the collapsible \"💭 Thought Process\" dropdown, cleanly separated from the main answer.",
-            "tokens": "25. TOKEN USAGE TRACKING: Settings → Token Usage section. Tracks prompt tokens, completion tokens, total tokens, and request count per platform. View usage history and manage limits.\n64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Groq TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().",
-            "voice": "20. TTS (Text-to-Speech): Every AI response has a 🔊 Read button to read the response aloud. If an ElevenLabs API key is configured in Settings → ElevenLabs TTS, it uses ElevenLabs high-quality AI voices (Rachel, Charlie, Aria, George, Liam, Charlotte, Alice, Brian). Falls back to device speech synthesis (picking the most natural voice available) if ElevenLabs is not configured or fails. TTS automatically stops at the end — no repeat playback.\n21. VOICE INPUT: Mic 🎤 button next to the input for speech-to-text input. Speaks your message and converts to text.\n32. IMPROVED TTS VOICE: TTS selects the best available voice on the device (natural voices first, Google voices last) for a more natural reading experience.\n49. IMPROVED VOICE-TO-TEXT: Voice input uses continuous recognition with text accumulation. Tap the mic button to start (shows 🎤 Listening toast), speak, then tap again to stop. Interim and final results are accumulated progressively in the input field, so partial speech is visible in real-time. Works on Chrome, Safari, and other modern browsers.\n62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Groq TTS (free tier, multi-key pool stored as groqTtsApiKeys, voices: Arista-PlayAI/Atlas-PlayAI/Fritz-PlayAI), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.\n82. INSTANT TTS: Text-to-Speech now speaks immediately using the device's built-in WebSpeech API without waiting for the browser voice list to load. All TTS platforms (WebSpeech, ElevenLabs, OpenAI TTS, Groq TTS, Gemini TTS) respond faster. The default is WebSpeech (free, no key).\n83. FIXED VOICE INPUT (STT): The microphone speech-to-text now works reliably. It starts SpeechRecognition directly without a competing getUserMedia audio stream. Tap the mic 🎤 button, speak your message, and the transcribed text appears live in the input bar. Tap again to stop.\n110. VOICE CONVERSATION MODE: Separate dedicated voice mode with natural voice-to-voice dialogue. Tap the microphone icon in the header to activate. Features turn-taking, interruption handling, auto-response, and live transcript. Listening records your voice and transcribes it with Groq Whisper (no on-device speech recognition, so no system beep plays when you start or stop); the AI reply uses your configured TTS platform (ElevenLabs, OpenAI, Groq, Gemini) first, then a server voice, and the most natural device voice only as a last resort. Starting and stopping plays a short chime — never a spoken sound.\n111. VOICE MESSAGES (v4.25): Tap the record button in the composer to record a voice note (up to 60 seconds). It appears as a playable audio bubble in the chat; the AI transcribes it (Groq Whisper via /api/transcribe) and replies. Voice notes are saved with the chat.\n112. MESSAGE REACTIONS (v4.25): Tap + under any user or AI message to react with an emoji (heart, thumbs up, laugh, wow, sad, fire). Reactions are stored per message and shown under it.\n113. CHAT FOLDERS (v4.25): Create custom folders in the sidebar (New folder button) and move chats into them from each chat item folder menu. Folders can be collapsed, renamed and deleted (deleting moves its chats back to the main list). Folders are saved in localStorage (snoah_chat_folders).\n114. INPUT BAR STYLES (v4.26): Settings → App tab → Input Bar Style offers five styles: Original (default), Minimal (clean flat bar), Floating (soft pill with warm shadow), ChatGPT (dark pill with a + menu for Camera, Photos, Files, Plugins and Think harder) and Claude (light bar with a model picker pill). Choice is saved in localStorage (snoah_inputbar_style) and included in backup/restore.\n115. REAL APP ICON + INSTALLABLE (v4.25): Proper SnoahAI logo (bold cream S monogram on terracotta) as PNG 192/512, maskable 512, SVG, favicon and apple-touch-icon; real manifest.json and a service worker (sw.js) cache the app shell so it installs as a standalone app and works offline.\n116. VOICE WITHOUT THE GOOGLE BEEP + ABOUT VERSION FIX (v4.26): Voice conversation and voice notes no longer use on-device speech recognition, so the phone's speech-service beep never plays; the AI's spoken reply uses a server voice when no TTS platform is configured, so it never falls back to a Google TTS voice. The About screen now always shows the correct current version (single APP_VERSION source). The chat bar placeholder is now 'Ask SnoahAi'.",
+            "tokens": "25. TOKEN USAGE TRACKING: Settings → Token Usage section. Tracks prompt tokens, completion tokens, total tokens, and request count per platform. View usage history and manage limits.\n64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().",
+            "voice": "20. TTS (Text-to-Speech): Every AI response has a 🔊 Read button to read the response aloud. If an ElevenLabs API key is configured in Settings → ElevenLabs TTS, it uses ElevenLabs high-quality AI voices (Rachel, Charlie, Aria, George, Liam, Charlotte, Alice, Brian). Falls back to device speech synthesis (picking the most natural voice available) if ElevenLabs is not configured or fails. TTS automatically stops at the end — no repeat playback.\n21. VOICE INPUT: Mic 🎤 button next to the input for speech-to-text input. Speaks your message and converts to text.\n32. IMPROVED TTS VOICE: TTS selects the best available voice on the device (natural voices first, Google voices last) for a more natural reading experience.\n49. IMPROVED VOICE-TO-TEXT: Voice input uses continuous recognition with text accumulation. Tap the mic button to start (shows 🎤 Listening toast), speak, then tap again to stop. Interim and final results are accumulated progressively in the input field, so partial speech is visible in real-time. Works on Chrome, Safari, and other modern browsers.\n62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.\n82. INSTANT TTS: Text-to-Speech now speaks immediately using the device's built-in WebSpeech API without waiting for the browser voice list to load. All TTS platforms (WebSpeech, ElevenLabs, OpenAI TTS, Gemini TTS) respond faster. The default is WebSpeech (free, no key).\n83. FIXED VOICE INPUT (STT): The microphone speech-to-text now works reliably. It starts SpeechRecognition directly without a competing getUserMedia audio stream. Tap the mic 🎤 button, speak your message, and the transcribed text appears live in the input bar. Tap again to stop.\n110. VOICE CONVERSATION MODE: Separate dedicated voice mode with natural voice-to-voice dialogue. Tap the microphone icon in the header to activate. Features turn-taking, interruption handling, auto-response, and live transcript. Listening records your voice and transcribes it with Groq Whisper (no on-device speech recognition, so no system beep plays when you start or stop); the AI reply uses your configured TTS platform (ElevenLabs, OpenAI, Gemini) first, and the most natural device voice only as a last resort. Starting and stopping plays a short chime — never a spoken sound.\n111. VOICE MESSAGES (v4.25): Tap the record button in the composer to record a voice note (up to 60 seconds). It appears as a playable audio bubble in the chat; the AI transcribes it (Groq Whisper via /api/transcribe) and replies. Voice notes are saved with the chat.\n112. MESSAGE REACTIONS (v4.25): Tap + under any user or AI message to react with an emoji (heart, thumbs up, laugh, wow, sad, fire). Reactions are stored per message and shown under it.\n113. CHAT FOLDERS (v4.25): Create custom folders in the sidebar (New folder button) and move chats into them from each chat item folder menu. Folders can be collapsed, renamed and deleted (deleting moves its chats back to the main list). Folders are saved in localStorage (snoah_chat_folders).\n114. INPUT BAR STYLES (v4.27): Settings → App tab → Input Bar Style offers eight styles: Original (default), Minimal (clean flat bar), Floating (soft pill with warm shadow), Pro (pill bar with a + menu for Camera, Photos, Files, Plugins and Think harder), Studio (two-row bar with a model picker pill), Deck (input on top, feature chips below), Panel (compact bar with an expandable feature panel) and Rail (vertical icon rail beside the input). Every style has all composer features (Thinking, Length, Web, Canvas, Templates, attach, mic, voice note, send) and follows the app's light/dark theme. Choice is saved in localStorage (snoah_inputbar_style) and included in backup/restore.\n115. REAL APP ICON + INSTALLABLE (v4.25): Proper SnoahAI logo (bold cream S monogram on terracotta) as PNG 192/512, maskable 512, SVG, favicon and apple-touch-icon; real manifest.json and a service worker (sw.js) cache the app shell so it installs as a standalone app and works offline.\n116. VOICE WITHOUT THE GOOGLE BEEP + ABOUT VERSION FIX (v4.26): Voice conversation and voice notes no longer use on-device speech recognition, so the phone's speech-service beep never plays; the AI's spoken reply uses your configured TTS platform first, then the most natural device voice, so it never falls back to a Google TTS voice. The About screen now always shows the correct current version (single APP_VERSION source). The chat bar placeholder is now 'Ask SnoahAi'.",
             "web-search": "2. WEB SEARCH (🔍 Web button): When enabled, all AI platforms can perform real-time web search. Gemini uses native Google Search grounding. All other platforms receive search results pre-fetched from the configured Web Search Platform (Tavily, Brave, Serper, Wikipedia, DuckDuckGo, Custom, or Gemini) and injected as context — so EVERY platform supports live web search. The web search provider is independent of the AI platform. Web search works on ALL 21+ AI platforms. You should NEVER tell the user that a non-Gemini platform cannot do web search — all platforms support it when the Web button is ON.\n77. WEB SEARCH PLATFORM: Settings → API tab → Web Search Platform. Choose the search engine that powers the Web (🔍) button. Options: Gemini (default, free — uses Google Search grounding, Gemini key required), Tavily AI Search (free 1000 searches/month), Brave Search (free 2000 queries/month), Google via Serper.dev (free 2500 searches/month), Custom (your own endpoint accepting POST {query, key} → {results:[{title, url, snippet}]}). ALL AI platforms support real-time web search — results are pre-fetched from the configured provider and injected as context. Non-Gemini platforms receive search results in their system context and respond with live data.\n78. UNIVERSAL WEB SEARCH: All 21+ AI platforms can now perform real-time web search. Web search is not limited to Gemini. When Web Search is ON, the app pre-fetches results from the configured Web Search Platform (Tavily/Brave/Serper/Custom/Gemini) and injects them into the selected AI's system context. The AI then answers using live data. The selected AI (Groq, NVIDIA, Claude, etc.) handles the actual response with web context.\n89. WIKIPEDIA & DUCKDUCKGO WEB SEARCH: Two new search platforms added to Web Search: (1) Wikipedia Search — uses Wikipedia's public API, no API key required, returns article summaries and excerpts. Great for factual and encyclopedic queries. (2) DuckDuckGo Search — uses DuckDuckGo's Instant Answers public API, no API key required, routed through the SnoahAI backend (/api/browser). Returns instant answers, definitions, and related topics.\n90. AGENTIC WEB SEARCH (LIVE BROWSER AGENT): When \"Agentic Web Search\" is toggled ON in Settings alongside Web Search, the AI can visit URLs and read full page content. The AI uses [BROWSE: url] command to trigger a page visit. The backend /api/browser serverless function uses Jina AI Reader to fetch and clean any URL into Markdown text. The full page content is fed back to the AI as a [SYSTEM OBSERVATION]. A collapsible \"🔍 Search Process\" block appears in chat showing: the AI's pre-browse reasoning text, a live \"🌐 Visiting…\" indicator, and a \"✅ Read\" confirmation once done. The block auto-collapses after the visit completes, then the final response appears below. Agentic mode is toggled per-session and stored in localStorage (snoah_agentic_ws). URL deduplication is normalized (http/https, www prefix, and trailing slashes are stripped before comparison) so the same page is never visited twice per response even if referenced with slightly different URL formats.\n91. AGENTIC BROWSE DEPTH + TIMEOUT: Settings → API tab → Agentic Web Search includes Browse Depth slider (1–3) and Browse Timeout slider (10–60s). Depth controls how many URLs the AI can visit per response; timeout controls max time per URL visit before aborting. Stored as snoah_agent_browse_depth and snoah_agent_browse_timeout. Agentic search logs saved to chat history are capped at 8 entries per response (each preface limited to 500 characters) to prevent localStorage overflow on long research sessions.\n99. WEB SEARCH LANGUAGE PREFERENCE: Settings → API tab → Web Search Language dropdown. Lets users bias web queries toward a preferred language (Auto/English/Spanish/French/German/Arabic/Chinese/Hindi/Japanese/Portuguese/Russian/Korean). Stored as snoah_websearch_lang.",
             "workflow": "111. WORKFLOW AUTOMATION ENGINE: Multi-step task execution system with pre-built templates (Code Review, Code Execution, Debug Analysis, Documentation) and custom workflow builder. Access via Workflow button (⚡) in input toolbar. Executes steps sequentially with AI assistance, shows real-time progress, and saves execution history.",
         };
@@ -14809,15 +14875,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         }
         // ── v4.25: voice-conversation audio ────────────────────────────
         // The spoken AI reply now uses the app's configured TTS platform
-        // (ElevenLabs / OpenAI / Groq / Gemini) first — the same voices the
-        // Read button uses — then the server voice (/api/voice-tts, Groq
-        // Orpheus) when no platform is configured, and only falls back to
-        // Web Speech when neither is available. Web Speech then uses the
-        // most natural voice available (getBestVoice), never a Google TTS
-        // voice by preference.
-        // v4.26: the server-voice step means the reply no longer falls back
-        // to a Google TTS voice on Android, where the only device voices
-        // are Google's.
+        // (ElevenLabs / OpenAI / Gemini) first — the same voices the
+        // Read button uses — and falls back to Web Speech when no platform
+        // is configured. Web Speech then uses the most natural voice
+        // available (getBestVoice), never a Google TTS voice by preference.
+        // v4.27: the server-voice step (Groq Orpheus via /api/voice-tts)
+        // was removed — Groq retired the voice model and gated Orpheus
+        // behind a terms acceptance, so the reply goes straight from the
+        // configured platform to Web Speech.
         let v420VoiceAudio = null; // HTMLAudioElement for platform TTS audio
         function v420StopVoiceAudio() {
             if (v420VoiceAudio) { try { v420VoiceAudio.pause(); v420VoiceAudio.src = ''; } catch (e) {} v420VoiceAudio = null; }
@@ -14826,7 +14891,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         async function v420FetchPlatformAudio(text) {
             // Same platform values and key pools as speakText (the Read
             // button's path): ttsPlatform is 'elevenlabs' / 'openai_tts' /
-            // 'groq_tts' / 'gemini_tts' / 'webspeech'. Returns a blob URL, or
+            // 'gemini_tts' / 'webspeech'. Returns a blob URL, or
             // null when no platform voice is configured or the call fails.
             try {
                 const platform = ttsPlatform || 'webspeech';
@@ -14849,15 +14914,6 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     if (!res.ok) return null;
                     return URL.createObjectURL(await res.blob());
                 }
-                if (platform === 'groq_tts' && groqTtsKeys.length > 0) {
-                    const res = await fetch('https://api.groq.com/openai/v1/audio/speech', {
-                        method: 'POST',
-                        headers: { 'Authorization': 'Bearer ' + (groqTtsKeys[groqTtsKeyIdx] || groqTtsKeys[0]), 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ model: 'playai-tts', input: text, voice: localStorage.getItem('groqTtsVoice') || 'Arista-PlayAI', response_format: 'wav' })
-                    });
-                    if (!res.ok) return null;
-                    return URL.createObjectURL(await res.blob());
-                }
                 if (platform === 'gemini_tts') {
                     const gemKey = geminiKeys[0] || apiKey || '';
                     if (!gemKey) return null;
@@ -14874,17 +14930,6 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 }
             } catch (e) { return null; }
             return null;
-        }
-        // v4.26: server voice (Groq Orpheus TTS via /api/voice-tts, owner's
-        // server key — no user setup). Returns a blob URL, or null.
-        async function v420FetchServerTtsAudio(text) {
-            try {
-                const res = await fetch('/api/voice-tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) });
-                if (!res.ok) return null;
-                const blob = await res.blob();
-                if (!blob || !blob.size) return null;
-                return URL.createObjectURL(blob);
-            } catch (e) { return null; }
         }
         function v420SpeakWithWebSpeech(clean, resolve) {
             // Fallback only: most natural voice available, Google TTS last.
@@ -14903,8 +14948,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             try { window.speechSynthesis.speak(u); } catch (e) { finish(); }
         }
         // Speak the AI reply with the configured TTS platform first, then
-        // the server voice, Web Speech (most natural voice) only as a last
-        // resort — so the reply never sounds like Google TTS.
+        // Web Speech (most natural voice) as the fallback — so the reply
+        // never sounds like Google TTS.
         function v420SpeakReply(text) {
             return new Promise(async function (resolve) {
                 if (v420VoiceMuted) { resolve(); return; }
@@ -14913,7 +14958,6 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 v420StopVoiceAudio();
                 let url = null;
                 try { url = await v420FetchPlatformAudio(clean); } catch (e) { url = null; }
-                if (!url) { try { url = await v420FetchServerTtsAudio(clean); } catch (e) { url = null; } }
                 if (url) {
                     const audio = new Audio(url);
                     v420VoiceAudio = audio;
@@ -18021,7 +18065,7 @@ let currentObStep = 1;
             selectors = ['#test-connection-btn', '#keys-list', '#settings-apikey', '#apikey-hint', '#custom-endpoint-section'];
         } else if (subpageId === 'api-sub-tts') {
             title = "TTS & Speech";
-            selectors = ['#settings-tts-platform', '#tts-section-webspeech', '#tts-section-elevenlabs', '#tts-section-openai_tts', '#tts-section-groq_tts', '#tts-section-gemini_tts'];
+            selectors = ['#settings-tts-platform', '#tts-section-webspeech', '#tts-section-elevenlabs', '#tts-section-openai_tts', '#tts-section-gemini_tts'];
         } else if (subpageId === 'api-sub-image') {
             title = "Image Generation";
             selectors = ['#settings-img-platform'];
