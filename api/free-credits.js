@@ -43,6 +43,14 @@
 // - The frontend also keeps a per-day counter in localStorage (plus a cookie
 //   and IndexedDB copy) and shows the remaining messages.
 //
+// v4.30 admin controls: the admin panel writes kill switches, limits and a
+// blocklist to the Firestore doc admin_stats/settings, which is publicly
+// readable, so this function reads it over REST with no auth and no secrets.
+// The read is cached in memory for 60s, times out after 2.5s, and FAILS
+// OPEN: any error, timeout or missing doc means defaults (nothing killed,
+// 20/day, empty blocklist), so a Firestore hiccup can never break free
+// credits. Settings contents are never logged.
+//
 // Free-model notes (checked 2026-11-27; free catalogues churn, so if a model
 // stops working upstream, remove it from the allow-list below):
 // - OpenRouter: only ":free" suffixed models are free. The live catalogue
@@ -60,7 +68,7 @@
 //   authenticate, but the account has no API subscription, so chat returns
 //   402 "You need a subscription". Do not re-add it without a billed key.
 
-const DAILY_LIMIT = 20; // per device
+const DAILY_LIMIT = 20; // per device (default; admin can override, v4.30)
 const IP_DAILY_LIMIT = 100; // per IP — higher than the device limit, because
 // several legit devices can share one IP (one household / one Wi-Fi). The
 // device limit is the real enforcement; the IP limit is a backstop against
@@ -131,6 +139,110 @@ function validDeviceId(v) {
   return typeof v === 'string' && v.length >= 8 && v.length <= 128 && /^[A-Za-z0-9_-]+$/.test(v);
 }
 
+// v4.30: admin settings from the publicly readable Firestore doc
+// admin_stats/settings, read over REST (no auth, no secrets). Cached in
+// memory for 60s; FAILS OPEN to defaults on any error/404/timeout so the
+// app never breaks because of the settings read. Contents never logged.
+const ADMIN_SETTINGS_URL = 'https://firestore.googleapis.com/v1/projects/novah-pub/databases/(default)/documents/admin_stats/settings';
+const ADMIN_SETTINGS_TTL_MS = 60000;
+const ADMIN_SETTINGS_TIMEOUT_MS = 2500;
+let adminSettingsCache = null;
+let adminSettingsCacheAt = 0;
+let adminSettingsInFlight = null;
+
+function defaultAdminSettings() {
+  return { killSwitches: {}, limits: {}, blocklist: [] };
+}
+
+function fsMapFields(v) {
+  return v && v.mapValue && v.mapValue.fields && typeof v.mapValue.fields === 'object'
+    ? v.mapValue.fields
+    : {};
+}
+
+function fsBool(v) {
+  return Boolean(v && v.booleanValue === true);
+}
+
+function fsNumber(v) {
+  if (!v || typeof v !== 'object') return undefined;
+  const raw = v.integerValue !== undefined ? v.integerValue : v.doubleValue;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function parseAdminSettings(data) {
+  const fields = data && typeof data === 'object' && data.fields && typeof data.fields === 'object'
+    ? data.fields
+    : {};
+  const ks = fsMapFields(fields.killSwitches);
+  const lim = fsMapFields(fields.limits);
+  const rawBlock = fields.blocklist && fields.blocklist.arrayValue && Array.isArray(fields.blocklist.arrayValue.values)
+    ? fields.blocklist.arrayValue.values
+    : [];
+  return {
+    killSwitches: {
+      freeCredits: fsBool(ks.freeCredits),
+      aiDetection: fsBool(ks.aiDetection),
+      video: fsBool(ks.video),
+      voice: fsBool(ks.voice),
+    },
+    limits: {
+      freePerDay: fsNumber(lim.freePerDay),
+      detectionsPerWeek: fsNumber(lim.detectionsPerWeek),
+    },
+    blocklist: rawBlock
+      .map((v) => (v && typeof v.stringValue === 'string' ? v.stringValue : null))
+      .filter(Boolean)
+      .slice(0, 1000),
+  };
+}
+
+async function fetchAdminSettings() {
+  if (adminSettingsCache && Date.now() - adminSettingsCacheAt < ADMIN_SETTINGS_TTL_MS) {
+    return adminSettingsCache;
+  }
+  if (adminSettingsInFlight) return adminSettingsInFlight;
+  adminSettingsInFlight = (async () => {
+    let settings = defaultAdminSettings();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ADMIN_SETTINGS_TIMEOUT_MS);
+    try {
+      const r = await fetch(ADMIN_SETTINGS_URL, {
+        method: 'GET',
+        headers: { accept: 'application/json' },
+        signal: controller.signal,
+      });
+      if (r.ok) {
+        settings = parseAdminSettings(await r.json().catch(() => ({})));
+      } else if (r.status !== 404) {
+        // 404 just means the admin has not saved settings yet: defaults.
+        console.warn('Admin settings unavailable; using defaults.');
+      }
+    } catch (e) {
+      console.warn('Admin settings unavailable; using defaults.');
+    } finally {
+      clearTimeout(timer);
+    }
+    adminSettingsCache = settings;
+    adminSettingsCacheAt = Date.now();
+    return settings;
+  })();
+  try {
+    return await adminSettingsInFlight;
+  } finally {
+    adminSettingsInFlight = null;
+  }
+}
+
+// v4.30: the admin-set daily limit, clamped to a sane range; anything
+// missing or non-numeric falls back to the default 20.
+function effectiveDailyLimit(settings) {
+  const n = settings && settings.limits ? Number(settings.limits.freePerDay) : NaN;
+  if (!Number.isFinite(n)) return DAILY_LIMIT;
+  return Math.min(200, Math.max(1, Math.floor(n)));
+}
+
 // Keep the in-memory maps bounded: drop the oldest entries when they grow too large.
 function pruneMap(map, maxSize) {
   if (map.size <= maxSize) return;
@@ -153,7 +265,7 @@ function dailyRec(map, key, today) {
 
 // v4.14: quota is enforced per DEVICE first (the fingerprint follows the
 // device across browsers/profiles), then per IP as a second layer.
-function checkLimit(deviceId, ip) {
+function checkLimit(deviceId, ip, dailyLimit, ipDailyLimit) {
   const now = Date.now();
   const today = todayKey();
   if (deviceId) {
@@ -161,13 +273,13 @@ function checkLimit(deviceId, ip) {
     rec.stamps = rec.stamps.filter((t) => now - t < 60000);
     if (rec.stamps.filter((t) => now - t < BURST_WINDOW_MS).length >= BURST_LIMIT) return 'burst';
     if (rec.stamps.length >= PER_MINUTE_LIMIT) return 'minute';
-    if (rec.count >= DAILY_LIMIT) return 'daily';
+    if (rec.count >= dailyLimit) return 'daily';
   }
   const irec = dailyRec(usageByIp, ip, today);
   irec.stamps = irec.stamps.filter((t) => now - t < 60000);
   if (irec.stamps.filter((t) => now - t < BURST_WINDOW_MS).length >= IP_BURST_LIMIT) return 'burst';
   if (irec.stamps.length >= IP_PER_MINUTE_LIMIT) return 'minute';
-  if (irec.count >= IP_DAILY_LIMIT) return 'daily';
+  if (irec.count >= ipDailyLimit) return 'daily';
   return null;
 }
 
@@ -229,16 +341,16 @@ function countUse(deviceId, ip) {
 // Remaining messages for the client counter. The counter is per device, so
 // the device remaining is authoritative when a device id is present; the IP
 // remaining is used only when there is no device id.
-function remainingFor(deviceId, ip) {
+function remainingFor(deviceId, ip, dailyLimit, ipDailyLimit) {
   const today = todayKey();
   if (deviceId) {
     const rec = usageByDevice.get(deviceId);
-    if (rec && rec.day === today) return Math.max(0, DAILY_LIMIT - rec.count);
-    return DAILY_LIMIT;
+    if (rec && rec.day === today) return Math.max(0, dailyLimit - rec.count);
+    return dailyLimit;
   }
   const irec = usageByIp.get(ip);
-  if (irec && irec.day === today) return Math.max(0, IP_DAILY_LIMIT - irec.count);
-  return IP_DAILY_LIMIT;
+  if (irec && irec.day === today) return Math.max(0, ipDailyLimit - irec.count);
+  return ipDailyLimit;
 }
 
 function clampNumber(v, fallback, min, max) {
@@ -282,6 +394,22 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed. Use POST.' });
 
   const body = req.body || {};
+
+  // v4.30: admin kill switch, blocklist and daily limit. Checked before
+  // validation so a killed/blocked request is refused cheaply. Settings
+  // fail open to defaults (see fetchAdminSettings).
+  const settings = await fetchAdminSettings();
+  if (settings.killSwitches.freeCredits) {
+    return res.status(503).json({ error: 'Free credits are temporarily unavailable. Please try again later or use your own API key.' });
+  }
+  const ip = clientIp(req);
+  const deviceId = validDeviceId(body.device_id) ? body.device_id : null;
+  if ((deviceId && settings.blocklist.includes(deviceId)) || settings.blocklist.includes(ip)) {
+    return res.status(403).json({ error: 'This device has been blocked from free credits by the admin.' });
+  }
+  const dailyLimit = effectiveDailyLimit(settings);
+  const ipDailyLimit = Math.max(IP_DAILY_LIMIT, dailyLimit * 5);
+
   const platform = body.platform;
   const model = body.model;
   const messages = body.messages;
@@ -342,19 +470,18 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'This platform is not set up yet. Please try another platform.' });
   }
 
-  // v4.14: device-level quota + abuse protection.
-  const ip = clientIp(req);
-  const deviceId = validDeviceId(body.device_id) ? body.device_id : null;
+  // v4.14: device-level quota + abuse protection. (ip/deviceId and the
+  // effective limits were resolved at the top of the handler, v4.30.)
   // v4.14: expose the remaining count on every response (including 429s) so
   // the client counter stays in sync with the server.
-  res.setHeader('x-free-remaining', String(remainingFor(deviceId, ip)));
+  res.setHeader('x-free-remaining', String(remainingFor(deviceId, ip, dailyLimit, ipDailyLimit)));
   const rotation = checkRotationAbuse(deviceId, ip);
   if (rotation === 'rotation') {
     return res.status(429).json({ error: 'Too many devices detected from this network. Please try again tomorrow.' });
   }
-  const limitHit = checkLimit(deviceId, ip);
+  const limitHit = checkLimit(deviceId, ip, dailyLimit, ipDailyLimit);
   if (limitHit === 'daily') {
-    return res.status(429).json({ error: "You have used today's 20 free messages. Please come back tomorrow." });
+    return res.status(429).json({ error: `You have used today's ${dailyLimit} free message${dailyLimit === 1 ? '' : 's'}. Please come back tomorrow.` });
   }
   if (limitHit === 'minute') {
     return res.status(429).json({ error: 'Too many requests — please wait a moment and try again.' });
@@ -391,7 +518,7 @@ export default async function handler(req, res) {
   // v4.14: tell the client how many free messages remain on the server, so
   // its counter stays in sync with the server instead of trusting local
   // storage alone (clearing storage no longer restores the count).
-  const remaining = remainingFor(deviceId, ip);
+  const remaining = remainingFor(deviceId, ip, dailyLimit, ipDailyLimit);
   res.setHeader('x-free-remaining', String(remaining));
 
   try {

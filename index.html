@@ -612,52 +612,338 @@
         let _currentUid = null;
         _auth.onAuthStateChanged(u => { if (u) _currentUid = u.uid; });
         async function _ensureAuth() { await _authReady; if (!_auth.currentUser) { _authReady = signInAnonymously(_auth).catch(()=>{}); await _authReady; } }
-        // Track visit: increment total and daily counter atomically
+        // ── v4.30: aggregate stats ─────────────────────────────────────
+        // ALL counters live in the single doc admin_stats/visits (the only
+        // stats doc any signed-in user may write). Aggregate counts only —
+        // never chat content, keys, or per-user data.
+        function _statsToday() { return new Date().toISOString().slice(0, 10); }
+        function _sanitizeCounterKey(k) {
+            const clean = String(k == null ? '' : k).replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 80);
+            return clean || 'unknown';
+        }
+        // Track visit: total + nested daily map + device type; dailyUnique
+        // counts each device once per day. (v4.30 fix: the old dotted key
+        // ['daily.' + today] stored a LITERAL field named "daily.YYYY-MM-DD"
+        // instead of a nested daily map, so the admin panel showed zeros.)
         (async () => {
             try {
                 await _ensureAuth();
-                const today = new Date().toISOString().slice(0, 10);
-                const statsRef = doc(_db, 'admin_stats', 'visits');
-                // Use increment() for both total and daily to avoid race conditions
-                await setDoc(statsRef, {
+                const today = _statsToday();
+                const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+                let isUniqueToday = false;
+                try { isUniqueToday = localStorage.getItem('snoah_visit_day') !== today; } catch (e) {}
+                const payload = {
                     total: increment(1),
-                    ['daily.' + today]: increment(1),
+                    daily: { [today]: increment(1) },
+                    devices: isMobile ? { mobile: increment(1) } : { desktop: increment(1) },
                     lastSeen: serverTimestamp()
-                }, { merge: true });
-            } catch(e) { /* silent */ }
+                };
+                if (isUniqueToday) payload.dailyUnique = { [today]: increment(1) };
+                await setDoc(doc(_db, 'admin_stats', 'visits'), payload, { merge: true });
+                if (isUniqueToday) { try { localStorage.setItem('snoah_visit_day', today); } catch (e) {} }
+            } catch (e) { console.warn('[SnoahAI] visit tracking failed', e); }
         })();
+        // Batched usage counters: accumulate locally, flush as nested
+        // increments every 30s, when the tab hides, and on pagehide.
+        let _pendingStats = null;
+        let _statsFlushing = false;
+        function _emptyPendingStats() {
+            return { messages: 0, chats: 0, platforms: {}, models: {}, freeDaily: {}, freeDevicesDaily: {}, detectDaily: {} };
+        }
+        function _bumpCounter(map, key) { map[key] = (map[key] || 0) + 1; }
+        function _incrementMap(map) {
+            const out = {};
+            Object.keys(map).forEach(k => { out[k] = increment(map[k]); });
+            return out;
+        }
+        async function _flushStats() {
+            if (!_pendingStats || _statsFlushing) return;
+            const pending = _pendingStats;
+            _pendingStats = null;
+            _statsFlushing = true;
+            try {
+                await _ensureAuth();
+                const payload = { lastSeen: serverTimestamp() };
+                if (pending.messages || pending.chats) {
+                    payload.usage = {};
+                    if (pending.messages) payload.usage.messages = increment(pending.messages);
+                    if (pending.chats) payload.usage.chats = increment(pending.chats);
+                }
+                if (Object.keys(pending.platforms).length) payload.platforms = _incrementMap(pending.platforms);
+                if (Object.keys(pending.models).length) payload.models = _incrementMap(pending.models);
+                if (Object.keys(pending.freeDaily).length) payload.freeDaily = _incrementMap(pending.freeDaily);
+                if (Object.keys(pending.freeDevicesDaily).length) payload.freeDevicesDaily = _incrementMap(pending.freeDevicesDaily);
+                if (Object.keys(pending.detectDaily).length) payload.detectDaily = _incrementMap(pending.detectDaily);
+                await setDoc(doc(_db, 'admin_stats', 'visits'), payload, { merge: true });
+            } catch (e) {
+                console.warn('[SnoahAI] usage stats flush failed', e);
+                // Re-queue so the next flush retries instead of losing counts.
+                if (!_pendingStats) _pendingStats = _emptyPendingStats();
+                _pendingStats.messages += pending.messages;
+                _pendingStats.chats += pending.chats;
+                ['platforms', 'models', 'freeDaily', 'freeDevicesDaily', 'detectDaily'].forEach(field => {
+                    Object.keys(pending[field]).forEach(k => { _pendingStats[field][k] = (_pendingStats[field][k] || 0) + pending[field][k]; });
+                });
+            } finally {
+                _statsFlushing = false;
+            }
+        }
+        window._snoahStats = {
+            countMessage: function (platform, model, isFree) {
+                try {
+                    if (!_pendingStats) _pendingStats = _emptyPendingStats();
+                    _pendingStats.messages += 1;
+                    if (platform) _bumpCounter(_pendingStats.platforms, _sanitizeCounterKey(platform));
+                    if (model) _bumpCounter(_pendingStats.models, _sanitizeCounterKey(model));
+                    if (isFree) {
+                        const today = _statsToday();
+                        _bumpCounter(_pendingStats.freeDaily, today);
+                        let seenDay = null;
+                        try { seenDay = localStorage.getItem('snoah_free_device_day'); } catch (e) {}
+                        if (seenDay !== today) {
+                            _bumpCounter(_pendingStats.freeDevicesDaily, today);
+                            try { localStorage.setItem('snoah_free_device_day', today); } catch (e) {}
+                        }
+                    }
+                } catch (e) { console.warn('[SnoahAI] countMessage failed', e); }
+            },
+            countChat: function () {
+                try {
+                    if (!_pendingStats) _pendingStats = _emptyPendingStats();
+                    _pendingStats.chats += 1;
+                } catch (e) { console.warn('[SnoahAI] countChat failed', e); }
+            },
+            countDetection: function () {
+                try {
+                    if (!_pendingStats) _pendingStats = _emptyPendingStats();
+                    _bumpCounter(_pendingStats.detectDaily, _statsToday());
+                } catch (e) { console.warn('[SnoahAI] countDetection failed', e); }
+            },
+            flush: _flushStats
+        };
+        setInterval(() => { _flushStats(); }, 30000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _flushStats(); });
+        window.addEventListener('pagehide', () => { _flushStats(); });
+
+        // ── v4.30: admin settings (admin_stats/settings, all optional) ──
+        // Missing doc / missing fields = previous behaviour exactly.
+        function _adminBypass() {
+            try {
+                const params = new URLSearchParams(location.search);
+                if (params.get('admin') === '1') {
+                    try { localStorage.setItem('snoah_admin_bypass', '1'); } catch (e) {}
+                    return true;
+                }
+                return localStorage.getItem('snoah_admin_bypass') === '1';
+            } catch (e) { return false; }
+        }
+        _adminBypass(); // honour ?admin=1 even before settings arrive
+        function _parseAdminTime(v) {
+            if (v == null || v === '') return NaN;
+            if (typeof v === 'number') return v;
+            if (typeof v === 'string') return Date.parse(v);
+            if (typeof v.toDate === 'function') { try { return v.toDate().getTime(); } catch (e) { return NaN; } }
+            if (typeof v.seconds === 'number') return v.seconds * 1000;
+            return NaN;
+        }
+        function _compareVersions(a, b) {
+            const pa = String(a || '0').split('.').map(n => parseInt(n, 10) || 0);
+            const pb = String(b || '0').split('.').map(n => parseInt(n, 10) || 0);
+            const len = Math.max(pa.length, pb.length);
+            for (let i = 0; i < len; i++) {
+                const d = (pa[i] || 0) - (pb[i] || 0);
+                if (d !== 0) return d;
+            }
+            return 0;
+        }
+        function _applyAnnouncement(data) {
+            const banner = document.querySelector('[data-admin-banner]');
+            const el = document.getElementById('admin-announcement');
+            if (!banner || !el) return;
+            let ann = data.announcement;
+            if (typeof ann === 'string') ann = { text: ann }; // legacy string form
+            if (!ann || typeof ann !== 'object' || !ann.text) { banner.classList.add('hidden'); return; }
+            const now = Date.now();
+            const startAt = _parseAdminTime(ann.startAt);
+            const endAt = _parseAdminTime(ann.endAt);
+            if (!isNaN(startAt) && now < startAt) { banner.classList.add('hidden'); return; }
+            if (!isNaN(endAt) && now > endAt) { banner.classList.add('hidden'); return; }
+            const dismissible = ann.dismissible !== false;
+            if (dismissible && ann.id != null) {
+                try {
+                    if (localStorage.getItem('snoah_ann_dismissed') === String(ann.id)) { banner.classList.add('hidden'); return; }
+                } catch (e) {}
+            }
+            el.textContent = String(ann.text);
+            const linkEl = document.getElementById('admin-announcement-link');
+            if (linkEl) {
+                let href = '';
+                try {
+                    const u = new URL(String(ann.link || ''));
+                    if (u.protocol === 'http:' || u.protocol === 'https:') href = u.href;
+                } catch (e) {}
+                if (href) {
+                    linkEl.href = href;
+                    linkEl.textContent = ann.linkText ? String(ann.linkText) : 'Learn more';
+                    linkEl.classList.remove('hidden');
+                } else {
+                    linkEl.classList.add('hidden');
+                    linkEl.removeAttribute('href');
+                }
+            }
+            const dismissBtn = document.getElementById('admin-announcement-dismiss');
+            if (dismissBtn) {
+                dismissBtn.style.display = dismissible ? '' : 'none';
+                dismissBtn.onclick = function () {
+                    banner.classList.add('hidden');
+                    if (ann.id != null) { try { localStorage.setItem('snoah_ann_dismissed', String(ann.id)); } catch (e) {} }
+                };
+            }
+            banner.classList.remove('hidden');
+        }
+        function _applyMaintenance(data) {
+            const m = data.maintenance;
+            const on = !!(m && (m.on === true || m.on === 'true'));
+            let overlay = document.getElementById('admin-maintenance-overlay');
+            if (!on || _adminBypass()) {
+                if (overlay) overlay.remove();
+                if (document.body) document.body.style.overflow = '';
+                return;
+            }
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'admin-maintenance-overlay';
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:1000000;background:#FAF9F6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;';
+                const title = document.createElement('h1');
+                title.id = 'admin-maintenance-title';
+                title.style.cssText = 'font-family:Georgia,serif;font-size:28px;font-weight:600;color:#2C2B29;margin:0 0 12px;';
+                const msg = document.createElement('p');
+                msg.id = 'admin-maintenance-message';
+                msg.style.cssText = 'font-size:15px;line-height:1.6;color:#737166;max-width:420px;margin:0;';
+                overlay.appendChild(title);
+                overlay.appendChild(msg);
+                document.body.appendChild(overlay);
+            }
+            const titleEl = document.getElementById('admin-maintenance-title');
+            const msgEl = document.getElementById('admin-maintenance-message');
+            if (titleEl) titleEl.textContent = data.appName ? String(data.appName) : 'SnoahAI';
+            if (msgEl) msgEl.textContent = (m && m.message) ? String(m.message) : 'We are doing some maintenance right now. Please check back soon.';
+            if (document.body) document.body.style.overflow = 'hidden';
+        }
+        function _applyUpdatePrompt(data) {
+            const up = data.updatePrompt;
+            let box = document.getElementById('admin-update-prompt');
+            if (!up || !up.version) { if (box) box.remove(); return; }
+            const current = window.__SNOAH_APP_VERSION;
+            if (!current || _compareVersions(up.version, current) <= 0) { if (box) box.remove(); return; }
+            const force = up.force === true;
+            if (!force) {
+                try {
+                    if (localStorage.getItem('snoah_update_dismissed') === String(up.version)) { if (box) box.remove(); return; }
+                } catch (e) {}
+            }
+            if (box) box.remove();
+            box = document.createElement('div');
+            box.id = 'admin-update-prompt';
+            box.style.cssText = force
+                ? 'position:fixed;inset:0;z-index:999999;background:rgba(44,43,41,0.55);display:flex;align-items:center;justify-content:center;padding:24px;'
+                : 'position:fixed;left:16px;right:16px;bottom:16px;z-index:999999;display:flex;justify-content:center;pointer-events:none;';
+            const card = document.createElement('div');
+            card.style.cssText = 'background:#fff;border:1px solid #E5E3DB;border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,0.18);padding:22px;max-width:420px;width:100%;text-align:center;pointer-events:auto;';
+            const title = document.createElement('h2');
+            title.style.cssText = 'font-family:Georgia,serif;font-size:20px;font-weight:600;color:#2C2B29;margin:0 0 8px;';
+            title.textContent = 'Update available';
+            const msg = document.createElement('p');
+            msg.style.cssText = 'font-size:14px;line-height:1.6;color:#737166;margin:0 0 18px;';
+            msg.textContent = up.message ? String(up.message) : 'A new version (v' + String(up.version) + ') is available. Reload to update.';
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:10px;justify-content:center;';
+            const reloadBtn = document.createElement('button');
+            reloadBtn.textContent = 'Reload';
+            reloadBtn.style.cssText = 'flex:1;padding:11px 18px;border:none;border-radius:12px;background:#D25D38;color:#fff;font-size:14px;font-weight:600;cursor:pointer;';
+            reloadBtn.onclick = function () { location.reload(); };
+            row.appendChild(reloadBtn);
+            if (!force) {
+                const laterBtn = document.createElement('button');
+                laterBtn.textContent = 'Later';
+                laterBtn.style.cssText = 'flex:1;padding:11px 18px;border:1px solid #E5E3DB;border-radius:12px;background:#fff;color:#5B5951;font-size:14px;font-weight:600;cursor:pointer;';
+                laterBtn.onclick = function () {
+                    try { localStorage.setItem('snoah_update_dismissed', String(up.version)); } catch (e) {}
+                    box.remove();
+                };
+                row.appendChild(laterBtn);
+            }
+            card.appendChild(title);
+            card.appendChild(msg);
+            card.appendChild(row);
+            box.appendChild(card);
+            document.body.appendChild(box);
+        }
+        function _applyPinnedMessage(data) {
+            const bar = document.getElementById('community-pinned');
+            if (!bar) return;
+            let pinned = data.pinnedMessage;
+            if (pinned && typeof pinned === 'object') pinned = pinned.text;
+            if (pinned && String(pinned).trim()) {
+                bar.textContent = '📌 ' + String(pinned);
+                bar.classList.remove('hidden');
+            } else {
+                bar.textContent = '';
+                bar.classList.add('hidden');
+            }
+        }
+        let _lastAppliedSettings = null;
+        window._applyAdminSettings = function (data) {
+            const settings = (data && typeof data === 'object') ? data : {};
+            _lastAppliedSettings = settings;
+            window._adminSettings = settings;
+            try {
+                // Override app name if admin set it
+                if (settings.appName) {
+                    document.title = settings.appName;
+                    document.querySelectorAll('.snoah-app-name').forEach(el => { el.textContent = settings.appName; });
+                }
+                // Override "What's New" content if admin set it
+                if (settings.whatsNew) {
+                    const el = document.getElementById('admin-whats-new');
+                    if (el) {
+                        // Basic sanitization to prevent XSS script injection
+                        const sanitized = String(settings.whatsNew)
+                            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+                            .replace(/ on\w+="[^"]*"/g, "")
+                            .replace(/ on\w+='[^']*'/g, "")
+                            .replace(/ on\w+=\S+/g, "");
+                        el.innerHTML = sanitized;
+                    }
+                }
+                // Welcome subtitle override
+                if (typeof settings.welcome === 'string' && settings.welcome.trim()) {
+                    const el = document.getElementById('welcome-subtitle');
+                    if (el) el.textContent = settings.welcome;
+                }
+                _applyAnnouncement(settings);
+                _applyPinnedMessage(settings);
+                _applyMaintenance(settings);
+                _applyUpdatePrompt(settings);
+            } catch (e) { console.warn('[SnoahAI] applying admin settings failed', e); }
+            try {
+                window.dispatchEvent(new CustomEvent('snoah-admin-settings', { detail: settings }));
+            } catch (e) { console.warn('[SnoahAI] admin settings event failed', e); }
+        };
+        // Lets tests/tools apply settings by dispatching the event themselves:
+        //   window._adminSettings = {...};
+        //   window.dispatchEvent(new CustomEvent('snoah-admin-settings', { detail: window._adminSettings }));
+        // The identity check stops our own re-dispatch from looping.
+        window.addEventListener('snoah-admin-settings', function (e) {
+            if (e && e.detail && e.detail !== _lastAppliedSettings) window._applyAdminSettings(e.detail);
+        });
         // Fetch admin-controlled dynamic content
         (async () => {
             try {
-                const settingsRef = doc(_db, 'admin_stats', 'settings');
-                const snap = await getDoc(settingsRef);
-                if (snap.exists()) {
-                    const data = snap.data();
-                    // Override app name if admin set it
-                    if (data.appName) {
-                        document.title = data.appName;
-                        document.querySelectorAll('.snoah-app-name').forEach(el => { el.textContent = data.appName; });
-                    }
-                    // Override "What's New" content if admin set it
-                    if (data.whatsNew) {
-                        const el = document.getElementById('admin-whats-new');
-                        if (el) {
-                            // Basic sanitization to prevent XSS script injection
-                            const sanitized = data.whatsNew
-                                .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-                                .replace(/ on\w+="[^"]*"/g, "")
-                                .replace(/ on\w+='[^']*'/g, "")
-                                .replace(/ on\w+=\S+/g, "");
-                            el.innerHTML = sanitized;
-                        }
-                    }
-                    // Announcement banner
-                    if (data.announcement) {
-                        const el = document.getElementById('admin-announcement');
-                        if (el) { el.textContent = data.announcement; el.closest('[data-admin-banner]').classList.remove('hidden'); }
-                    }
-                }
-            } catch(e) { /* silent */ }
+                await _ensureAuth();
+                const snap = await getDoc(doc(_db, 'admin_stats', 'settings'));
+                window._applyAdminSettings(snap.exists() ? snap.data() : {});
+            } catch (e) { console.warn('[SnoahAI] admin settings fetch failed', e); }
         })();
         // ── Community Chat API (exposed on window for use in main script) ──
         let _commUnsubFn = null;
@@ -703,16 +989,52 @@
             if (old && old !== clean) {
                 try { await deleteDoc(doc(_db, 'community_usernames', old)); } catch(e) {}
             }
-            await setDoc(doc(_db, 'community_usernames', clean), { uid: _currentUid || 'anon', displayName: username.trim(), ts: serverTimestamp() });
+            // v4.30: merge instead of overwrite, so admin-set fields on the
+            // doc (banned / muted) survive a username re-save; ts (join
+            // time) is only set when the doc is first created.
+            const ref = doc(_db, 'community_usernames', clean);
+            const existing = await getDoc(ref);
+            const payload = { uid: _currentUid || 'anon', displayName: username.trim(), lastActive: serverTimestamp() };
+            if (!existing.exists()) payload.ts = serverTimestamp();
+            await setDoc(ref, payload, { merge: true });
             return clean;
         };
+        window._commGetStatus = async function() {
+            try {
+                await _ensureAuth();
+                const username = localStorage.getItem('snoah_comm_username');
+                if (!username) return { banned: false, muted: false };
+                const snap = await getDoc(doc(_db, 'community_usernames', username));
+                if (!snap.exists()) return { banned: false, muted: false };
+                const data = snap.data();
+                return { banned: data.banned === true, muted: data.muted === true };
+            } catch (e) {
+                console.warn('[SnoahAI] community status check failed', e);
+                return { banned: false, muted: false };
+            }
+        };
         window._commGetBanned = async function() {
-            await _ensureAuth();
-            if (!_currentUid) return false;
-            const username = localStorage.getItem('snoah_comm_username');
-            if (!username) return false;
-            const snap = await getDoc(doc(_db, 'community_usernames', username));
-            return snap.exists() && snap.data().banned === true;
+            const status = await window._commGetStatus();
+            return status.banned;
+        };
+        // v4.30: stamp lastActive on the saved username doc (admin user list).
+        window._commTouch = async function() {
+            try {
+                await _ensureAuth();
+                const username = localStorage.getItem('snoah_comm_username');
+                if (!username) return false;
+                const ref = doc(_db, 'community_usernames', username);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) return false;
+                const data = snap.data();
+                const payload = { lastActive: serverTimestamp() };
+                if (!data.ts && !data.createdAt) payload.createdAt = serverTimestamp();
+                await setDoc(ref, payload, { merge: true });
+                return true;
+            } catch (e) {
+                console.warn('[SnoahAI] community touch failed', e);
+                return false;
+            }
         };
         window._getActivePoll = async function() {
             const snap = await getDoc(doc(_db, 'admin_stats', 'active_poll'));
@@ -1226,7 +1548,7 @@
                     <div class="border-t border-[#EAE8E0]"></div>
 
                     <!-- Video Generation -->
-                    <div>
+                    <div id="settings-video-section">
                         <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-1.5">
                             Video Generation
                             <span class="ml-1.5 px-1.5 py-0.5 bg-[#FEF3C7] text-[#92400E] rounded text-[9px] font-bold border border-[#FDE68A]">NEW</span>
@@ -2386,14 +2708,14 @@
                             <span class="text-[11px] text-[#A3A095]">Get the latest version • Keys stay saved</span>
                         </div>
                     </button>
-                    <button onclick="openFreeCreditsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
+                    <button id="sidebar-free-credits-btn" onclick="openFreeCreditsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
                         <i data-lucide="gift" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
                         <div>
                             <span class="text-[14px] text-[#5B5951] block">Selective Free Credits</span>
                             <span class="text-[11px] text-[#A3A095]">Free models • No key needed</span>
                         </div>
                     </button>
-                    <button onclick="openAiDetectionModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
+                    <button id="sidebar-ai-detection-btn" onclick="openAiDetectionModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
                         <i data-lucide="shield" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
                         <div>
                             <span class="text-[14px] text-[#5B5951] block">AI Detection</span>
@@ -2419,7 +2741,8 @@
         <!-- Admin Announcement Banner (hidden by default, shown when admin sets one) -->
         <div data-admin-banner class="hidden bg-[#D25D38] text-white text-[12px] font-medium px-4 py-2 text-center relative shrink-0 z-10">
             <span id="admin-announcement"></span>
-            <button onclick="this.closest('[data-admin-banner]').classList.add('hidden')" class="absolute right-3 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 leading-none">✕</button>
+            <a id="admin-announcement-link" class="hidden underline font-bold ml-2" target="_blank" rel="noopener noreferrer"></a>
+            <button id="admin-announcement-dismiss" onclick="this.closest('[data-admin-banner]').classList.add('hidden')" class="absolute right-3 top-1/2 -translate-y-1/2 opacity-70 hover:opacity-100 leading-none">✕</button>
         </div>
 
         <!-- ===== HEADER ===== -->
@@ -2429,7 +2752,7 @@
                 <button onclick="toggleSidebar()" class="p-2 -ml-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors md:hidden">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
-                <button onclick="openVoiceConversation()" title="Voice Conversation — talk with SnoahAI" class="p-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors">
+                <button id="header-voice-btn" onclick="openVoiceConversation()" title="Voice Conversation — talk with SnoahAI" class="p-2 text-[#5B5951] hover:bg-[#F2F0E9] rounded-full transition-colors">
                     <i data-lucide="audio-lines" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -2462,7 +2785,7 @@
                     <i data-lucide="sparkles" class="w-8 h-8 md:w-10 md:h-10 text-[#D25D38]"></i>
                 </div>
                 <h2 id="welcome-greeting" class="text-[26px] md:text-[32px] font-serif text-[#2C2B29] mb-3 tracking-tight">Good morning.</h2>
-                <p class="text-[#737166] text-[15px] md:text-[16px] mb-10 max-w-[260px] md:max-w-[460px] leading-relaxed">
+                <p id="welcome-subtitle" class="text-[#737166] text-[15px] md:text-[16px] mb-10 max-w-[260px] md:max-w-[460px] leading-relaxed">
                     I'm SnoahAI. Ready to explore biology or write some code today?
                 </p>
                 <div id="welcome-suggestions" class="flex flex-col w-full gap-3 px-2 md:px-0">
@@ -3559,8 +3882,12 @@
                      </div>
 
                      <div>
-                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.29</h3>
+                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.30</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>General Improvements</strong> — Reliability and polish fixes behind the scenes, so SnoahAI runs smoother and announcements, community chat and updates behave better.</li>
+                         </ul>
+                        <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.29 — Previous Release</h3>
+                        <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Long Words Stay on Screen</strong> — Very long words, links and codes in chat now wrap inside the message instead of running off the edge of the screen. Works in all three message styles.</li>
                              <li><strong>Slim Messages, Clearly Different</strong> — The Slim message style is now a compact plain look: smaller text, no bubble backgrounds, and a thin line between messages — easy to tell apart from Original at a glance. Pick it in Settings → App tab → Appearance, right below the input bar styles.</li>
                          </ul>
@@ -4012,6 +4339,7 @@
             </div>
             <!-- Live Chat Panel -->
             <div id="comm-panel-chat" class="flex-1 flex flex-col overflow-hidden">
+                <div id="community-pinned" class="hidden px-4 py-2.5 bg-[#FEF3C7] border-b border-[#FDE68A] text-[13px] font-medium text-[#92400E] shrink-0 break-words"></div>
                 <div id="community-messages" class="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
                     <p id="community-loading" class="text-center text-[13px] text-[#A3A095] py-10">Connecting to community…</p>
                 </div>
@@ -4297,7 +4625,8 @@
         // Single source of truth for the release version. The About dialog,
         // the Updates panel badge/heading and both Settings version labels
         // are set from it at startup, so they can never drift apart again.
-        const APP_VERSION = '4.29';
+        const APP_VERSION = '4.30';
+        window.__SNOAH_APP_VERSION = APP_VERSION; // v4.30: bridge for the module script's update prompt
         function syncAppVersionLabels() {
             const about = document.getElementById('about-version-label');
             if (about) about.textContent = 'Version ' + APP_VERSION;
@@ -5126,6 +5455,16 @@
         // Free-model defaults were checked 2026-11-27; free catalogues churn, so
         // if a model stops working upstream, remove it from the server list.
         const FREE_CREDITS_DAILY_LIMIT = 20;
+        // v4.30: admin settings may override the displayed/enforced-locally
+        // free limit (limits.freePerDay); default stays 20. The server
+        // remains authoritative for the real quota.
+        function fcDailyLimit() {
+            try {
+                const v = window._adminSettings && window._adminSettings.limits && Number(window._adminSettings.limits.freePerDay);
+                if (Number.isFinite(v) && v > 0) return Math.floor(v);
+            } catch (e) {}
+            return FREE_CREDITS_DAILY_LIMIT;
+        }
         const FREE_CREDITS_MODELS = {
             openrouter: { label: 'OpenRouter', note: 'Free models change often — if one stops working, pick another below.', models: [
                 { id: 'google/gemma-4-31b-it:free', name: 'Gemma 4 31B (free)' },
@@ -5178,6 +5517,9 @@
         const FC_ALL_PLATFORM_VALUES = FC_ALL_PLATFORMS.map(function (p) { return p[0]; });
         // Reads localStorage only, so it is safe to call from anywhere (incl. page init).
         function fcMainEnabled() {
+            // v4.30: admin kill switch (killSwitches.freeCredits) forces free
+            // mode off without touching the user's saved toggle.
+            if (window.__snoahKillFreeCredits) return false;
             try { return localStorage.getItem(FC_MAIN_KEY) === 'true'; } catch (e) { return false; }
         }
         function onFreeCreditsMainToggle(on) {
@@ -5202,7 +5544,7 @@
             chip.classList.toggle('hidden', !on);
             if (on) {
                 const count = document.getElementById('fc-main-chip-count');
-                if (count) count.textContent = fcRemaining() + ' / ' + FREE_CREDITS_DAILY_LIMIT + ' left';
+                if (count) count.textContent = fcRemaining() + ' / ' + fcDailyLimit() + ' left';
             }
         }
         // Applies free mode to the main chat (or restores normal mode). Called from
@@ -5249,6 +5591,133 @@
             // v4.20: apply saved reading mode + daily auto-backup check.
             applyReadingMode();
             checkV420AutoBackup();
+        });
+
+        // ── v4.30: ADMIN SETTINGS (main-script side) ───────────────────
+        // The module script fetches admin_stats/settings, stores it on
+        // window._adminSettings and dispatches 'snoah-admin-settings'.
+        // Module side handles appName/whatsNew/welcome/announcement/
+        // maintenance/updatePrompt/pinnedMessage; here we handle defaults,
+        // kill-switch UI and limit labels. No settings = current behaviour.
+        const ADMIN_MODEL_STORAGE_KEYS = {
+            gemini: 'snoah_model', openrouter: 'snoah_or_model', groq: 'snoah_groq_model',
+            together: 'snoah_together_model', mistral: 'snoah_mistral_model', nvidia: 'snoah_nvidia_model',
+            huggingface: 'snoah_hf_model', githubmodels: 'snoah_gh_model', claude: 'snoah_claude_model',
+            copilot: 'snoah_copilot_model', gais: 'snoah_gais_model', ollama: 'snoah_ollama_model',
+            cohere: 'snoah_cohere_model', puter: 'snoah_puter_model', deepinfra: 'snoah_deepinfra_model',
+            cerebras: 'snoah_cerebras_model', sambanova: 'snoah_sambanova_model', fireworks: 'snoah_fireworks_model',
+            xai: 'snoah_xai_model', perplexity: 'snoah_perplexity_model', nanogpt: 'snoah_nanogpt_model',
+            deepseek: 'snoah_deepseek_model', kimi: 'snoah_kimi_model', glm: 'snoah_glm_model',
+            qwen: 'snoah_qwen_model', custom: 'snoah_custom_model'
+        };
+        function adminSetModelVar(p, value) {
+            if (p === 'openrouter') orModelId = value;
+            else if (p === 'groq') groqModelId = value;
+            else if (p === 'together') togetherModelId = value;
+            else if (p === 'mistral') mistralModelId = value;
+            else if (p === 'nvidia') nvidiaModelId = value;
+            else if (p === 'huggingface') hfModelId = value;
+            else if (p === 'githubmodels') ghModelId = value;
+            else if (p === 'claude') claudeModelId = value;
+            else if (p === 'copilot') copilotModelId = value;
+            else if (p === 'gais') gaisModelId = value;
+            else if (p === 'ollama') ollamaModelId = value;
+            else if (p === 'cohere') cohereModelId = value;
+            else if (p === 'puter') puterModelId = value;
+            else if (p === 'deepinfra') deepinfraModelId = value;
+            else if (p === 'cerebras') cerebrasModelId = value;
+            else if (p === 'sambanova') sambanovaModelId = value;
+            else if (p === 'fireworks') fireworksModelId = value;
+            else if (p === 'xai') xaiModelId = value;
+            else if (p === 'perplexity') perplexityModelId = value;
+            else if (p === 'nanogpt') nanogptModelId = value;
+            else if (p === 'deepseek') deepseekModelId = value;
+            else if (p === 'kimi') kimiModelId = value;
+            else if (p === 'glm') glmModelId = value;
+            else if (p === 'qwen') qwenModelId = value;
+            else if (p === 'custom') customModelId = value;
+            else modelId = value;
+        }
+        // Admin defaults only fill gaps: they never override a platform/model
+        // the user saved, and they are applied in memory only (never written
+        // to localStorage), so removing the default restores stock behaviour.
+        function adminApplyDefaults(settings) {
+            const d = settings && settings.defaults;
+            if (!d || typeof d !== 'object') return;
+            let changed = false;
+            let targetPlatform = platform;
+            if (d.platform && FC_ALL_PLATFORM_VALUES.indexOf(d.platform) !== -1) {
+                targetPlatform = d.platform;
+                let savedPlatform = null;
+                try { savedPlatform = localStorage.getItem('snoah_platform'); } catch (e) {}
+                if (!savedPlatform && !fcMainEnabled() && platform !== d.platform) {
+                    platform = d.platform;
+                    changed = true;
+                }
+            }
+            if (d.model && typeof d.model === 'string') {
+                const key = ADMIN_MODEL_STORAGE_KEYS[targetPlatform];
+                let savedModel = null;
+                try { savedModel = key ? localStorage.getItem(key) : null; } catch (e) {}
+                if (!savedModel && getActiveModelIdForPlatform(targetPlatform) !== d.model) {
+                    adminSetModelVar(targetPlatform, d.model);
+                    if (targetPlatform === platform) changed = true;
+                }
+            }
+            if (changed) {
+                fcRestrictPlatformSelect();
+                updatePlatformUI();
+                applyPlatformParams(platform);
+                const sm = document.getElementById('settings-model');
+                if (sm) sm.value = fcMainEnabled() ? fcMainSelectedModel() : getActiveModelIdForPlatform(platform);
+                if (typeof populateModelDropdown === 'function') populateModelDropdown(platform);
+                if (typeof renderModelCards === 'function') renderModelCards('', platform);
+                updateModelLabels();
+            }
+        }
+        let _adminPrevKillFree = false;
+        function adminApplyKillSwitches(settings) {
+            const ks = (settings && settings.killSwitches) || {};
+            const killFree = ks.freeCredits === true;
+            window.__snoahKillFreeCredits = killFree;
+            const setDisplay = function (id, hide) {
+                const el = document.getElementById(id);
+                if (el) el.style.display = hide ? 'none' : '';
+            };
+            setDisplay('sidebar-free-credits-btn', killFree);
+            setDisplay('sidebar-ai-detection-btn', ks.aiDetection === true);
+            setDisplay('header-voice-btn', ks.voice === true);
+            setDisplay('settings-video-section', ks.video === true);
+            if (killFree !== _adminPrevKillFree) {
+                _adminPrevKillFree = killFree;
+                if (killFree) closeFreeCreditsModal();
+                // Re-apply free mode (or restore normal mode) with the new
+                // flag, but keep the user's saved platform prefs untouched —
+                // an admin kill switch must not rewrite localStorage.
+                let _savedPlat = null, _savedPrev = null;
+                try {
+                    _savedPlat = localStorage.getItem('snoah_platform');
+                    _savedPrev = localStorage.getItem(FC_PREV_PLATFORM_KEY);
+                } catch (e) {}
+                fcApplyMainMode();
+                try {
+                    if (_savedPlat === null) localStorage.removeItem('snoah_platform');
+                    else localStorage.setItem('snoah_platform', _savedPlat);
+                    if (_savedPrev === null) localStorage.removeItem(FC_PREV_PLATFORM_KEY);
+                    else localStorage.setItem(FC_PREV_PLATFORM_KEY, _savedPrev);
+                } catch (e) {}
+            }
+            fcUpdateMainChip();
+        }
+        window.addEventListener('snoah-admin-settings', function (e) {
+            const settings = (e && e.detail && typeof e.detail === 'object') ? e.detail : (window._adminSettings || {});
+            window._adminSettings = settings;
+            try {
+                adminApplyKillSwitches(settings);
+                adminApplyDefaults(settings);
+                fcUpdateRemaining();
+                if (typeof detectUpdateRemaining === 'function') detectUpdateRemaining();
+            } catch (err) { console.warn('[SnoahAI] admin settings (main) failed', err); }
         });
 
         // ── v4.14: DEVICE FINGERPRINT + REDUNDANT STORAGE ──────────────
@@ -5410,14 +5879,14 @@
             } catch (e) {}
         }
         function fcUsage() { return fcReadUsageRecord(); }
-        function fcRemaining() { return Math.max(0, FREE_CREDITS_DAILY_LIMIT - fcUsage()); }
+        function fcRemaining() { return Math.max(0, fcDailyLimit() - fcUsage()); }
         // v4.14: sync the local counter from the server's authoritative
         // remaining count (x-free-remaining header) — clearing local storage
         // cannot restore the count because the server still knows the device.
         function fcSyncRemaining(remaining) {
             const r = Number(remaining);
             if (!Number.isFinite(r)) return;
-            const used = Math.max(0, Math.min(FREE_CREDITS_DAILY_LIMIT, FREE_CREDITS_DAILY_LIMIT - Math.floor(r)));
+            const used = Math.max(0, Math.min(fcDailyLimit(), fcDailyLimit() - Math.floor(r)));
             if (used > fcUsage()) fcWriteUsageRecord(used);
             fcUpdateRemaining();
         }
@@ -5432,7 +5901,7 @@
         function fcUpdateRemaining() {
             const left = fcRemaining();
             const el = document.getElementById('fc-remaining');
-            if (el) el.textContent = left + ' / ' + FREE_CREDITS_DAILY_LIMIT + ' left';
+            if (el) el.textContent = left + ' / ' + fcDailyLimit() + ' left';
             const note = document.getElementById('fc-limit-note');
             if (note) note.classList.toggle('hidden', left > 0);
             const input = document.getElementById('fc-input');
@@ -5507,6 +5976,7 @@
             box.scrollTop = box.scrollHeight;
         }
         function openFreeCreditsModal() {
+            if (window._adminSettings && window._adminSettings.killSwitches && window._adminSettings.killSwitches.freeCredits) { showToast('Free credits are temporarily unavailable'); return; }
             if (isSidebarOpen) toggleSidebar();
             document.getElementById('free-credits-modal').classList.remove('hidden');
             fcPaintPlatformButtons();
@@ -5531,6 +6001,7 @@
             if (!text) return;
             if (fcRemaining() <= 0) { fcUpdateRemaining(); return; }
             const model = fcSelectedModel();
+            if (window._snoahStats) window._snoahStats.countMessage(fcPlatform, model, true); // v4.30 aggregate stats
             fcHistory.push({ role: 'user', content: text });
             if (input) input.value = '';
             fcRenderMessages();
@@ -5556,7 +6027,7 @@
                 if (!res.ok) {
                     fcHistory.push({ role: 'error', content: (data && data.error) || 'Something went wrong. Please try again.' });
                     if (res.status === 429 && /20 free messages/.test(data.error || '')) {
-                        fcWriteUsageRecord(FREE_CREDITS_DAILY_LIMIT);
+                        fcWriteUsageRecord(fcDailyLimit());
                     }
                 } else {
                     const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
@@ -5586,6 +6057,15 @@
         // is only a display mirror — the server's x-detect-remaining header
         // and the GET /api/detect response are authoritative.
         const DETECT_WEEKLY_LIMIT = 2;
+        // v4.30: admin settings may override the displayed weekly detection
+        // limit (limits.detectionsPerWeek); default stays 2, server rules.
+        function detectWeeklyLimit() {
+            try {
+                const v = window._adminSettings && window._adminSettings.limits && Number(window._adminSettings.limits.detectionsPerWeek);
+                if (Number.isFinite(v) && v > 0) return Math.floor(v);
+            } catch (e) {}
+            return DETECT_WEEKLY_LIMIT;
+        }
         let detectFile = null; // { name, type, data (base64) } prepared for upload
         let detectRunning = false;
         let detectDropBound = false;
@@ -5613,11 +6093,11 @@
         function detectWriteUsage(used) {
             try { localStorage.setItem('snoah_detect_usage_v1', JSON.stringify({ week: detectWeekKey(), used: used })); } catch (e) {}
         }
-        function detectRemaining() { return Math.max(0, DETECT_WEEKLY_LIMIT - detectReadUsage()); }
+        function detectRemaining() { return Math.max(0, detectWeeklyLimit() - detectReadUsage()); }
         function detectSyncRemaining(remaining) {
             const r = Number(remaining);
             if (!Number.isFinite(r)) return;
-            const used = Math.max(0, Math.min(DETECT_WEEKLY_LIMIT, DETECT_WEEKLY_LIMIT - Math.floor(r)));
+            const used = Math.max(0, Math.min(detectWeeklyLimit(), detectWeeklyLimit() - Math.floor(r)));
             if (used > detectReadUsage()) detectWriteUsage(used);
             detectUpdateRemaining();
         }
@@ -5632,7 +6112,7 @@
         function detectUpdateRemaining() {
             const left = detectRemaining();
             const el = document.getElementById('detect-remaining');
-            if (el) el.textContent = left + ' / ' + DETECT_WEEKLY_LIMIT + ' left';
+            if (el) el.textContent = left + ' / ' + detectWeeklyLimit() + ' left';
             const note = document.getElementById('detect-limit-note');
             if (note) note.classList.toggle('hidden', left > 0);
             const btn = document.getElementById('detect-check-btn');
@@ -5809,6 +6289,7 @@
             submitMessage(msg);
         }
         function openAiDetectionModal() {
+            if (window._adminSettings && window._adminSettings.killSwitches && window._adminSettings.killSwitches.aiDetection) { showToast('AI Detection is temporarily unavailable'); return; }
             if (isSidebarOpen) toggleSidebar();
             document.getElementById('ai-detection-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -5973,7 +6454,7 @@
                 if (!res.ok) {
                     detectHideStatus();
                     detectShowError((data && data.error) || 'Something went wrong. Please try again.');
-                    if (res.status === 429 && /2 AI checks/.test(data.error || '')) detectWriteUsageRecord(DETECT_WEEKLY_LIMIT);
+                    if (res.status === 429 && /2 AI checks/.test(data.error || '')) detectWriteUsage(detectWeeklyLimit());
                     if (res.status === 503) {
                         const n = document.getElementById('detect-setup-note');
                         if (n) n.classList.remove('hidden');
@@ -6030,6 +6511,7 @@
                     return;
                 }
                 detectHideStatus();
+                if (window._snoahStats) window._snoahStats.countDetection(); // v4.30 aggregate stats
                 detectRenderResult(data);
                 detectFinishRun();
             } catch (e) {
@@ -6115,6 +6597,15 @@
 
         let _commLastSendTime = 0;
         const COMM_SEND_COOLDOWN_MS = 10000;
+        // v4.30: admin slow mode (settings.slowModeSeconds) can only lengthen
+        // the built-in anti-spam cooldown, never shorten it.
+        function commEffectiveCooldownMs() {
+            try {
+                const slow = window._adminSettings && Number(window._adminSettings.slowModeSeconds);
+                if (Number.isFinite(slow) && slow > 0) return Math.max(COMM_SEND_COOLDOWN_MS, slow * 1000);
+            } catch (e) {}
+            return COMM_SEND_COOLDOWN_MS;
+        }
         const MAX_SENDER_NAME_LENGTH = 24;
         let _commCooldownTimer = null;
         let _commUsernameCheckTimer = null;
@@ -6188,11 +6679,25 @@
             const text = input.value.trim();
             if (!text) return;
             if (text.length > 500) { showToast('Message too long (max 500 chars)'); return; }
+            // v4.30: admin word filter (case-insensitive substring match)
+            const wordFilter = window._adminSettings && window._adminSettings.wordFilter;
+            if (Array.isArray(wordFilter) && wordFilter.length) {
+                const lowerText = text.toLowerCase();
+                const blocked = wordFilter.some(function (w) {
+                    const word = String(w || '').trim().toLowerCase();
+                    return word && lowerText.indexOf(word) !== -1;
+                });
+                if (blocked) { showToast('Your message contains a blocked word.'); return; }
+            }
             const now = Date.now();
-            const remaining = COMM_SEND_COOLDOWN_MS - (now - _commLastSendTime);
+            const remaining = commEffectiveCooldownMs() - (now - _commLastSendTime);
             if (remaining > 0) { showToast('Please wait ' + Math.ceil(remaining / 1000) + 's before sending again'); return; }
             if (!window._commSend) { showToast('Community chat not ready yet'); return; }
-            if (window._commGetBanned) {
+            if (window._commGetStatus) {
+                const status = await window._commGetStatus().catch(() => ({ banned: false, muted: false }));
+                if (status.banned) { showToast('You have been banned from community chat.'); return; }
+                if (status.muted) { showToast('You have been muted by the admin.'); return; }
+            } else if (window._commGetBanned) {
                 const isBanned = await window._commGetBanned().catch(() => false);
                 if (isBanned) { showToast('You have been banned from community chat.'); return; }
             }
@@ -6204,6 +6709,7 @@
             window._commSend(text, commUsername).then(function() {
                 input.disabled = false;
                 input.focus();
+                if (window._commTouch) window._commTouch(); // v4.30: lastActive stamp
             }).catch(function(e) {
                 showToast('Failed to send: ' + (e.message || 'unknown error'));
                 input.disabled = false;
@@ -6222,7 +6728,7 @@
             const sendBtn = document.querySelector('#comm-panel-chat button[onclick="sendCommunityMessage()"]');
             if (_commCooldownTimer) clearInterval(_commCooldownTimer);
             function update() {
-                const left = Math.ceil((COMM_SEND_COOLDOWN_MS - (Date.now() - _commLastSendTime)) / 1000);
+                const left = Math.ceil((commEffectiveCooldownMs() - (Date.now() - _commLastSendTime)) / 1000);
                 if (left <= 0) {
                     clearInterval(_commCooldownTimer);
                     _commCooldownTimer = null;
@@ -6238,6 +6744,7 @@
         }
 
         function checkCommEntry() {
+            if (window._commTouch) window._commTouch(); // v4.30: lastActive stamp on open
             const privacyAccepted = localStorage.getItem('snoah_comm_privacy_accepted') === 'true';
             const username = localStorage.getItem('snoah_comm_username');
             if (!privacyAccepted) {
@@ -7543,6 +8050,7 @@
         }
 
         function startNewChat() {
+            if (window._snoahStats) window._snoahStats.countChat(); // v4.30 aggregate stats
             saveCurrentChat();
             currentChatId = generateChatId();
             currentBranchId = MAIN_BRANCH_ID;
@@ -14778,6 +15286,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             v420VoiceRenderTurn(role, clean);
         }
         window.openVoiceConversation = function() {
+            if (window._adminSettings && window._adminSettings.killSwitches && window._adminSettings.killSwitches.voice) { showToast('Voice conversation is temporarily unavailable'); return; }
             const modal = document.getElementById('v420-voice-modal');
             if (!modal) return;
             // v4.26: cut any in-flight device TTS so no Google voice bleeds in.
@@ -15794,6 +16303,11 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         }
         async function generateVideo(prompt, cardDiv, opts) {
             opts = opts || {};
+            if (window._adminSettings && window._adminSettings.killSwitches && window._adminSettings.killSwitches.video) {
+                showToast('Video generation is temporarily unavailable');
+                if (cardDiv) cardDiv.innerHTML = buildVideoErrorCard('Video', prompt, 'Video generation is temporarily unavailable. Please try again later.');
+                return null;
+            }
             // v4.24: the caller may pass the provider explicitly (no global
             // mutation — the old save/swap/restore of videoPlatform was racy).
             let providerId = opts.provider || videoPlatform || 'runway';
@@ -15952,6 +16466,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             }
         }
 
+        // v4.30: aggregate usage stats — one count per accepted send.
+        function _countAcceptedMessage() {
+            try {
+                if (!window._snoahStats) return;
+                const isFree = fcMainEnabled();
+                window._snoahStats.countMessage(platform, isFree ? fcMainSelectedModel() : getActiveModelIdForPlatform(platform), isFree);
+            } catch (e) {}
+        }
         async function submitMessage(textToSubmit) {
             const rawText = (textToSubmit || '').trim();
             const hasImage = uploadedImages.length > 0 || uploadedImage !== null;
@@ -15979,6 +16501,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             // Delegate to multi-AI if enabled (never in free-credits mode: one
             // message must go to one free platform only, or the daily limit burns fast)
             if (!fcMainEnabled() && multiAIEnabled && multiAIPlatforms.length > 0) {
+                _countAcceptedMessage();
                 return submitMultiAI(processedText, pluginOutputs);
             }
 
@@ -15988,6 +16511,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             if (hasText && !hasImage) {
                 const imgPrompt = detectImageRequest(processedText);
                 if (imgPrompt !== null) {
+                    _countAcceptedMessage();
                     welcomeScreen.classList.add('hidden');
                     chatInput.value = '';
                     clearDraft();
@@ -16023,12 +16547,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     const lastImg = lastGeneratedImage();
                     if (lastImg) {
                         const motion = processedText.replace(/\b(animate|bring (this|it) to life|make (this|it) move)\b/gi, '').replace(/\b(this|that|the)?\s*(image|photo|picture)\b/gi, '').trim() || lastImg.prompt || 'gentle natural motion';
+                        _countAcceptedMessage();
                         await handleAnimateRequest(lastImg, motion, pickImageVideoProvider(lastImg.src));
                         return;
                     }
                 }
                 const vidPrompt = detectVideoRequest(processedText);
                 if (vidPrompt !== null) {
+                    _countAcceptedMessage();
                     await handleVideoRequest(processedText, vidPrompt);
                     return;
                 }
@@ -16072,10 +16598,11 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             // Free-credits main-chat mode: the shared 20/day counter (same as the
             // popup). Checked here, before the message is added to the chat.
             if (fcMain && fcRemaining() <= 0) {
-                showToast('⚠️ You have used today\'s 20 free messages. Turn off free credits in the Free Credits popup to use your own keys, or come back tomorrow.');
+                showToast('⚠️ You have used today\'s ' + fcDailyLimit() + ' free messages. Turn off free credits in the Free Credits popup to use your own keys, or come back tomorrow.');
                 return;
             }
 
+            _countAcceptedMessage();
             welcomeScreen.classList.add('hidden');
             pluginOutputs.forEach(o => renderPluginOutputCard(o.plugin, o.text, o.outputCard));
 
@@ -16893,7 +17420,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                                     let _fcErrMsg = _fcErrText;
                                     try { _fcErrMsg = JSON.parse(_fcErrText).error || _fcErrText; } catch (e) {}
                                     if (/20 free messages/.test(_fcErrMsg)) {
-                                        fcWriteUsageRecord(FREE_CREDITS_DAILY_LIMIT);
+                                        fcWriteUsageRecord(fcDailyLimit());
                                         fcUpdateRemaining();
                                     }
                                     throw new Error(_fcErrMsg);
