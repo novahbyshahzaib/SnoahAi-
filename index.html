@@ -2536,6 +2536,23 @@
                     <!-- Divider -->
                     <div class="border-t border-[#EAE8E0]"></div>
 
+                    <!-- AI Sandbox Auto-Run (v4.31) -->
+                    <div>
+                        <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Code Sandbox</label>
+                        <div class="flex items-center justify-between bg-[#F2F0E9] rounded-xl px-3 py-2.5 border border-[#E5E3DB]">
+                            <div>
+                                <p class="text-[12px] font-semibold text-[#2C2B29]">AI Sandbox Auto-Run</p>
+                                <p class="text-[11px] text-[#A3A095]">Let the AI run Python/JavaScript in the sandbox, see the output, and render MP4 videos</p>
+                            </div>
+                            <button id="sandbox-autorun-toggle" onclick="toggleSandboxAutoRun()" class="w-10 h-5 rounded-full transition-colors duration-300 relative flex-shrink-0 bg-[#D9D6CE]">
+                                <span class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-300"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="border-t border-[#EAE8E0]"></div>
+
                     <!-- Chat History Limit -->
                     <div>
                         <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-1.5">Chat History Limit</label>
@@ -3882,8 +3899,14 @@
                      </div>
 
                      <div>
-                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.30</h3>
+                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.31</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>AI Code Sandbox 🧪</strong> — The AI can now actually run Python and JavaScript inside the app, see the real output, and continue its answer with the result — calculations, data work and code checks are verified, not guessed. Watch each run live in its card, with a Stop button. Turn it off anytime in Settings → App tab → Chat Experience.</li>
+                             <li><strong>Python Renders MP4 Video 🎬</strong> — Ask for an animation and the AI draws it frame by frame in Python and delivers a real MP4 video in the chat, ready to download and share (up to 30 seconds, no audio yet).</li>
+                             <li><strong>Code Preview That Works ▶️</strong> — JavaScript, TypeScript, React and Python previews now really run: console output, errors, charts and print output all show in the preview and under the ▶ Run button on code blocks. Python libraries like numpy, pandas and matplotlib load automatically.</li>
+                         </ul>
+                        <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.30 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>General Improvements</strong> — Reliability and polish fixes behind the scenes, so SnoahAI runs smoother and announcements, community chat and updates behave better.</li>
                          </ul>
                         <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.29 — Previous Release</h3>
@@ -4625,7 +4648,7 @@
         // Single source of truth for the release version. The About dialog,
         // the Updates panel badge/heading and both Settings version labels
         // are set from it at startup, so they can never drift apart again.
-        const APP_VERSION = '4.30';
+        const APP_VERSION = '4.31';
         window.__SNOAH_APP_VERSION = APP_VERSION; // v4.30: bridge for the module script's update prompt
         function syncAppVersionLabels() {
             const about = document.getElementById('about-version-label');
@@ -5004,6 +5027,7 @@
             } catch (_) { return []; }
         })();
         let responseSound = localStorage.getItem('snoah_response_sound') === 'true';
+        let sandboxAutoRun = localStorage.getItem('snoah_sandbox_autorun') !== 'false'; // v4.31: AI sandbox auto-run, default ON
         let chatHistoryLimit = Math.min(100, Math.max(10, parseInt(localStorage.getItem('snoah_chat_limit') || '30', 10) || 30));
         let sendOnEnter = localStorage.getItem('snoah_send_on_enter') === 'true';
         let autoFocusInput = localStorage.getItem('snoah_autofocus_input') !== 'false';
@@ -7612,6 +7636,18 @@
                 agenticLogs: Array.isArray(m?.agenticLogs)
                     ? m.agenticLogs.slice(0, 8).map(l => ({ preface: (l.preface || '').slice(0, 500), url: l.url || '', status: l.status || 'read' }))
                     : [],
+                // v4.31: sandbox run records (output/images/video meta; never the video blob)
+                sandboxRuns: Array.isArray(m?.sandboxRuns)
+                    ? m.sandboxRuns.slice(0, 8).map(r => ({
+                        lang: r.lang || 'python', code: String(r.code || '').slice(0, 8000),
+                        ok: !!r.ok, stopped: !!r.stopped, timedOut: !!r.timedOut,
+                        stdout: String(r.stdout || '').slice(0, 6000), stderr: String(r.stderr || '').slice(0, 3000),
+                        error: r.error ? String(r.error).slice(0, 3000) : null,
+                        durationMs: r.durationMs || 0,
+                        images: Array.isArray(r.images) ? r.images.filter(s => typeof s === 'string' && s.indexOf('data:image/') === 0).slice(0, 2).map(s => s.slice(0, 600000)) : [],
+                        video: (r.video && r.video.format) ? { format: r.video.format, width: r.video.width || 0, height: r.video.height || 0, fps: r.video.fps || 0, duration: r.video.duration || 0, size: r.video.size || 0 } : null
+                    }))
+                    : [],
                 // v4.8: keep generated images (only when the setting is ON), max 10, src required
                 generatedImages: (keepGeneratedImages && Array.isArray(m?.generatedImages))
                     ? m.generatedImages.filter(g => g && g.src).slice(0, 10).map(g => ({ prompt: String(g.prompt || '').slice(0, 500), src: String(g.src).slice(0, 1200000), provider: g.provider || '', model: g.model || '' }))
@@ -8296,6 +8332,7 @@
             // Load response sound
             updateResponseSoundUI();
             updateAIDownloadableFilesUI();
+            updateSandboxAutoRunUI();
             updateSendOnEnterUI();
             updateAutoFocusInputUI();
             updateOcrUI();
@@ -8560,6 +8597,8 @@
             localStorage.removeItem('snoah_autofocus_input');
             localStorage.removeItem('snoah_ocr_enabled');
             localStorage.removeItem('snoah_chat_branching_enabled');
+            localStorage.removeItem('snoah_sandbox_autorun');
+            sandboxAutoRun = true;
             localStorage.removeItem('snoah_param_by_platform');
             localStorage.removeItem('snoah_chat_limit');
             // Reload settings panel to reflect defaults
@@ -11332,7 +11371,7 @@ self.onmessage = async (event) => {
         }
 
         function backupChats() {
-            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_models_recent','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_inputbar_style','snoah_message_style','snoah_chat_folders','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
+            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_models_recent','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_inputbar_style','snoah_message_style','snoah_chat_folders','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_sandbox_autorun','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
             const settings = {};
             settingsKeys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) settings[k] = v; });
             const data = { version: 2, app: 'SnoahAI', exported: new Date().toISOString(), chats: allChats, settings };
@@ -11803,6 +11842,8 @@ self.onmessage = async (event) => {
 
         // ── STOP GENERATION ───────────────────────────────────────────
         function stopGeneration() {
+            // v4.31: stopping also cancels any in-flight AI sandbox run/loop
+            if (window._sandboxToolCancel) { try { window._sandboxToolCancel(); } catch (e) {} }
             if (abortController) { abortController.abort(); abortController = null; }
             // streamActive is local to submitMessage scope, so just clear RAF via isStreaming
             if (activeStreamInterval) { clearInterval(activeStreamInterval); activeStreamInterval = null; }
@@ -12881,56 +12922,1255 @@ self.onmessage = async (event) => {
             window.speechSynthesis.speak(ttsUtterance);
         }
 
-        // ── CODE RUNNER ────────────────────────────────────────────────
-        window.runCode = function(btn, codeBase64, lang) {
-            const code = decodeURIComponent(escape(atob(codeBase64)));
-            const container = btn.closest('.code-block-wrap');
-            let outputEl = container.querySelector('.code-output');
-            if (outputEl && outputEl.dataset.visible === '1') {
-                outputEl.dataset.visible = '0'; outputEl.style.display = 'none';
-                btn.textContent = 'Run'; return;
-            }
-            if (!outputEl) {
-                outputEl = document.createElement('div');
-                outputEl.className = 'code-output mt-2 rounded-xl overflow-hidden border border-[#E5E3DB]';
-                container.appendChild(outputEl);
-            }
-            outputEl.style.display = 'block';
-            outputEl.dataset.visible = '1';
-            if (lang === 'html') {
-                const iframe = document.createElement('iframe');
-                iframe.style.cssText = 'width:100%;min-height:120px;border:none;background:white;';
-                iframe.sandbox = 'allow-scripts allow-same-origin';
-                outputEl.innerHTML = '';
-                outputEl.appendChild(iframe);
-                iframe.contentDocument.open();
-                iframe.contentDocument.write(code);
-                iframe.contentDocument.close();
-                iframe.onload = () => { iframe.style.height = iframe.contentDocument.body.scrollHeight + 'px'; };
+        // ════════════════════════════════════════════════════════════════
+        // ── CODE SANDBOX (v4.31) ────────────────────────────────────────
+        // Working JS/TS + Python execution, fully in-browser:
+        //  • JS/TS/React/HTML run in an opaque-origin iframe
+        //    (sandbox="allow-scripts" only — AI code cannot read the
+        //    app's localStorage or API keys). Console output and errors
+        //    are captured by a shim, shown in the preview, and reported
+        //    back to the parent via postMessage.
+        //  • Python runs real CPython via Pyodide in a Web Worker
+        //    (lazy-loaded on first run, packages auto-load, matplotlib
+        //    figures render as images, Stop terminates the worker).
+        //  • Python can render short MP4 videos via make_video():
+        //    PIL/numpy frames → WebCodecs H.264 + mp4-muxer, with an
+        //    honestly-labelled WebM fallback (MediaRecorder).
+        //  • The AI can call the sandbox itself with ```python run /
+        //    ```js run blocks; results are fed back so it can continue.
+        // ════════════════════════════════════════════════════════════════
+
+        const SANDBOX_PYODIDE_VERSION = '0.27.7';
+        const SANDBOX_PYODIDE_BASE = 'https://cdn.jsdelivr.net/pyodide/v' + SANDBOX_PYODIDE_VERSION + '/full/';
+        const SANDBOX_BABEL_URL = 'https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js';
+        const SANDBOX_REACT_URL = 'https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js';
+        const SANDBOX_REACT_DOM_URL = 'https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js';
+        const SANDBOX_MP4_MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js';
+        const SANDBOX_MAX_TOOL_RUNS = 4;
+
+        // ── Settings toggle: AI sandbox auto-run (default ON) ───────────
+        function toggleSandboxAutoRun() {
+            sandboxAutoRun = !sandboxAutoRun;
+            localStorage.setItem('snoah_sandbox_autorun', sandboxAutoRun ? 'true' : 'false');
+            updateSandboxAutoRunUI();
+            showToast(sandboxAutoRun ? '🧪 AI sandbox auto-run ON' : '🧪 AI sandbox auto-run OFF');
+        }
+        function updateSandboxAutoRunUI() {
+            const toggle = document.getElementById('sandbox-autorun-toggle');
+            if (!toggle) return;
+            const knob = toggle.querySelector('span');
+            if (sandboxAutoRun) {
+                toggle.classList.remove('bg-[#D9D6CE]');
+                toggle.classList.add('bg-[#D25D38]');
+                if (knob) knob.style.transform = 'translateX(20px)';
             } else {
-                const iframe = document.createElement('iframe');
-                iframe.style.cssText = 'width:100%;min-height:60px;border:none;background:#1a1a1a;color:white;';
-                iframe.sandbox = 'allow-scripts';
-                outputEl.innerHTML = '';
-                outputEl.appendChild(iframe);
-                const wrapped = 'const __console={log:function(){parent.postMessage({type:"log",args:Array.from(arguments).map(String)},\'*\')},error:function(){parent.postMessage({type:"error",args:Array.from(arguments).map(String)},\'*\')}};const console=__console;try{' + code + '}catch(e){console.error(e.message)}';
-                const blob = new Blob([wrapped], {type:'text/javascript'});
-                const logs = [];
-                const handler = e => { if (e.data?.type==='log'||e.data?.type==='error') { logs.push(e.data); render(); }};
-                window.addEventListener('message', handler);
-                const render = () => {
-                    const out = document.createElement('pre');
-                    out.style.cssText = 'margin:0;padding:10px;font-size:12px;font-family:monospace;background:#1a1a1a;color:#e5e5e5;min-height:40px;';
-                    out.textContent = logs.map(l => l.args.join(' ')).join('\n') || '(no output)';
-                    iframe.contentDocument.body.style.margin = '0';
-                    iframe.contentDocument.body.innerHTML = '';
-                    iframe.contentDocument.body.appendChild(out);
-                };
-                iframe.src = 'about:blank';
-                iframe.onload = () => { const s = iframe.contentDocument.createElement('script'); s.src = URL.createObjectURL(blob); iframe.contentDocument.body.appendChild(s); };
+                toggle.classList.remove('bg-[#D25D38]');
+                toggle.classList.add('bg-[#D9D6CE]');
+                if (knob) knob.style.transform = 'translateX(0)';
             }
+        }
+
+        // ── Language helpers ────────────────────────────────────────────
+        // Fence info strings like "python run" normalise to their base
+        // language for display/preview; the " run" suffix is the AI
+        // tool-call marker and is detected separately.
+        function sandboxBaseLang(lang) {
+            return String(lang || 'text').toLowerCase().trim().replace(/\s+run$/, '');
+        }
+        function sandboxLangLabel(lang) {
+            const l = sandboxBaseLang(lang);
+            if (l === 'python' || l === 'py') return 'Python';
+            if (l === 'javascript' || l === 'js') return 'JavaScript';
+            if (l === 'typescript' || l === 'ts') return 'TypeScript';
+            if (l === 'tsx') return 'TSX';
+            if (l === 'jsx' || l === 'react') return 'React';
+            if (l === 'html') return 'HTML';
+            return l.toUpperCase();
+        }
+        function sandboxIsPython(lang) { const l = sandboxBaseLang(lang); return l === 'python' || l === 'py'; }
+        function sandboxIsJsFamily(lang) {
+            return ['javascript', 'js', 'typescript', 'ts', 'jsx', 'tsx', 'react'].includes(sandboxBaseLang(lang));
+        }
+        function sandboxRunnableLang(lang) {
+            const l = sandboxBaseLang(lang);
+            return sandboxIsPython(l) || sandboxIsJsFamily(l) || l === 'html';
+        }
+        function sandboxFmtBytes(n) {
+            if (!n && n !== 0) return '';
+            if (n < 1024) return n + ' B';
+            if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+            return (n / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+        function sandboxFmtSecs(ms) {
+            if (ms == null) return '';
+            return (ms / 1000).toFixed(ms < 10000 ? 1 : 0) + 's';
+        }
+
+        // ── Console shim injected into every sandbox iframe ─────────────
+        // Renders console output + errors in a panel inside the frame and
+        // mirrors them to the parent (for the AI tool loop). Self-contained
+        // string; must not reference parent-scope variables.
+        const SANDBOX_SHIM = '(function(){' +
+            'function fmt(a){try{' +
+                'if(a===undefined)return "undefined";' +
+                'if(a===null)return "null";' +
+                'if(typeof a==="string")return a;' +
+                'if(typeof a==="number"||typeof a==="boolean"||typeof a==="bigint")return String(a);' +
+                'if(a instanceof Error)return a.name+": "+a.message;' +
+                'if(typeof a==="function")return "[Function "+(a.name||"anonymous")+"]";' +
+                'if(a&&a.nodeType===1)return "<"+a.tagName.toLowerCase()+">";' +
+                'var seen=[];var s=JSON.stringify(a,function(k,v){if(v&&typeof v==="object"){if(seen.indexOf(v)!==-1)return "[Circular]";seen.push(v);}if(typeof v==="bigint")return String(v)+"n";if(typeof v==="function")return "[Function]";return v;},2);' +
+                'return s===undefined?String(a):s;' +
+            '}catch(e){try{return String(a);}catch(_){return "[unprintable]";}}}' +
+            'var panel=null;' +
+            'function ensure(){if(panel&&panel.isConnected)return panel;' +
+                'panel=document.createElement("div");panel.id="__sb_console";' +
+                'panel.style.cssText="position:fixed;left:0;right:0;bottom:0;max-height:46%;overflow:auto;background:#1E1D1B;color:#E8E6DF;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px 12px;z-index:2147483647;border-top:2px solid #D25D38;display:none;box-sizing:border-box";' +
+                '(document.body||document.documentElement).appendChild(panel);return panel;}' +
+            'function log(level,args){var text=args.map(fmt).join(" ");' +
+                'try{var p=ensure();p.style.display="block";var line=document.createElement("div");' +
+                'line.style.cssText="white-space:pre-wrap;word-break:break-word;"+(level==="error"?"color:#FF8A75":level==="warn"?"color:#FFD479":"");' +
+                'line.textContent=(level==="error"?"⛔ ":level==="warn"?"⚠️ ":"")+text;' +
+                'p.appendChild(line);p.scrollTop=p.scrollHeight;}catch(e){}' +
+                'try{parent.postMessage({__snoahSandbox:1,type:"console",level:level,text:text},"*");}catch(e){}}' +
+            '["log","info","warn","error","debug"].forEach(function(m){var orig=console[m];console[m]=function(){log(m==="debug"?"log":m,Array.prototype.slice.call(arguments));if(orig)try{orig.apply(console,arguments);}catch(e){}};});' +
+            'console.table=function(d){log("log",[d]);};' +
+            'window.addEventListener("error",function(e){var st="";try{st=(e.error&&e.error.stack)||"";}catch(_){}' +
+            'if(/localStorage/.test(e.message||"")&&/allow-same-origin/.test(e.message||"")&&/Array\\.forEach/.test(st))return;' +
+            'var m=(e.message||"Error")+(e.lineno?" (line "+e.lineno+")":"");if(st)m+="\\n"+String(st).split("\\n").slice(0,4).join("\\n");log("error",[m]);});' +
+            'window.addEventListener("unhandledrejection",function(e){log("error",["Unhandled rejection: "+fmt(e.reason)]);});' +
+            'window.__sbDone=function(){try{parent.postMessage({__snoahSandbox:1,type:"done"},"*");}catch(e){}};' +
+            '})();';
+
+        function sandboxEscapeScript(code) {
+            return String(code || '').replace(/<\/script>/gi, '<\\/script>');
+        }
+        // Strip ES module syntax AI code often includes; the sandbox page
+        // provides React/ReactDOM globals instead.
+        function sandboxStripModules(code) {
+            return String(code || '')
+                .replace(/^\s*import\s+[^;\n]*;?\s*$/gm, '')
+                .replace(/^\s*import\s*\(\s*['"][^'"]*['"]\s*\)\s*;?\s*$/gm, '')
+                .replace(/\bexport\s+default\s+/g, 'const __sbDefaultExport = ')
+                .replace(/\bexport\s+(?=(const|let|var|function|class)\b)/g, '');
+        }
+
+        // Build the srcdoc page for JS-family / HTML / SVG / CSS previews.
+        // The iframe itself is created with sandbox="allow-scripts" only.
+        function buildSandboxSrcdoc(lang, code) {
+            const l = sandboxBaseLang(lang);
+            const shimTag = '<script>' + SANDBOX_SHIM + '<\/script>';
+            const pageStyle = '<style>html,body{margin:0;padding:0}body{font-family:system-ui,-apple-system,sans-serif;padding:14px;background:#fff;color:#2C2B29;box-sizing:border-box}</style>';
+            if (l === 'html') {
+                let doc = String(code || '');
+                if (/<head[\s>]/i.test(doc)) doc = doc.replace(/<head([^>]*)>/i, '<head$1>' + shimTag);
+                else if (/<html[\s>]/i.test(doc)) doc = doc.replace(/<html([^>]*)>/i, '<html$1><head>' + shimTag + '</head>');
+                else doc = '<!DOCTYPE html><html><head><meta charset="UTF-8">' + pageStyle + shimTag + '</head><body>' + doc + '</body></html>';
+                return doc;
+            }
+            if (l === 'svg') {
+                return '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#fff}svg{max-width:100%;height:auto}</style>' + shimTag + '</head><body>' + code + '</body></html>';
+            }
+            if (l === 'css') {
+                return '<!DOCTYPE html><html><head><meta charset="UTF-8">' + pageStyle + '<style>' + String(code || '').replace(/<\/style>/gi, '<\\/style>') + '</style>' + shimTag + '</head><body>' +
+                    '<h1>Heading</h1><p>Paragraph text with a <a href="#">link</a> and <strong>bold</strong> words.</p>' +
+                    '<button>Button</button> <input placeholder="Input field">' +
+                    '<div class="card"><h2>Card title</h2><p>Card body text.</p></div>' +
+                    '<ul><li>List item one</li><li>List item two</li></ul>' +
+                    '</body></html>';
+            }
+            if (l === 'jsx' || l === 'tsx' || l === 'react') {
+                const reactCode = sandboxStripModules(code);
+                const boot = ';(function(){try{var el=document.getElementById("root");' +
+                    'var C=(typeof App!=="undefined")?App:((typeof __sbDefaultExport!=="undefined")?__sbDefaultExport:null);' +
+                    'if(!C){var names=Object.keys(window).filter(function(k){return typeof window[k]==="function"&&/^[A-Z]/.test(k)&&["React","ReactDOM","Babel"].indexOf(k)===-1;});if(names.length)C=window[names[0]];}' +
+                    'if(C){ReactDOM.createRoot(el).render(React.createElement(C));}' +
+                    'else{el.innerHTML="<p style=\\"color:#8C897D;font-size:13px\\">No React component found to render. Define a component named App.</p>";}' +
+                    '}catch(e){console.error(e&&e.stack||e);}})();';
+                return '<!DOCTYPE html><html><head><meta charset="UTF-8">' + pageStyle + shimTag +
+                    '<script src="' + SANDBOX_REACT_URL + '"><\/script>' +
+                    '<script src="' + SANDBOX_REACT_DOM_URL + '"><\/script>' +
+                    '<script src="' + SANDBOX_BABEL_URL + '"><\/script>' +
+                    '</head><body><div id="root"></div>' +
+                    '<script>try{var __out=Babel.transform(' + JSON.stringify(reactCode + boot) + ',{presets:[["typescript",{isTSX:true,allExtensions:true}],"react"],filename:"app.tsx"}).code;(0,eval)(__out);}catch(e){console.error(e&&e.stack||e);}finally{window.__sbDone&&window.__sbDone();}<\/script>' +
+                    '</body></html>';
+            }
+            if (l === 'typescript' || l === 'ts') {
+                const tsCode = sandboxStripModules(code);
+                return '<!DOCTYPE html><html><head><meta charset="UTF-8">' + pageStyle + shimTag +
+                    '<script src="' + SANDBOX_BABEL_URL + '"><\/script></head><body>' +
+                    '<script>try{var __out=Babel.transform(' + JSON.stringify(tsCode) + ',{presets:[["typescript",{isTSX:true,allExtensions:true}],"react"],filename:"script.tsx"}).code;' +
+                    'var __p=(async function(){try{await (0,eval)("(async function(){"+__out+"})()");}catch(e){console.error(e&&e.stack||e);}finally{window.__sbDone&&window.__sbDone();}})();' +
+                    '}catch(e){console.error(e&&e.stack||e);window.__sbDone&&window.__sbDone();}<\/script>' +
+                    '</body></html>';
+            }
+            // Plain JavaScript
+            return '<!DOCTYPE html><html><head><meta charset="UTF-8">' + pageStyle + shimTag + '</head><body>' +
+                '<script>(async function(){try{\n' + sandboxEscapeScript(code) + '\n}catch(e){console.error(e&&e.stack||e);}finally{window.__sbDone&&window.__sbDone();}})();<\/script>' +
+                '</body></html>';
+        }
+
+        // ── Python worker (Pyodide) ─────────────────────────────────────
+        // Defined as a function and stringified into a Blob worker, so it
+        // must not reference parent-scope variables. __PYODIDE_BASE__ is
+        // replaced with the pinned CDN base before the worker is created.
+        function _sandboxPyWorkerMain() {
+            var PYODIDE_BASE = '__PYODIDE_BASE__';
+            var pyodide = null;
+            var pyodidePromise = null;
+            var currentId = null;
+            var stdoutDecoder = new TextDecoder('utf-8');
+            var stderrDecoder = new TextDecoder('utf-8');
+            var frameAckWaiters = {};
+
+            function post(msg, transfer) { self.postMessage(msg, transfer || []); }
+            function status(stage, detail) { post({ type: 'status', id: currentId, stage: stage, detail: detail || '' }); }
+            function toBuffer(bytes) {
+                var u8 = (bytes instanceof Uint8Array) ? bytes : bytes.toJs();
+                return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+            }
+
+            var HELPER_PY = [
+                'import asyncio as _asyncio',
+                'import io as _io',
+                'import sys as _sys',
+                '',
+                '_snoah_video_tasks = []',
+                '',
+                'def _snoah_frame_rgba(frame):',
+                '    if hasattr(frame, "convert") and hasattr(frame, "size"):',
+                '        img = frame.convert("RGBA")',
+                '        w, h = img.size',
+                '        return w, h, img.tobytes()',
+                '    import numpy as _np',
+                '    arr = _np.asarray(frame)',
+                '    if arr.dtype != _np.uint8:',
+                '        arr = _np.clip(arr, 0, 255).astype(_np.uint8)',
+                '    if arr.ndim == 2:',
+                '        arr = _np.stack([arr] * 3, axis=-1)',
+                '    if arr.ndim != 3 or arr.shape[2] not in (3, 4):',
+                '        raise ValueError("numpy frame must have shape (height, width, 3) or (height, width, 4), got " + str(arr.shape))',
+                '    if arr.shape[2] == 3:',
+                '        alpha = _np.full(arr.shape[:2] + (1,), 255, dtype=_np.uint8)',
+                '        arr = _np.concatenate([arr, alpha], axis=2)',
+                '    h, w = arr.shape[0], arr.shape[1]',
+                '    return w, h, _np.ascontiguousarray(arr).tobytes()',
+                '',
+                'async def _snoah_make_video(frame_fn, fps, duration):',
+                '    fps = float(fps)',
+                '    duration = float(duration)',
+                '    if fps <= 0 or fps > 30:',
+                '        raise ValueError("make_video: fps must be between 1 and 30 (got %s)" % fps)',
+                '    if duration <= 0 or duration > 30:',
+                '        raise ValueError("make_video: duration must be between 0 and 30 seconds (got %s)" % duration)',
+                '    is_list = isinstance(frame_fn, (list, tuple))',
+                '    total = len(frame_fn) if is_list else int(round(fps * duration))',
+                '    if total < 1:',
+                '        raise ValueError("make_video: no frames to render")',
+                '    if total > 900:',
+                '        raise ValueError("make_video: too many frames (%d); max is 900 (30s at 30fps)" % total)',
+                '    first = frame_fn[0] if is_list else frame_fn(0.0)',
+                '    w, h, first_bytes = _snoah_frame_rgba(first)',
+                '    if max(w, h) > 1280:',
+                '        raise ValueError("make_video: frame is %dx%d; the longest side must be at most 1280px. Use 720x1280 or 1280x720." % (w, h))',
+                '    if w < 16 or h < 16:',
+                '        raise ValueError("make_video: frame is too small (%dx%d); minimum is 16x16" % (w, h))',
+                '    w2, h2 = w - (w % 2), h - (h % 2)',
+                '    video_id = _sb_video_start(w2, h2, fps, total)',
+                '    try:',
+                '        for i in range(total):',
+                '            if i == 0:',
+                '                data = first_bytes',
+                '            else:',
+                '                frame = frame_fn[i] if is_list else frame_fn(i / fps)',
+                '                fw, fh, data = _snoah_frame_rgba(frame)',
+                '                if (fw, fh) != (w, h):',
+                '                    raise ValueError("make_video: frame %d is %dx%d but the first frame is %dx%d; all frames must be the same size" % (i, fw, fh, w, h))',
+                '            if (w2, h2) != (w, h):',
+                '                stride = w * 4',
+                '                data = b"".join(data[r * stride:r * stride + w2 * 4] for r in range(h2))',
+                '            await _sb_video_frame(video_id, i, data)',
+                '        _sb_video_end(video_id)',
+                '    except Exception as exc:',
+                '        try:',
+                '            _sb_video_error(video_id, str(exc))',
+                '        except Exception:',
+                '            pass',
+                '        raise',
+                '',
+                'def make_video(frame_fn, fps=30, duration=5):',
+                '    """Render a short MP4 (no audio) and show it in the chat.',
+                '    frame_fn(t) returns a PIL Image or numpy array for time t seconds,',
+                '    or pass a list of frames. Max 1280px long side, 30s, 30fps."""',
+                '    task = _asyncio.ensure_future(_snoah_make_video(frame_fn, fps, duration))',
+                '    _snoah_video_tasks.append(task)',
+                '    return task',
+                '',
+                'def show_image(img):',
+                '    """Show a PIL Image or numpy array as an image in the chat."""',
+                '    if hasattr(img, "save"):',
+                '        buf = _io.BytesIO()',
+                '        img.convert("RGB").save(buf, format="PNG")',
+                '        _sb_image(buf.getvalue(), "image/png")',
+                '        return',
+                '    from PIL import Image as _Image',
+                '    import numpy as _np',
+                '    arr = _np.asarray(img)',
+                '    if arr.dtype != _np.uint8:',
+                '        arr = _np.clip(arr, 0, 255).astype(_np.uint8)',
+                '    buf = _io.BytesIO()',
+                '    _Image.fromarray(arr).convert("RGB").save(buf, format="PNG")',
+                '    _sb_image(buf.getvalue(), "image/png")',
+                '',
+                'try:',
+                '    import os as _os',
+                '    _os.environ.setdefault(\'MPLBACKEND\', \'Agg\')',
+                '    import matplotlib as _mpl',
+                '    _mpl.use(\'Agg\')',
+                '    import matplotlib.pyplot as _plt',
+                '    def _snoah_plt_show(*_args, **_kwargs):',
+                '        for _num in list(_plt.get_fignums()):',
+                '            _fig = _plt.figure(_num)',
+                '            _buf = _io.BytesIO()',
+                '            _fig.savefig(_buf, format=\'png\', dpi=150, bbox_inches=\'tight\')',
+                '            _sb_image(_buf.getvalue(), \'image/png\')',
+                '        _plt.close(\'all\')',
+                '    _plt.show = _snoah_plt_show',
+                'except Exception:',
+                '    pass',
+                '',
+                'async def _snoah_finish():',
+                '    try:',
+                '        if "matplotlib.pyplot" in _sys.modules:',
+                '            plt = _sys.modules["matplotlib.pyplot"]',
+                '            for num in list(plt.get_fignums()):',
+                '                fig = plt.figure(num)',
+                '                buf = _io.BytesIO()',
+                '                fig.savefig(buf, format="png", dpi=150, bbox_inches="tight")',
+                '                _sb_image(buf.getvalue(), "image/png")',
+                '            plt.close("all")',
+                '    except Exception:',
+                '        pass',
+                '    if _snoah_video_tasks:',
+                '        results = await _asyncio.gather(*_snoah_video_tasks, return_exceptions=True)',
+                '        for r in results:',
+                '            if isinstance(r, Exception):',
+                '                raise r'
+            ].join('\n');
+
+            async function ensurePyodide() {
+                if (pyodide) return pyodide;
+                if (!pyodidePromise) {
+                    pyodidePromise = (async function () {
+                        status('downloading', 'Downloading Python runtime (~10 MB, first time only)');
+                        importScripts(PYODIDE_BASE + 'pyodide.js');
+                        var py = await loadPyodide({ indexURL: PYODIDE_BASE });
+                        py.setStdout({ write: function (buf) { var t = stdoutDecoder.decode(buf, { stream: true }); if (t) post({ type: 'stdout', id: currentId, text: t }); return buf.length; } });
+                        py.setStderr({ write: function (buf) { var t = stderrDecoder.decode(buf, { stream: true }); if (t) post({ type: 'stderr', id: currentId, text: t }); return buf.length; } });
+                        pyodide = py;
+                        return py;
+                    })();
+                }
+                return pyodidePromise;
+            }
+
+            self.onmessage = async function (e) {
+                var msg = e.data || {};
+                if (msg.type === 'frame-ack') {
+                    var key = msg.videoId + ':' + msg.seq;
+                    if (frameAckWaiters[key]) { frameAckWaiters[key](); delete frameAckWaiters[key]; }
+                    return;
+                }
+                if (msg.type !== 'run') return;
+                var id = msg.id;
+                currentId = id;
+                var userError = null;
+                try {
+                    var py = await ensurePyodide();
+                    status('packages', 'Loading packages');
+                    try {
+                        await py.loadPackagesFromImports(msg.code, {
+                            messageCallback: function (m) { status('packages', String(m || 'Loading packages')); }
+                        });
+                    } catch (pkgErr) { /* unknown imports surface as tracebacks when the code runs */ }
+                    if (/\bmake_video\s*\(|\bshow_image\s*\(/.test(msg.code)) {
+                        try { await py.loadPackage(['pillow'], { messageCallback: () => {}, errorCallback: () => {} }); } catch (e2) {}
+                    }
+                    var lines = Array.isArray(msg.stdinLines) ? msg.stdinLines.slice() : [];
+                    py.setStdin({ stdin: function () { return lines.length ? lines.shift() + '\n' : null; } });
+                    var ns = py.toPy({});
+                    ns.set('_sb_video_start', function (w, h, fps, total) {
+                        var videoId = 'vid_' + Math.random().toString(36).slice(2, 9);
+                        post({ type: 'video-start', id: id, videoId: videoId, width: w, height: h, fps: fps, totalFrames: total });
+                        return videoId;
+                    });
+                    ns.set('_sb_video_frame', function (videoId, seq, bytes) {
+                        var buf = toBuffer(bytes);
+                        post({ type: 'video-frame', id: id, videoId: videoId, seq: seq, buffer: buf }, [buf]);
+                        return new Promise(function (resolve) { frameAckWaiters[videoId + ':' + seq] = resolve; });
+                    });
+                    ns.set('_sb_video_end', function (videoId) { post({ type: 'video-end', id: id, videoId: videoId }); });
+                    ns.set('_sb_video_error', function (videoId, message) { post({ type: 'video-error', id: id, videoId: videoId, message: String(message) }); });
+                    ns.set('_sb_image', function (bytes, mime) {
+                        var buf = toBuffer(bytes);
+                        post({ type: 'image', id: id, mime: String(mime || 'image/png'), buffer: buf }, [buf]);
+                    });
+                    status('running', 'Running Python');
+                    await py.runPythonAsync(HELPER_PY, { globals: ns });
+                    try {
+                        await py.runPythonAsync(msg.code, { globals: ns });
+                    } catch (err) {
+                        userError = err;
+                    }
+                    try {
+                        await py.runPythonAsync('await _snoah_finish()', { globals: ns });
+                    } catch (finishErr) {
+                        if (!userError) userError = finishErr;
+                    }
+                    try { ns.destroy(); } catch (e3) {}
+                    // Flush any partial UTF-8 sequences
+                    var tailOut = stdoutDecoder.decode();
+                    if (tailOut) post({ type: 'stdout', id: id, text: tailOut });
+                    var tailErr = stderrDecoder.decode();
+                    if (tailErr) post({ type: 'stderr', id: id, text: tailErr });
+                    if (userError) {
+                        post({ type: 'done', id: id, ok: false, error: (userError && userError.message) ? userError.message : String(userError) });
+                    } else {
+                        post({ type: 'done', id: id, ok: true });
+                    }
+                } catch (err) {
+                    post({ type: 'done', id: id, ok: false, error: (err && err.message) ? err.message : String(err) });
+                } finally {
+                    if (currentId === id) currentId = null;
+                }
+            };
+        }
+
+        // ── Video encoding (WebCodecs MP4, WebM fallback) ───────────────
+        let _mp4MuxerPromise = null;
+        function loadMp4Muxer() {
+            if (window.Mp4Muxer) return Promise.resolve(window.Mp4Muxer);
+            if (!_mp4MuxerPromise) {
+                _mp4MuxerPromise = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = SANDBOX_MP4_MUXER_URL;
+                    s.onload = () => window.Mp4Muxer ? resolve(window.Mp4Muxer) : reject(new Error('mp4-muxer failed to initialise'));
+                    s.onerror = () => reject(new Error('Could not download the MP4 encoder library'));
+                    document.head.appendChild(s);
+                });
+            }
+            return _mp4MuxerPromise;
+        }
+
+        // Creates an encoder session for one video. Frames arrive as RGBA
+        // ArrayBuffers from the Python worker; addFrame() resolves when the
+        // frame is accepted (this is the backpressure signal to Python).
+        async function createSandboxVideoSession(meta, card) {
+            const width = meta.width, height = meta.height, fps = meta.fps, totalFrames = meta.totalFrames;
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            const bitrate = Math.max(400000, Math.min(8000000, Math.round(width * height * fps * 0.11)));
+
+            // Preferred path: WebCodecs H.264 + mp4-muxer → real MP4.
+            if (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined') {
+                try {
+                    const Mp4Muxer = await loadMp4Muxer();
+                    const codecCandidates = ['avc1.640028', 'avc1.64002a', 'avc1.4d4028', 'avc1.42001f', 'avc1.42E01E'];
+                    let chosen = null;
+                    for (const codec of codecCandidates) {
+                        for (const hw of ['prefer-hardware', 'no-preference']) {
+                            const cfg = { codec, width, height, bitrate, framerate: fps, hardwareAcceleration: hw, avc: { format: 'avc' } };
+                            try {
+                                const support = await VideoEncoder.isConfigSupported(cfg);
+                                if (support && support.supported) { chosen = support.config; break; }
+                            } catch (e) {}
+                        }
+                        if (chosen) break;
+                    }
+                    if (chosen) {
+                        const muxer = new Mp4Muxer.Muxer({
+                            target: new Mp4Muxer.ArrayBufferTarget(),
+                            video: { codec: 'avc', width, height },
+                            fastStart: 'in-memory'
+                        });
+                        let encoderError = null;
+                        const encoder = new VideoEncoder({
+                            output: (chunk, chunkMeta) => { try { muxer.addVideoChunk(chunk, chunkMeta); } catch (e) { encoderError = e; } },
+                            error: (e) => { encoderError = e; }
+                        });
+                        encoder.configure(chosen);
+                        return {
+                            format: 'mp4',
+                            async addFrame(seq, buffer) {
+                                if (encoderError) throw encoderError;
+                                const img = new ImageData(new Uint8ClampedArray(buffer), width, height);
+                                ctx.putImageData(img, 0, 0);
+                                const frame = new VideoFrame(canvas, {
+                                    timestamp: Math.round(seq * 1000000 / fps),
+                                    duration: Math.round(1000000 / fps)
+                                });
+                                encoder.encode(frame, { keyFrame: seq % Math.max(1, Math.round(fps * 2)) === 0 });
+                                frame.close();
+                                if (card) card.setVideoProgress(seq + 1, totalFrames);
+                                // Backpressure: don't let the encode queue grow unbounded
+                                while (encoder.encodeQueueSize > 6 && !encoderError) {
+                                    await new Promise(r => setTimeout(r, 10));
+                                }
+                                if (encoderError) throw encoderError;
+                            },
+                            async finish() {
+                                await encoder.flush();
+                                if (encoderError) throw encoderError;
+                                muxer.finalize();
+                                const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+                                try { encoder.close(); } catch (e) {}
+                                return { blob, format: 'mp4', width, height, fps, duration: totalFrames / fps, size: blob.size };
+                            },
+                            abort() { try { encoder.close(); } catch (e) {} }
+                        };
+                    }
+                } catch (e) {
+                    console.warn('WebCodecs MP4 path unavailable, falling back to WebM:', e);
+                }
+            }
+
+            // Fallback: canvas captureStream + MediaRecorder → WebM (labelled honestly).
+            if (typeof MediaRecorder !== 'undefined' && canvas.captureStream) {
+                const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+                    .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } });
+                if (mime) {
+                    const stream = canvas.captureStream(0);
+                    const track = stream.getVideoTracks()[0];
+                    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate });
+                    const chunks = [];
+                    recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+                    const stopped = new Promise(r => { recorder.onstop = r; });
+                    recorder.start(200);
+                    let lastFrameAt = 0;
+                    return {
+                        format: 'webm',
+                        async addFrame(seq, buffer) {
+                            const img = new ImageData(new Uint8ClampedArray(buffer), width, height);
+                            ctx.putImageData(img, 0, 0);
+                            if (track.requestFrame) track.requestFrame();
+                            if (card) card.setVideoProgress(seq + 1, totalFrames);
+                            // MediaRecorder timestamps are wall-clock: pace frames in real time.
+                            const interval = 1000 / fps;
+                            const now = performance.now();
+                            const wait = lastFrameAt ? Math.max(0, interval - (now - lastFrameAt)) : 0;
+                            lastFrameAt = now + wait;
+                            if (wait > 0) await new Promise(r => setTimeout(r, wait));
+                        },
+                        async finish() {
+                            await new Promise(r => setTimeout(r, 120));
+                            recorder.stop();
+                            await stopped;
+                            const blob = new Blob(chunks, { type: 'video/webm' });
+                            return { blob, format: 'webm', width, height, fps, duration: totalFrames / fps, size: blob.size };
+                        },
+                        abort() { try { recorder.stop(); } catch (e) {} }
+                    };
+                }
+            }
+            throw new Error('This browser cannot encode video (no WebCodecs H.264 or MediaRecorder support).');
+        }
+
+        // ── Python worker manager (single worker, FIFO queue) ───────────
+        let _pyWorker = null;
+        let _pyRunQueue = [];
+        let _pyActiveRun = null;
+        let _pyRunSeq = 0;
+
+        function _getPyWorker() {
+            if (_pyWorker) return _pyWorker;
+            const src = '(' + _sandboxPyWorkerMain.toString().replace('__PYODIDE_BASE__', SANDBOX_PYODIDE_BASE) + ')();';
+            _pyWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+            _pyWorker.onmessage = _onPyWorkerMessage;
+            _pyWorker.onerror = (e) => {
+                console.error('Python worker error:', e.message || e);
+                if (_pyActiveRun) _finishPyRun({ ok: false, error: 'Python worker crashed: ' + (e.message || 'unknown error') });
+                _pyWorker = null;
+            };
+            return _pyWorker;
+        }
+
+        function _ackFrame(videoId, seq) {
+            if (_pyWorker) { try { _pyWorker.postMessage({ type: 'frame-ack', videoId, seq }); } catch (e) {} }
+        }
+
+        function _onPyWorkerMessage(e) {
+            const msg = e.data || {};
+            const run = _pyActiveRun;
+            if (msg.type === 'video-frame') {
+                // Always ack eventually, even for aborted runs, so Python never hangs.
+                if (!run || msg.id !== run.id || !run.videoSessions[msg.videoId]) { _ackFrame(msg.videoId, msg.seq); return; }
+                const sessionPromise = run.videoSessions[msg.videoId];
+                sessionPromise
+                    .then(session => session.addFrame(msg.seq, msg.buffer))
+                    .catch(err => { run.videoError = run.videoError || err; })
+                    .finally(() => _ackFrame(msg.videoId, msg.seq));
+                return;
+            }
+            if (!run || msg.id !== run.id) return;
+            switch (msg.type) {
+                case 'status': {
+                    run.stage = msg.stage;
+                    if (msg.stage === 'running' && !run.runningSince) run.runningSince = Date.now();
+                    const label = msg.stage === 'downloading' ? '⏳ ' + (msg.detail || 'Downloading Python runtime')
+                        : msg.stage === 'packages' ? '📦 ' + (msg.detail || 'Loading packages')
+                        : '▶️ Running Python';
+                    run.card.setStatus(label, 'running');
+                    break;
+                }
+                case 'stdout':
+                    run.result.stdout += msg.text;
+                    run.card.appendOutput(msg.text, 'stdout');
+                    break;
+                case 'stderr':
+                    run.result.stderr += msg.text;
+                    run.card.appendOutput(msg.text, 'stderr');
+                    break;
+                case 'image': {
+                    const blob = new Blob([msg.buffer], { type: msg.mime || 'image/png' });
+                    const url = URL.createObjectURL(blob);
+                    run.result.images.push(url);
+                    run.card.addImage(url);
+                    break;
+                }
+                case 'video-start': {
+                    run.card.setStatus('🎬 Rendering video…', 'running');
+                    run.videoSessions[msg.videoId] = createSandboxVideoSession(msg, run.card)
+                        .catch(err => { run.videoError = run.videoError || err; throw err; });
+                    break;
+                }
+                case 'video-end': {
+                    const sessionPromise = run.videoSessions[msg.videoId];
+                    if (sessionPromise) {
+                        const finishPromise = sessionPromise
+                            .then(session => session.finish())
+                            .then(video => {
+                                video.url = URL.createObjectURL(video.blob);
+                                run.result.video = video;
+                                run.card.showVideo(video);
+                            })
+                            .catch(err => { run.videoError = run.videoError || err; });
+                        run.pendingVideoFinishes.push(finishPromise);
+                    }
+                    break;
+                }
+                case 'video-error':
+                    run.videoError = run.videoError || new Error(msg.message || 'Video rendering failed');
+                    break;
+                case 'done': {
+                    const finish = () => {
+                        const result = run.result;
+                        result.ok = !!msg.ok && !run.videoError;
+                        if (msg.error) result.error = msg.error;
+                        else if (run.videoError) result.error = 'Video error: ' + (run.videoError.message || run.videoError);
+                        _finishPyRun(result);
+                    };
+                    if (run.pendingVideoFinishes.length) {
+                        run.card.setStatus('🎬 Encoding video…', 'running');
+                        Promise.allSettled(run.pendingVideoFinishes).then(finish);
+                    } else finish();
+                    break;
+                }
+            }
+        }
+
+        function _finishPyRun(partial) {
+            const run = _pyActiveRun;
+            if (!run) return;
+            _pyActiveRun = null;
+            if (run.timer) clearInterval(run.timer);
+            const result = Object.assign(run.result, partial || {});
+            result.durationMs = Date.now() - run.startedAt;
+            run.card.finish(result);
+            run.resolve(result);
+            _pumpPyQueue();
+        }
+
+        function _pumpPyQueue() {
+            if (_pyActiveRun || !_pyRunQueue.length) return;
+            const job = _pyRunQueue.shift();
+            const run = {
+                id: 'pyrun_' + (++_pyRunSeq),
+                card: job.card,
+                resolve: job.resolve,
+                startedAt: Date.now(),
+                runningSince: null,
+                stage: 'queued',
+                videoSessions: {},
+                pendingVideoFinishes: [],
+                videoError: null,
+                result: { ok: false, stdout: '', stderr: '', error: null, images: [], video: null, stopped: false, timedOut: false }
+            };
+            _pyActiveRun = run;
+            job.runRef.current = run;
+            run.card.setRunning(true, () => cancelPyRun(run, 'stopped'));
+            run.card.setStatus('⏳ Starting Python…', 'running');
+            // Deadlines: generous while downloading/loading (slow connections),
+            // tighter once actually running (infinite-loop protection for tool runs).
+            if (job.timeoutMs) {
+                run.timer = setInterval(() => {
+                    const now = Date.now();
+                    const loadDeadline = run.startedAt + 300000;
+                    const runDeadline = run.runningSince ? run.runningSince + job.timeoutMs : loadDeadline;
+                    if (now > Math.min(loadDeadline, runDeadline) || (run.runningSince && now > runDeadline)) {
+                        cancelPyRun(run, 'timeout');
+                    }
+                }, 1000);
+            }
+            try {
+                _getPyWorker().postMessage({ type: 'run', id: run.id, code: job.code, stdinLines: job.stdinLines || [] });
+            } catch (err) {
+                _finishPyRun({ ok: false, error: 'Could not start Python worker: ' + (err.message || err) });
+            }
+        }
+
+        function cancelPyRun(run, reason) {
+            if (_pyActiveRun !== run) {
+                // Queued run: just drop it from the queue.
+                const idx = _pyRunQueue.findIndex(j => j.runRef.current === run);
+                if (idx !== -1) {
+                    const job = _pyRunQueue.splice(idx, 1)[0];
+                    const result = { ok: false, stdout: '', stderr: '', error: null, images: [], video: null, stopped: true, timedOut: false, durationMs: 0 };
+                    job.card.finish(result);
+                    job.resolve(result);
+                }
+                return;
+            }
+            // Terminating the worker is the only reliable stop for Pyodide.
+            if (_pyWorker) { try { _pyWorker.terminate(); } catch (e) {} _pyWorker = null; }
+            Object.values(run.videoSessions).forEach(p => p.then(s => s.abort()).catch(() => {}));
+            _finishPyRun({
+                ok: false,
+                stopped: reason !== 'timeout',
+                timedOut: reason === 'timeout',
+                error: reason === 'timeout' ? 'Sandbox run timed out and was stopped.' : null
+            });
+        }
+
+        // Run Python code, streaming output into a run card.
+        // opts: { stdinLines, timeoutMs (running-stage cap; null = no cap) }
+        function runPythonInCard(card, code, opts) {
+            opts = opts || {};
+            return new Promise(resolve => {
+                const job = {
+                    card, code,
+                    stdinLines: opts.stdinLines || [],
+                    timeoutMs: opts.timeoutMs || null,
+                    resolve,
+                    runRef: { current: null }
+                };
+                card.setRunning(true, () => { if (job.runRef.current) cancelPyRun(job.runRef.current, 'stopped'); });
+                card.setStatus(_pyActiveRun ? '⏳ Queued…' : '⏳ Starting Python…', 'running');
+                _pyRunQueue.push(job);
+                _pumpPyQueue();
+            });
+        }
+
+        // ── Run card UI (shared by tool loop, inline Run, artifact) ─────
+        function createSandboxRunCard(opts) {
+            opts = opts || {};
+            const lang = sandboxBaseLang(opts.lang || 'text');
+            const el = document.createElement('div');
+            el.className = 'sandbox-run-card my-3 rounded-xl border border-[#E5E3DB] bg-[#FAF9F6] overflow-hidden shadow-sm' + (opts.fill ? ' flex flex-col h-full my-0 rounded-none border-0 shadow-none' : '');
+            el.innerHTML =
+                '<div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-[#E5E3DB] shrink-0">' +
+                    '<span class="text-[13px]">🧪</span>' +
+                    '<span class="text-[12px] font-semibold text-[#2C2B29]">Sandbox · ' + escapeHTML(sandboxLangLabel(lang)) + '</span>' +
+                    '<span class="sb-status ml-auto text-[11px] font-medium text-[#8C897D] text-right"></span>' +
+                    '<button class="sb-rerun hidden shrink-0 px-2.5 py-1 text-[11px] font-semibold text-[#5B5951] bg-[#F2F0E9] border border-[#E5E3DB] rounded-full active:scale-95 transition-all">↻ Re-run</button>' +
+                    '<button class="sb-stop hidden shrink-0 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#D25D38] rounded-full active:scale-95 transition-all">Stop</button>' +
+                '</div>' +
+                (opts.showCode === false ? '' :
+                    '<details class="sb-code border-b border-[#E5E3DB]"><summary class="px-3.5 py-2 text-[11px] font-semibold text-[#8C897D] cursor-pointer select-none">Code</summary>' +
+                    '<pre class="px-3.5 pb-3 text-[12px] font-mono leading-relaxed text-[#5B5951] overflow-x-auto whitespace-pre">' + escapeHTML(opts.code || '') + '</pre></details>') +
+                '<div class="sb-input-area hidden px-3.5 py-3 border-b border-[#E5E3DB] bg-white"></div>' +
+                '<div class="sb-preview ' + (opts.fill ? 'flex-1 min-h-0' : '') + '"></div>' +
+                '<pre class="sb-output hidden px-3.5 py-3 text-[12.5px] font-mono leading-relaxed whitespace-pre-wrap break-words overflow-auto ' + (opts.fill ? 'flex-1 min-h-0' : 'max-h-[320px]') + '" style="background:#1E1D1B;color:#E8E6DF;margin:0"></pre>' +
+                '<div class="sb-media"></div>';
+            const statusEl = el.querySelector('.sb-status');
+            const stopBtn = el.querySelector('.sb-stop');
+            const rerunBtn = el.querySelector('.sb-rerun');
+            const outputEl = el.querySelector('.sb-output');
+            const previewEl = el.querySelector('.sb-preview');
+            const mediaEl = el.querySelector('.sb-media');
+            const inputAreaEl = el.querySelector('.sb-input-area');
+
+            const card = {
+                el, previewEl, mediaEl, inputAreaEl, outputEl,
+                _statusBase: '', _statusKind: '', _startedAt: null, _timer: null, _stopFn: null, _lastProgressPct: -1,
+                setStatus(text, kind) {
+                    this._statusBase = text;
+                    this._statusKind = kind || '';
+                    this._paintStatus();
+                },
+                _paintStatus() {
+                    let text = this._statusBase;
+                    if (this._statusKind === 'running' && this._startedAt) {
+                        text += ' · ' + Math.max(0, Math.round((Date.now() - this._startedAt) / 1000)) + 's';
+                    }
+                    statusEl.textContent = text;
+                    statusEl.style.color = this._statusKind === 'error' ? '#C0392B'
+                        : this._statusKind === 'done' ? '#2E7D32'
+                        : this._statusKind === 'running' ? '#B7791F' : '#8C897D';
+                },
+                setRunning(running, onStop) {
+                    if (running) {
+                        this._stopFn = onStop || null;
+                        stopBtn.classList.remove('hidden');
+                        rerunBtn.classList.add('hidden');
+                        if (!this._startedAt) this._startedAt = Date.now();
+                        if (!this._timer) this._timer = setInterval(() => this._paintStatus(), 1000);
+                    } else {
+                        stopBtn.classList.add('hidden');
+                        if (this._timer) { clearInterval(this._timer); this._timer = null; }
+                    }
+                },
+                setRerun(fn) {
+                    rerunBtn.classList.remove('hidden');
+                    rerunBtn.onclick = () => fn();
+                },
+                appendOutput(text, kind) {
+                    if (!text) return;
+                    outputEl.classList.remove('hidden');
+                    const span = document.createElement('span');
+                    if (kind === 'stderr') span.style.color = '#FF8A75';
+                    else if (kind === 'meta') span.style.color = '#A3A095';
+                    span.textContent = text;
+                    outputEl.appendChild(span);
+                    outputEl.scrollTop = outputEl.scrollHeight;
+                },
+                addImage(url) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'px-3.5 py-3 bg-white border-t border-[#E5E3DB]';
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = 'Sandbox output image';
+                    img.className = 'max-w-full rounded-lg border border-[#E5E3DB]';
+                    wrap.appendChild(img);
+                    mediaEl.appendChild(wrap);
+                },
+                setVideoProgress(done, total) {
+                    const pct = total ? Math.round(done * 100 / total) : 0;
+                    if (pct === this._lastProgressPct) return;
+                    this._lastProgressPct = pct;
+                    this.setStatus('🎬 Rendering video… frame ' + done + '/' + total + ' (' + pct + '%)', 'running');
+                },
+                showVideo(video) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'px-3.5 py-3 bg-white border-t border-[#E5E3DB] space-y-2';
+                    const vid = document.createElement('video');
+                    vid.src = video.url;
+                    vid.controls = true;
+                    vid.playsInline = true;
+                    vid.className = 'w-full rounded-lg bg-black';
+                    vid.style.maxHeight = '480px';
+                    wrap.appendChild(vid);
+                    const meta = document.createElement('div');
+                    meta.className = 'flex items-center gap-2 flex-wrap';
+                    const label = document.createElement('span');
+                    label.className = 'text-[11.5px] font-medium text-[#5B5951]';
+                    label.textContent = (video.format === 'mp4' ? '🎬 MP4' : '🎬 WebM (this browser cannot encode MP4)') +
+                        ' · ' + video.width + '×' + video.height + ' · ' + video.duration.toFixed(1) + 's · ' +
+                        Math.round(video.fps) + 'fps · ' + sandboxFmtBytes(video.size) + ' · no audio';
+                    meta.appendChild(label);
+                    const dl = document.createElement('button');
+                    dl.className = 'ml-auto px-3 py-1.5 text-[11.5px] font-semibold text-white bg-[#D25D38] rounded-full active:scale-95 transition-all';
+                    dl.textContent = '⬇ Download';
+                    dl.onclick = () => {
+                        const a = document.createElement('a');
+                        a.href = video.url;
+                        a.download = 'snoah-video-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + video.format;
+                        document.body.appendChild(a); a.click(); a.remove();
+                    };
+                    meta.appendChild(dl);
+                    try {
+                        const file = new File([video.blob], 'snoah-video.' + video.format, { type: video.blob.type });
+                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            const sh = document.createElement('button');
+                            sh.className = 'px-3 py-1.5 text-[11.5px] font-semibold text-[#5B5951] bg-[#F2F0E9] border border-[#E5E3DB] rounded-full active:scale-95 transition-all';
+                            sh.textContent = 'Share';
+                            sh.onclick = () => navigator.share({ files: [file], title: 'SnoahAI video' }).catch(() => {});
+                            meta.appendChild(sh);
+                        }
+                    } catch (e) {}
+                    wrap.appendChild(meta);
+                    mediaEl.appendChild(wrap);
+                },
+                finish(result) {
+                    this.setRunning(false);
+                    if (result.error && !result.errorShown) {
+                        this.appendOutput((outputEl.textContent && !outputEl.textContent.endsWith('\n') ? '\n' : '') + result.error + '\n', 'stderr');
+                    }
+                    if (result.stopped) this.setStatus('⏹ Stopped', '');
+                    else if (result.timedOut) this.setStatus('⏱ Timed out · ' + sandboxFmtSecs(result.durationMs), 'error');
+                    else if (result.ok) this.setStatus('✅ Done in ' + sandboxFmtSecs(result.durationMs), 'done');
+                    else this.setStatus('❌ Error · ' + sandboxFmtSecs(result.durationMs), 'error');
+                }
+            };
+            stopBtn.onclick = () => { if (card._stopFn) card._stopFn(); };
+            return card;
+        }
+
+        // ── JavaScript-family runner (opaque-origin iframe) ─────────────
+        function runJsInCard(card, code, lang, opts) {
+            opts = opts || {};
+            return new Promise(resolve => {
+                const startedAt = Date.now();
+                const result = { ok: false, stdout: '', stderr: '', error: null, errorShown: true, images: [], video: null, stopped: false, timedOut: false };
+                let hadError = false;
+                let settled = false;
+                let quietTimer = null;
+                let timeoutTimer = null;
+                card.previewEl.innerHTML = '';
+                const iframe = document.createElement('iframe');
+                iframe.setAttribute('sandbox', 'allow-scripts');
+                iframe.style.cssText = 'width:100%;border:none;background:white;display:block;height:' + (opts.fill ? '100%' : '240px');
+                iframe.title = 'Sandbox preview';
+                card.previewEl.appendChild(iframe);
+
+                function settle(partial) {
+                    if (settled) return;
+                    settled = true;
+                    window.removeEventListener('message', onMessage);
+                    if (quietTimer) clearTimeout(quietTimer);
+                    if (timeoutTimer) clearTimeout(timeoutTimer);
+                    Object.assign(result, partial || {});
+                    result.durationMs = Date.now() - startedAt;
+                    if (!result.stdout && !result.stderr && !result.stopped) {
+                        card.appendOutput('(no console output — anything the code drew is in the preview above)\n', 'meta');
+                    }
+                    card.finish(result);
+                    resolve(result);
+                }
+                function armQuiet() {
+                    if (quietTimer) clearTimeout(quietTimer);
+                    quietTimer = setTimeout(() => settle({ ok: !hadError }), 900);
+                }
+                function onMessage(e) {
+                    if (e.source !== iframe.contentWindow) return;
+                    const d = e.data || {};
+                    if (!d.__snoahSandbox) return;
+                    if (d.type === 'console') {
+                        const line = String(d.text || '') + '\n';
+                        if (d.level === 'error') { hadError = true; result.stderr += line; card.appendOutput(line, 'stderr'); }
+                        else if (d.level === 'warn') { result.stderr += line; card.appendOutput(line, 'stderr'); }
+                        else { result.stdout += line; card.appendOutput(line, 'stdout'); }
+                        if (quietTimer) armQuiet();
+                    } else if (d.type === 'done') {
+                        armQuiet();
+                    }
+                }
+                window.addEventListener('message', onMessage);
+                card.setRunning(true, () => {
+                    try { iframe.srcdoc = 'about:blank'; } catch (e) {}
+                    settle({ ok: false, stopped: true });
+                });
+                card.setStatus('▶️ Running ' + sandboxLangLabel(lang), 'running');
+                if (opts.timeoutMs) {
+                    timeoutTimer = setTimeout(() => {
+                        try { iframe.srcdoc = 'about:blank'; } catch (e) {}
+                        settle({ ok: false, timedOut: true, error: 'Sandbox run timed out and was stopped.', errorShown: false });
+                    }, opts.timeoutMs);
+                }
+                const base = sandboxBaseLang(lang);
+                if (base === 'html' || base === 'svg' || base === 'css') {
+                    iframe.onload = () => armQuiet();
+                }
+                iframe.srcdoc = buildSandboxSrcdoc(lang, code);
+            });
+        }
+
+        // ── Unified run entry (inline Run, artifact, history, tool loop) ─
+        // opts: { userInitiated, stdinLines, timeoutMs, fill }
+        function startSandboxRun(card, lang, code, opts) {
+            opts = opts || {};
+            if (sandboxIsPython(lang)) {
+                const needsInput = /\binput\s*\(/.test(code);
+                if (opts.userInitiated && needsInput && !opts.stdinLines) {
+                    return new Promise(resolve => {
+                        card.setStatus('⌨️ This code asks for input', '');
+                        card.inputAreaEl.classList.remove('hidden');
+                        card.inputAreaEl.innerHTML =
+                            '<label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-1.5">Input values (one per line)</label>' +
+                            '<textarea class="sb-stdin w-full rounded-xl border border-[#E5E3DB] bg-[#FAF9F6] px-3 py-2 text-[13px] font-mono text-[#2C2B29]" rows="3" placeholder="Type each input() value on its own line"></textarea>' +
+                            '<button class="sb-stdin-run mt-2 px-4 py-2 text-[12.5px] font-semibold text-white bg-[#D25D38] rounded-full active:scale-95 transition-all">▶ Run with these inputs</button>';
+                        card.inputAreaEl.querySelector('.sb-stdin-run').onclick = () => {
+                            const text = card.inputAreaEl.querySelector('.sb-stdin').value;
+                            card.inputAreaEl.classList.add('hidden');
+                            card.inputAreaEl.innerHTML = '';
+                            resolve(runPythonInCard(card, code, { stdinLines: text.length ? text.split('\n') : [], timeoutMs: opts.timeoutMs || null }));
+                        };
+                    });
+                }
+                return runPythonInCard(card, code, { stdinLines: opts.stdinLines || [], timeoutMs: opts.timeoutMs || null });
+            }
+            return runJsInCard(card, code, lang, { timeoutMs: opts.timeoutMs || null, fill: !!opts.fill });
+        }
+
+        // Inline ▶ Run button under code blocks (canvas mode OFF).
+        window.runCode = function (btn, codeBase64, lang) {
+            let code = '';
+            try { code = decodeURIComponent(escape(atob(codeBase64))); } catch (e) { return; }
+            const wrap = btn.closest('.code-block-wrap');
+            if (!wrap) return;
+            let out = wrap.querySelector('.sandbox-inline-output');
+            if (out && out.dataset.visible === '1') {
+                out.dataset.visible = '0';
+                out.style.display = 'none';
+                btn.textContent = '▶ Run';
+                return;
+            }
+            if (!out) {
+                out = document.createElement('div');
+                out.className = 'sandbox-inline-output';
+                wrap.appendChild(out);
+            }
+            out.style.display = 'block';
+            out.dataset.visible = '1';
             btn.textContent = 'Close';
+            out.innerHTML = '';
+            const card = createSandboxRunCard({ lang, code, showCode: false });
+            out.appendChild(card.el);
+            const rerun = () => {
+                out.innerHTML = '';
+                const fresh = createSandboxRunCard({ lang, code, showCode: false });
+                out.appendChild(fresh.el);
+                startSandboxRun(fresh, lang, code, { userInitiated: true }).then(() => fresh.setRerun(rerun));
+            };
+            startSandboxRun(card, lang, code, { userInitiated: true }).then(() => card.setRerun(rerun));
         };
+
+        // Mount the sandbox into the Artifact Viewer preview area.
+        // Returns a controller with stop() for when the viewer closes.
+        function mountArtifactSandbox(previewArea, lang, code) {
+            previewArea.innerHTML = '';
+            const card = createSandboxRunCard({ lang, code, showCode: false, fill: true });
+            previewArea.appendChild(card.el);
+            const rerun = () => {
+                previewArea.innerHTML = '';
+                const fresh = createSandboxRunCard({ lang, code, showCode: false, fill: true });
+                previewArea.appendChild(fresh.el);
+                current.card = fresh;
+                startSandboxRun(fresh, lang, code, { userInitiated: true, fill: true }).then(() => fresh.setRerun(rerun));
+            };
+            const current = { card };
+            startSandboxRun(card, lang, code, { userInitiated: true, fill: true }).then(() => card.setRerun(rerun));
+            return {
+                stop() { if (current.card && current.card._stopFn) current.card._stopFn(); }
+            };
+        }
+
+        // ── AI sandbox tool call ────────────────────────────────────────
+        // The AI emits ```python run / ```js run fenced blocks. After its
+        // stream completes, the app executes them here, shows run cards,
+        // and returns an observation the caller injects so the AI can
+        // continue its answer with the real output.
+        function extractSandboxRunBlocks(rawText) {
+            const main = extractAllThinkBlocks(String(rawText || '')).main;
+            const blocks = [];
+            const re = /^```(python|py|js|javascript)[ \t]+run[ \t]*\r?\n([\s\S]*?)^```[ \t]*$/gim;
+            let m;
+            while ((m = re.exec(main)) !== null) {
+                const lang = sandboxIsPython(m[1]) ? 'python' : 'javascript';
+                blocks.push({ lang, code: m[2].replace(/\n$/, '') });
+            }
+            return blocks;
+        }
+
+        function sandboxBlockHash(lang, code) {
+            let h = 5381;
+            const s = lang + '\n' + code;
+            for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+            return lang + ':' + h;
+        }
+
+        async function sandboxResultToRecord(lang, code, result) {
+            const record = {
+                lang, code: String(code || '').slice(0, 8000),
+                ok: !!result.ok, stopped: !!result.stopped, timedOut: !!result.timedOut,
+                stdout: String(result.stdout || '').slice(0, 6000),
+                stderr: String(result.stderr || '').slice(0, 3000),
+                error: result.error ? String(result.error).slice(0, 3000) : null,
+                durationMs: result.durationMs || 0,
+                images: [],
+                video: result.video ? {
+                    format: result.video.format, width: result.video.width, height: result.video.height,
+                    fps: Math.round(result.video.fps), duration: Math.round(result.video.duration * 10) / 10,
+                    size: result.video.size
+                } : null
+            };
+            // Persist up to 2 output images as data URLs (size-capped) so
+            // charts survive leaving and returning to the chat.
+            for (const url of (result.images || []).slice(0, 2)) {
+                try {
+                    const blob = await (await fetch(url)).blob();
+                    if (blob.size > 400000) continue;
+                    const dataUrl = await new Promise((res, rej) => {
+                        const r = new FileReader();
+                        r.onload = () => res(r.result);
+                        r.onerror = rej;
+                        r.readAsDataURL(blob);
+                    });
+                    record.images.push(dataUrl);
+                } catch (e) {}
+            }
+            return record;
+        }
+
+        // Execute tool blocks sequentially. opts:
+        //   appendCard(el)  — insert a run card into the thread
+        //   budget          — executions remaining for this user message
+        //   seenHashes      — Set of already-executed block hashes
+        //   prefixText      — AI text already shown to the user
+        //   registerCancel(fn) — lets the main Stop button cancel the loop
+        // Returns { observation, records, executed, cancelled }.
+        async function executeSandboxToolBlocks(blocks, opts) {
+            const records = [];
+            const sections = [];
+            let executed = 0;
+            let cancelled = false;
+            let budget = opts.budget;
+
+            for (let i = 0; i < blocks.length; i++) {
+                const block = blocks[i];
+                const hash = sandboxBlockHash(block.lang, block.code);
+                if (opts.seenHashes.has(hash)) {
+                    sections.push('--- Run ' + (i + 1) + ' (' + block.lang + ') ---\nSkipped: identical code already ran in this reply; its result is above. Change the code if you need a different result.');
+                    continue;
+                }
+                if (budget <= 0) {
+                    sections.push('--- Run ' + (i + 1) + ' (' + block.lang + ') ---\nNot executed: the limit of ' + SANDBOX_MAX_TOOL_RUNS + ' sandbox executions per user message was reached. Answer with what you have, or ask the user to send a new message to continue.');
+                    continue;
+                }
+                budget--;
+                executed++;
+                opts.seenHashes.add(hash);
+                const card = createSandboxRunCard({ lang: block.lang, code: block.code, showCode: true });
+                opts.appendCard(card.el);
+                scrollToBottom();
+                let cancelCurrent = null;
+                const runPromise = startSandboxRun(card, block.lang, block.code, {
+                    userInitiated: false,
+                    stdinLines: [],
+                    timeoutMs: block.lang === 'python' ? 180000 : 20000
+                });
+                // Card Stop cancels the whole loop (per spec), not just this run.
+                const origStop = card._stopFn;
+                card._stopFn = () => { cancelled = true; if (origStop) origStop(); };
+                if (opts.registerCancel) opts.registerCancel(() => { cancelled = true; if (card._stopFn) card._stopFn(); });
+                const result = await runPromise;
+                if (result.stopped) cancelled = true;
+                const record = await sandboxResultToRecord(block.lang, block.code, result);
+                record._el = card.el;
+                records.push(record);
+
+                let section = '--- Run ' + (i + 1) + ' (' + block.lang + ') ---\n';
+                section += 'Code:\n```' + block.lang + '\n' + clampStr(block.code, 2000) + '\n```\n';
+                section += 'Status: ' + (result.stopped ? 'stopped by the user'
+                    : result.timedOut ? 'timed out and was stopped'
+                    : result.ok ? 'success (' + sandboxFmtSecs(result.durationMs) + ')'
+                    : 'error (' + sandboxFmtSecs(result.durationMs) + ')') + '\n';
+                const stdout = String(result.stdout || '');
+                section += 'stdout:\n' + (stdout ? clampStr(stdout, 4000) + (stdout.length > 4000 ? '\n[stdout truncated at 4000 chars]' : '') : '(empty)') + '\n';
+                const stderr = String(result.stderr || '');
+                if (stderr) section += 'stderr:\n' + clampStr(stderr, 2000) + '\n';
+                if (result.error && !stderr.includes(String(result.error).slice(0, 120))) {
+                    section += 'error:\n' + clampStr(String(result.error), 2000) + '\n';
+                }
+                if (result.images && result.images.length) {
+                    section += 'Images: ' + result.images.length + ' image(s) shown to the user in the run card.\n';
+                }
+                if (result.video) {
+                    section += 'Video: rendered ' + result.video.format.toUpperCase() + ' ' + result.video.width + 'x' + result.video.height +
+                        ', ' + result.video.duration.toFixed(1) + 's, ' + Math.round(result.video.fps) + 'fps, ' + sandboxFmtBytes(result.video.size) +
+                        ' (no audio) — shown to the user with a download button.\n';
+                }
+                sections.push(section);
+                if (cancelled) break;
+            }
+
+            if (cancelled) return { observation: null, records, executed, cancelled: true };
+            const usedTotal = SANDBOX_MAX_TOOL_RUNS - budget;
+            let observation = '\n\n[SYSTEM OBSERVATION — Sandbox execution results]\n';
+            if (opts.prefixText && opts.prefixText.trim()) {
+                observation += 'Text you already showed the user (do not repeat it):\n"""\n' + clampStr(opts.prefixText.trim(), 1500) + '\n"""\n';
+            }
+            observation += 'The app executed your run block(s) in the sandbox. Results:\n' + sections.join('\n') + '\n';
+            observation += 'Now continue your reply to the user using these results. Do not repeat the code or text already shown. ' +
+                'If there was an error, fix the code and emit a new run block if needed. ' +
+                'Sandbox executions used for this user message: ' + usedTotal + ' of ' + SANDBOX_MAX_TOOL_RUNS + '.\n[END OF SANDBOX RESULTS]';
+            return { observation, records, executed, cancelled: false };
+        }
+
+        // Static run cards for chat history (output/images/video meta survive
+        // reload; the video file itself does not — Re-run recreates it).
+        function sandboxRunsHTML(runs) {
+            if (!Array.isArray(runs) || !runs.length) return '';
+            return runs.map(run => {
+                const b64 = run.code ? btoa(unescape(encodeURIComponent(run.code))) : '';
+                const status = run.stopped ? '⏹ Stopped' : run.timedOut ? '⏱ Timed out'
+                    : run.ok ? '✅ Done in ' + sandboxFmtSecs(run.durationMs) : '❌ Error · ' + sandboxFmtSecs(run.durationMs);
+                const outText = (run.stdout || '') + (run.stderr ? (run.stdout && !run.stdout.endsWith('\n') ? '\n' : '') + run.stderr : '');
+                const errText = (run.error && !(run.stderr || '').includes(String(run.error).slice(0, 120))) ? run.error : '';
+                let html = '<div class="sandbox-run-card my-3 rounded-xl border border-[#E5E3DB] bg-[#FAF9F6] overflow-hidden shadow-sm">' +
+                    '<div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-[#E5E3DB]">' +
+                        '<span class="text-[13px]">🧪</span>' +
+                        '<span class="text-[12px] font-semibold text-[#2C2B29]">Sandbox · ' + escapeHTML(sandboxLangLabel(run.lang)) + '</span>' +
+                        '<span class="ml-auto text-[11px] font-medium text-[#8C897D]">' + escapeHTML(status) + '</span>' +
+                        (b64 ? '<button onclick="sandboxRerun(this)" data-b64="' + b64 + '" data-lang="' + escapeHTML(run.lang) + '" class="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-[#5B5951] bg-[#F2F0E9] border border-[#E5E3DB] rounded-full active:scale-95 transition-all">↻ Re-run</button>' : '') +
+                    '</div>' +
+                    '<details class="border-b border-[#E5E3DB]"><summary class="px-3.5 py-2 text-[11px] font-semibold text-[#8C897D] cursor-pointer select-none">Code</summary>' +
+                    '<pre class="px-3.5 pb-3 text-[12px] font-mono leading-relaxed text-[#5B5951] overflow-x-auto whitespace-pre">' + escapeHTML(run.code || '') + '</pre></details>';
+                if (outText || errText) {
+                    html += '<pre class="px-3.5 py-3 text-[12.5px] font-mono leading-relaxed whitespace-pre-wrap break-words overflow-auto max-h-[320px]" style="background:#1E1D1B;color:#E8E6DF;margin:0">' +
+                        escapeHTML(outText) + (errText ? '<span style="color:#FF8A75">' + escapeHTML((outText && !outText.endsWith('\n') ? '\n' : '') + errText + '\n') + '</span>' : '') + '</pre>';
+                }
+                (run.images || []).forEach(src => {
+                    html += '<div class="px-3.5 py-3 bg-white border-t border-[#E5E3DB]"><img src="' + src + '" alt="Sandbox output image" class="max-w-full rounded-lg border border-[#E5E3DB]"></div>';
+                });
+                if (run.video) {
+                    html += '<div class="px-3.5 py-3 bg-white border-t border-[#E5E3DB] text-[12px] text-[#5B5951]">🎬 ' +
+                        escapeHTML(run.video.format.toUpperCase()) + ' video rendered · ' + run.video.width + '×' + run.video.height +
+                        ' · ' + run.video.duration + 's · ' + run.video.fps + 'fps · ' + sandboxFmtBytes(run.video.size) +
+                        ' · no audio<br><span class="text-[#A3A095]">Tap Re-run to watch or download it again.</span></div>';
+                }
+                html += '</div>';
+                return html;
+            }).join('');
+        }
+
+        window.sandboxRerun = function (btn) {
+            let code = '';
+            try { code = decodeURIComponent(escape(atob(btn.dataset.b64 || ''))); } catch (e) { return; }
+            const lang = btn.dataset.lang || 'python';
+            const oldCard = btn.closest('.sandbox-run-card');
+            if (!oldCard) return;
+            const card = createSandboxRunCard({ lang, code, showCode: true });
+            oldCard.replaceWith(card.el);
+            const rerun = () => {
+                const fresh = createSandboxRunCard({ lang, code, showCode: true });
+                card.el.replaceWith(fresh.el);
+                startSandboxRun(fresh, lang, code, { userInitiated: true }).then(() => fresh.setRerun(rerun));
+            };
+            startSandboxRun(card, lang, code, { userInitiated: true }).then(() => card.setRerun(rerun));
+        };
+
+        // System-prompt instructions for the sandbox tool (appended in
+        // submitMessage only when auto-run is ON).
+        const SANDBOX_TOOL_PROMPT = '\n\nSANDBOX TOOL — YOU CAN RUN CODE: This app has a real code sandbox in the user\'s browser. To run code, emit a fenced block whose info string is "python run" or "js run", like:\n' +
+            '```python run\nprint(2 + 2)\n```\n' +
+            'The app executes it, shows the user a run card with the live output, and returns stdout/stderr to you; then you continue your answer using the real result. Use it for calculations, data processing, verifying code before presenting it, charts, and rendering video — do not just claim you ran code, actually run it. ' +
+            'Rules: max ' + SANDBOX_MAX_TOOL_RUNS + ' executions per user message; each run is fresh (variables do not carry over between runs); assume NO internet access inside the sandbox; never use input() in run blocks; keep printed output short (it is truncated at 4000 chars when returned to you). ' +
+            'Python is real CPython (Pyodide) with numpy, pandas, matplotlib (figures are shown to the user as images — just create the figure, plt.show() also works), Pillow (PIL), scipy, sympy and scikit-learn; packages load automatically on import. show_image(pil_image_or_numpy_array) displays an image. ' +
+            'JavaScript runs in an isolated page; console.log output is returned to you.\n' +
+            'PYTHON VIDEO: In a python run block, call make_video(frame_fn, fps=30, duration=5) where frame_fn(t) returns a PIL Image or numpy array for time t in seconds (or pass a list of frames). The app encodes a real MP4 (no audio track) and shows it to the user with a download button. Example:\n' +
+            '```python run\nfrom PIL import Image, ImageDraw\ndef frame(t):\n    img = Image.new("RGB", (720, 1280), (18, 18, 38))\n    d = ImageDraw.Draw(img)\n    y = 200 + int(600 * (t / 5))\n    d.ellipse([310, y, 410, y + 100], fill=(255, 190, 60))\n    return img\nmake_video(frame, fps=30, duration=5)\n```\n' +
+            'Video limits: longest side at most 1280px (prefer 720x1280 portrait or 1280x720), duration at most 30s, fps at most 30, all frames the same size with even dimensions. Draw bold, simple, high-contrast frames; any text must be large. When the user asks for a video or animation, render it with make_video instead of only describing it.';
 
         // ── SHARE CHAT ─────────────────────────────────────────────────
         function shareChat() {
@@ -13210,13 +14450,13 @@ self.onmessage = async (event) => {
         }
 
         function _buildArtifactCard(codeText, lang, isStreaming) {
-            const filename = _getArtifactFilename(lang);
+            const filename = _getArtifactFilename(sandboxBaseLang(lang));
             const lineCount = codeText ? codeText.split('\n').length : 0;
             const previewLines = codeText ? codeText.split('\n').slice(0, 5).join('\n') : '';
             const b64 = codeText ? btoa(unescape(encodeURIComponent(codeText))) : '';
-            const langUpper = escapeHTML((lang || 'text').toUpperCase());
+            const langUpper = escapeHTML(sandboxBaseLang(lang).toUpperCase());
             const filenameSafe = escapeHTML(filename);
-            const langSafe = escapeHTML(lang || 'text');
+            const langSafe = escapeHTML(sandboxBaseLang(lang));
             // File icon SVG
             const fileIconSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D25D38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
             // Chevron right SVG
@@ -13246,33 +14486,22 @@ self.onmessage = async (event) => {
         function openArtifact(b64, lang) {
             let code = '';
             try { code = decodeURIComponent(escape(atob(b64))); } catch(e) { return; }
-            const filename = _getArtifactFilename(lang);
-            const langLower = (lang || 'text').toLowerCase();
+            const langLower = sandboxBaseLang(lang);
+            const filename = _getArtifactFilename(langLower);
             const renderableLangs = ['html', 'svg', 'javascript', 'js', 'jsx', 'tsx', 'typescript', 'ts', 'css', 'react', 'python', 'py'];
             const canPreview = renderableLangs.includes(langLower) || langLower === 'mermaid';
-            // Remove existing overlay
+            // Remove existing overlay (stopping any sandbox run inside it)
             const existing = document.getElementById('artifact-viewer-overlay');
-            if (existing) existing.remove();
+            if (existing) {
+                if (existing._sandboxController) { try { existing._sandboxController.stop(); } catch(e) {} }
+                existing.remove();
+            }
             const overlay = document.createElement('div');
             overlay.id = 'artifact-viewer-overlay';
             overlay.className = 'fixed inset-0 bg-white flex flex-col';
             overlay.style.zIndex = '9999';
-            const langDisplay = (lang || 'text').toUpperCase();
+            const langDisplay = langLower.toUpperCase();
             const codeEscaped = escapeHTML(code);
-            // Build iframe src
-            let iframeSrc = '';
-            if (langLower === 'html') { iframeSrc = code; }
-            else if (langLower === 'svg') { iframeSrc = '<!DOCTYPE html><html><head><style>body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#fff}</style></head><body>' + code + '</body></html>'; }
-            else if (['jsx', 'tsx', 'react'].includes(langLower)) {
-                const reactCode = code.replace(/<\/script>/gi,'<\\/script>');
-                iframeSrc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;padding:1rem;background:#fff}#root{min-height:50px}</style></head><body><div id="root"></div><script src="https://unpkg.com/react@18/umd/react.development.js"><\/script><script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"><\/script><script src="https://unpkg.com/@babel/standalone/babel.min.js"><\/script><script type="text/babel" data-presets="react">' + reactCode + ';(function(){try{const el=document.getElementById("root");if(typeof App!=="undefined"){ReactDOM.createRoot(el).render(React.createElement(App));}else{const comps=Object.keys(window).filter(k=>typeof window[k]==="function"&&/^[A-Z]/.test(k)&&k!=="React"&&k!=="ReactDOM"&&k!=="Babel");if(comps.length)ReactDOM.createRoot(el).render(React.createElement(window[comps[0]]));}}catch(e){document.getElementById("root").innerHTML=\'<pre style="color:red;font-size:12px;white-space:pre-wrap">\'+e.message+\'<\/pre>\';}})();<\/script></body></html>';
-            }
-            else if (['javascript','js','typescript','ts'].includes(langLower)) { iframeSrc = '<!DOCTYPE html><html><head><style>body{font-family:system-ui,sans-serif;padding:1rem;background:#fff}</style></head><body><script>' + code.replace(/<\/script>/gi,'<\\/script>') + '<\/script></body></html>'; }
-            else if (langLower === 'css') { iframeSrc = '<!DOCTYPE html><html><head><style>' + code + '</style></head><body><p style="font-family:system-ui;padding:1rem;color:#888">CSS Preview — styles are applied above.</p></body></html>'; }
-            else if (langLower === 'python' || langLower === 'py') {
-                const pyCode = JSON.stringify(code);
-                iframeSrc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;padding:1rem;background:#fff;margin:0}#output{white-space:pre-wrap;font-family:monospace;font-size:13px;line-height:1.5;color:#2C2B29}#status{font-size:12px;color:#A3A095;margin-bottom:8px}</style></head><body><div id="status">⏳ Loading Python runtime (Pyodide)…</div><div id="output"></div><script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"><\/script><script>async function main(){const status=document.getElementById("status");const output=document.getElementById("output");try{const pyodide=await loadPyodide({stdout:(t)=>{output.textContent+=t+"\\n";},stderr:(t)=>{output.innerHTML+=\'<span style="color:#D25D38">\'+t+\'<\/span>\\n\';}});status.textContent="✅ Python ready";await pyodide.runPythonAsync(' + pyCode + ');}catch(e){document.getElementById("status").textContent="❌ Error";output.innerHTML=\'<span style="color:#D25D38">\'+e.message+\'<\/span>\';}}main();<\/script></body></html>';
-            }
             overlay.innerHTML =
                 // Header bar
                 '<div class="flex items-center justify-between px-4 py-3 border-b border-[#E5E3DB] bg-[#FAF9F6] shrink-0" style="gap:8px">' +
@@ -13299,18 +14528,16 @@ self.onmessage = async (event) => {
                 '</div>' +
                 // Content area
                 '<div id="artifact-content" style="flex:1;position:relative;overflow:hidden">' +
-                    // Preview area
+                    // Preview area (sandbox mounts here)
                     '<div id="artifact-preview-area" style="position:absolute;inset:0;' + (canPreview ? '' : 'display:none') + '">' +
-                        (canPreview && langLower !== 'mermaid'
-                            ? '<iframe id="artifact-iframe" sandbox="allow-scripts allow-same-origin" style="width:100%;height:100%;border:none;background:white"></iframe>'
-                            : (langLower === 'mermaid'
-                                ? '<div style="width:100%;height:100%;overflow:auto;background:white;padding:24px;display:flex;align-items:flex-start;justify-content:center"><div id="artifact-mermaid-render" class="mermaid">' + codeEscaped + '</div></div>'
-                                : '')) +
+                        (langLower === 'mermaid'
+                            ? '<div style="width:100%;height:100%;overflow:auto;background:white;padding:24px;display:flex;align-items:flex-start;justify-content:center"><div id="artifact-mermaid-render" class="mermaid">' + codeEscaped + '</div></div>'
+                            : '') +
                     '</div>' +
                     // Code area
                     '<div id="artifact-code-area" style="position:absolute;inset:0;background:#1E1D1B;display:flex;flex-direction:column;' + (canPreview ? 'display:none' : '') + '">' +
                         '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#2C2B29;border-bottom:1px solid #3A3835;flex-shrink:0">' +
-                            '<span style="font-size:11px;font-family:monospace;font-weight:700;color:#A3A095;text-transform:uppercase;letter-spacing:.05em">' + escapeHTML(lang || 'text') + '</span>' +
+                            '<span style="font-size:11px;font-family:monospace;font-weight:700;color:#A3A095;text-transform:uppercase;letter-spacing:.05em">' + escapeHTML(langLower) + '</span>' +
                             '<div style="display:flex;align-items:center;gap:16px">' +
                                 '<button onclick="copyArtifactCode(\'' + b64 + '\')" style="display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#A3A095;background:none;border:none;cursor:pointer" onmouseover="this.style.color=\'#fff\'" onmouseout="this.style.color=\'#A3A095\'">' +
                                     '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy' +
@@ -13324,15 +14551,23 @@ self.onmessage = async (event) => {
                     '</div>' +
                 '</div>';
             document.body.appendChild(overlay);
-            // Store artifact state on overlay element
             overlay._artifactCanPreview = canPreview;
             overlay._artifactLang = langLower;
-            // Initialize iframe for renderable types
-            if (canPreview && langLower !== 'mermaid' && iframeSrc) {
-                const iframe = overlay.querySelector('#artifact-iframe');
-                if (iframe) iframe.srcdoc = iframeSrc;
+            // v4.31: preview runs in the sandbox (opaque-origin iframe for
+            // JS-family/HTML, Pyodide worker for Python). SVG/CSS render in
+            // a plain sandboxed frame.
+            if (canPreview && langLower !== 'mermaid') {
+                const previewArea = overlay.querySelector('#artifact-preview-area');
+                if (langLower === 'svg' || langLower === 'css') {
+                    const iframe = document.createElement('iframe');
+                    iframe.setAttribute('sandbox', 'allow-scripts');
+                    iframe.style.cssText = 'width:100%;height:100%;border:none;background:white;display:block';
+                    previewArea.appendChild(iframe);
+                    iframe.srcdoc = buildSandboxSrcdoc(langLower, code);
+                } else {
+                    overlay._sandboxController = mountArtifactSandbox(previewArea, langLower, code);
+                }
             }
-            // Render mermaid diagram
             if (langLower === 'mermaid') {
                 setTimeout(() => {
                     try { if (window.mermaid) { const el = overlay.querySelector('#artifact-mermaid-render'); if (el) mermaid.init(undefined, el); } } catch(e) {}
@@ -13342,7 +14577,10 @@ self.onmessage = async (event) => {
 
         function closeArtifact() {
             const el = document.getElementById('artifact-viewer-overlay');
-            if (el) el.remove();
+            if (el) {
+                if (el._sandboxController) { try { el._sandboxController.stop(); } catch(e) {} }
+                el.remove();
+            }
         }
 
         async function toggleArtifactFullscreen() {
@@ -13404,19 +14642,23 @@ self.onmessage = async (event) => {
 
         // ── INLINE CODE BLOCK (canvas mode OFF) ─────────────────────────
         function _buildInlineCodeBlock(codeText, lang, isStreaming) {
-            const langUpper = escapeHTML((lang || 'text').toUpperCase());
+            const baseLang = sandboxBaseLang(lang);
+            const langUpper = escapeHTML(baseLang.toUpperCase());
             const codeEscaped = escapeHTML(codeText || '');
             const b64 = codeText ? btoa(unescape(encodeURIComponent(codeText))) : '';
+            const runBtnHtml = (b64 && !isStreaming && sandboxRunnableLang(baseLang))
+                ? '<button onclick="runCode(this,\'' + b64 + '\',\'' + escapeHTML(baseLang) + '\')" style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#FFB59D;background:none;border:none;cursor:pointer;transition:color .15s" onmouseover="this.style.color=\'#fff\'" onmouseout="this.style.color=\'#FFB59D\'">▶ Run</button>'
+                : '';
             const copyBtnHtml = b64 && !isStreaming
                 ? '<button onclick="copyArtifactCode(\'' + b64 + '\')" style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#A3A095;background:none;border:none;cursor:pointer;transition:color .15s" onmouseover="this.style.color=\'#fff\'" onmouseout="this.style.color=\'#A3A095\'">' +
                   '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy</button>'
                 : (isStreaming
                     ? '<span style="font-size:11px;color:#737166;display:flex;align-items:center;gap:5px"><span class="thinking-dots"></span>streaming</span>'
                     : '');
-            return '<div class="my-3 rounded-xl overflow-hidden border border-[#3A3835] shadow-sm">' +
+            return '<div class="code-block-wrap my-3 rounded-xl overflow-hidden border border-[#3A3835] shadow-sm">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#2C2B29">' +
                     '<span style="font-size:10px;font-family:monospace;font-weight:700;color:#A3A095;text-transform:uppercase;letter-spacing:.05em">' + langUpper + '</span>' +
-                    copyBtnHtml +
+                    '<span style="display:flex;align-items:center;gap:14px">' + runBtnHtml + copyBtnHtml + '</span>' +
                 '</div>' +
                 '<pre style="background:#1E1D1B;padding:14px 16px;overflow-x:auto;font-size:13px;font-family:monospace;line-height:1.6;color:#E8E6DF;margin:0;white-space:pre"><code>' + codeEscaped + '</code></pre>' +
                 '</div>';
@@ -14445,7 +15687,7 @@ FEATURES:
 16. THEMES: Settings → 4 color themes (Default/orange, Ocean/blue, Forest/green, Rose/pink). Changes accent colors throughout the app.
 17. FONT SIZE: Settings → Small / Medium / Large text size adjustment.
 18. SLASH COMMANDS: Type / in the input box for quick shortcuts: /explain, /summarize, /translate, /shorter, /longer, /bullets, /code, /compare, /workflow, /checklist. These insert prompt templates instantly.
-19. CODE RUNNER: Code blocks in AI responses have a ▶ Run button (supports JavaScript and HTML). Output displays inline below the code block.
+19. CODE RUNNER: Code blocks in AI responses have a ▶ Run button (JavaScript, TypeScript, Python and HTML). Output — console logs, errors, Python print output, charts and rendered videos — displays inline below the code block in a Sandbox run card with a Stop button. Python code that calls input() asks for the values first (one per line).
 20. TTS (Text-to-Speech): Every AI response has a 🔊 Read button to read the response aloud. If an ElevenLabs API key is configured in Settings → ElevenLabs TTS, it uses ElevenLabs high-quality AI voices (Rachel, Charlie, Aria, George, Liam, Charlotte, Alice, Brian). Falls back to device speech synthesis (picking the most natural voice available) if ElevenLabs is not configured or fails. TTS automatically stops at the end — no repeat playback.
 21. VOICE INPUT: Mic 🎤 button next to the input for speech-to-text input. Speaks your message and converts to text.
 22. SHARE/EXPORT: ☰ → Export or Share conversation as text.
@@ -14494,10 +15736,10 @@ FEATURES:
 64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().
 65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit reasoning in the stream (delta.reasoning, delta.reasoning_content, delta.reasoning_details, Gemini thought parts — e.g. DeepSeek, Qwen, Nemotron) all have their reasoning content captured, including when a model emits thinking twice in one reply and displayed in the collapsible "💭 Thought Process" dropdown, cleanly separated from the main answer.
 66. PLATFORM & MODEL AWARENESS: The AI always knows which platform and model it is running on (injected dynamically into the system prompt). When asked "which AI are you?", "what model is this?", or "which platform?" it gives the accurate answer based on the current selection.
-67. ARTIFACTS: When the AI responds with a code block (any language), it is shown as a compact "Artifact Card" instead of a raw code block. The card shows a file icon, filename (e.g. index.html, script.js), language badge, line count, and a 5-line code preview. A dark "Open Artifact" button at the bottom opens a full-screen Artifact Viewer. The viewer has: a header bar with back arrow, filename, language badge, and close (X) button; a Preview/Code pill tab switcher. Preview tab renders the artifact in a sandboxed iframe (for HTML, SVG, JavaScript, CSS, TypeScript, JSX/TSX) or as a Mermaid diagram. Code tab shows the raw syntax-highlighted code with Copy and Download buttons. The iframe uses sandbox="allow-scripts allow-same-origin" for security.
+67. ARTIFACTS: When the AI responds with a code block (any language), it is shown as a compact "Artifact Card" instead of a raw code block. The card shows a file icon, filename (e.g. index.html, script.js), language badge, line count, and a 5-line code preview. A dark "Open Artifact" button at the bottom opens a full-screen Artifact Viewer. The viewer has: a header bar with back arrow, filename, language badge, and close (X) button; a Preview/Code pill tab switcher. Preview tab renders the artifact in a sandboxed iframe (for HTML, SVG, JavaScript, CSS, TypeScript, JSX/TSX) or as a Mermaid diagram. Code tab shows the raw syntax-highlighted code with Copy and Download buttons. The iframe uses an isolated sandbox frame that cannot access app data, settings or API keys, for security.
 68. FULL-SCREEN IMAGE VIEWER: Tap any AI-generated image to open it in a full-screen overlay viewer. Supports pinch-to-zoom (mobile) and scroll-wheel zoom (desktop). Pan the image when zoomed in. Double-tap to reset zoom. Top bar shows zoom +/− controls and a download button. Tap the background or × to close.
 69. IMAGE MODEL DISPLAY: AI-generated image cards now show both the provider name and the exact model used (e.g. "Pollinations AI · flux-realism", "Gemini Imagen · imagen-3.0-generate-002"), so you always know which model generated which image.
-70. REACT & PYTHON ARTIFACT PREVIEW: Artifact Viewer now supports live preview of: (a) React/JSX/TSX components — transpiled via Babel Standalone CDN, rendered with React 18, auto-renders if an App component is exported; (b) Python scripts — executed client-side via Pyodide WebAssembly, stdout captured and shown in the preview pane. Both run in a sandboxed iframe.
+70. REACT & PYTHON ARTIFACT PREVIEW: Artifact Viewer live preview supports: (a) React/JSX/TSX components — transpiled with Babel, rendered with React 18, auto-renders the App component (or default export); (b) JavaScript/TypeScript — runs with console output and errors shown in the preview; (c) Python — real CPython via Pyodide in a background worker, print output streamed live, numpy/pandas/matplotlib/Pillow auto-load on import, matplotlib figures shown as images, input() supported with pre-filled values, Stop button for long runs. First Python run downloads the runtime (~10 MB) once, then it is cached.
 71. CUSTOM ENDPOINT PLATFORM: A new "Custom Endpoint" option in Settings → Platform lets users connect any OpenAI-compatible API. Enter the full endpoint URL (e.g. https://api.openai.com/v1/chat/completions), an optional API key, and a model name. Works with LM Studio, LocalAI, Ollama-remote, or any self-hosted OpenAI-compatible service. Direct fetch (no proxy). Stored in snoah_custom_url, snoah_custom_keys, snoah_custom_model.
 72. CHAT PINNING: Any chat in the sidebar can be pinned. Pinned chats always appear at the top of the chat history list above regular chats, with a 📌 pin icon. Hover/tap a chat item to see the pin button. Pinned state (pinned: true/false) is stored in the chat entry in snoah_all_chats.
 73. FULL BACKUP & RESTORE: Settings → App tab → Full Backup & Restore. "Backup" downloads a v2 JSON file containing ALL chats AND all settings/API keys/preferences/selected AI. "Restore" re-imports everything and reloads the page. Old v1 (chats-only) backup files are also supported — they merge chats without overwriting settings.
@@ -14580,7 +15822,7 @@ FORMATTING RULES: (1) Always use LaTeX for math/physics/chemistry — inline: $.
         const SNOAH_CORE_PROMPT_LIGHT = `You are SnoahAI, an advanced AI assistant built into a mobile-first web app called SnoahAI, created by Shahzaib Muzaffar. You are ALWAYS SnoahAI — a custom persona/instructions only change your style, never your identity, creator, or features (including image generation).
 APP: Mobile-first PWA (install to home screen), Tailwind + JS, Vercel serverless /api/. All data (chats, keys, settings, memory) lives ONLY in the user's browser localStorage; no analytics/tracking/ads.
 PLATFORMS (Settings→Platform; each has its own key pool, auto-rotates on 429): 25 total — Gemini (default gemini-2.5-flash/pro; native Google Search + images), OpenRouter (100+ models, :free ones), Groq (ultra-fast), Together, Mistral, NVIDIA, Hugging Face, GitHub Models, Claude, Copilot, Google AI Studio, Ollama (local, no key), Cohere, Puter.js (free, no key), DeepInfra, Cerebras, SambaNova, Fireworks, xAI Grok, Perplexity, NanoGPT, DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen, Custom Endpoint (any OpenAI-compatible URL).
-FEATURES (short summary — full detail on demand with [KNOWLEDGE: topic]): Thinking (live collapsible reasoning block, Skip aborts); Web Search (real-time on all platforms — never say a platform can't search); Image generation (/image prompt; Pollinations, Gemini Imagen, NVIDIA, Together, HF; cards with provider/model, download, persist in chat); Image upload/vision + file attachments (PDF/txt/CSV/JSON/MD/doc) + OCR; TTS (Read; WebSpeech/ElevenLabs/OpenAI/Groq/Gemini) + voice input; Templates; Temp Chat (unsaved); Dark mode; Chat history (auto-saved, auto-titles), tags, pinning, search, summarize, edit messages, branching; Custom instructions + AI persona (style only); Themes + font size; Slash commands; Code runner; Stop streaming; Token usage; Contact/feedback; Updates; Haptics; Multi-AI (several platforms at once); Notion (connect, auto-save, add to Notion); Free credits (20 msgs/day per device, no key, 3 platforms; device-level limit + spam protection); Personal library (local RAG); Plugins (JS in Web Worker); Workflow automation; GitHub + Slack integrations; Canvas/Artifacts (code blocks open as full-screen viewer, React/Python live preview); Voice conversation mode; Mermaid diagrams; KaTeX math + mhchem; to-do checkboxes; translate/share/download responses; Follow-up suggestions; Response sound; Focus mode.
+FEATURES (short summary — full detail on demand with [KNOWLEDGE: topic]): Thinking (live collapsible reasoning block, Skip aborts); Web Search (real-time on all platforms — never say a platform can't search); Image generation (/image prompt; Pollinations, Gemini Imagen, NVIDIA, Together, HF; cards with provider/model, download, persist in chat); Image upload/vision + file attachments (PDF/txt/CSV/JSON/MD/doc) + OCR; TTS (Read; WebSpeech/ElevenLabs/OpenAI/Groq/Gemini) + voice input; Templates; Temp Chat (unsaved); Dark mode; Chat history (auto-saved, auto-titles), tags, pinning, search, summarize, edit messages, branching; Custom instructions + AI persona (style only); Themes + font size; Slash commands; Code sandbox (AI runs Python/JS in the browser and sees the output; Python renders MP4 video); Stop streaming; Token usage; Contact/feedback; Updates; Haptics; Multi-AI (several platforms at once); Notion (connect, auto-save, add to Notion); Free credits (20 msgs/day per device, no key, 3 platforms; device-level limit + spam protection); Personal library (local RAG); Plugins (JS in Web Worker); Workflow automation; GitHub + Slack integrations; Canvas/Artifacts (code blocks open as full-screen viewer with working JS/Python/React live preview); Voice conversation mode; Mermaid diagrams; KaTeX math + mhchem; to-do checkboxes; translate/share/download responses; Follow-up suggestions; Response sound; Focus mode.
 KNOWLEDGE TOOL: For full details on any feature, output [KNOWLEDGE: topic] on its own line (topics: platforms, thinking, web-search, images, files, templates, temp-chat, appearance, chats, persona, code, voice, sharing, streaming, pwa, tokens, feedback, library, params, multi-ai, notion, memory, actions, settings, community, plugins, integrations, free-credits, workflow, canvas, formatting, onboarding, privacy, limits, layout, overview). The system returns the full details and you continue answering. Use it when the user asks how a feature works in depth. When you receive [KNOWLEDGE: topic] context, use those exact details in your reply.
 LAYOUT: Top bar (SnoahAI, model badge, Voice/Temp/Search/New Chat); thread (welcome screen when empty; AI msgs left white, user msgs right beige); bottom bar (Thinking, Web Search, Thinking Mode, Templates, Canvas, Workflow, input with attach + mic, Send/Stop); sidebar (Temp toggle, New Chat, Search, history, Settings/Preferences/Community/Updates).
 PRIVACY: All data local (localStorage) only; keys sent direct to providers (proxied ones via Vercel proxy, never logged/stored). No analytics/ads/tracking. User is responsible for key usage/costs and provider terms.
@@ -14599,9 +15841,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         const SNOAH_KNOWLEDGE_BASE = {
             "actions": "40. INTERACTIVE TO-DO LISTS: When AI generates a to-do list using markdown checkbox syntax (- [ ] task or - [x] done), items are rendered as interactive checkboxes in the chat. Users can click to check/uncheck items. Checked items get a strikethrough style. AI automatically generates proper to-do format when asked for a task list, checklist, or to-do list.\n42. TRANSLATE RESPONSE: Every AI response has a \"Translate\" button in the action bar. Tapping it shows a language picker with: Spanish, French, German, Arabic, Chinese, Hindi, Japanese, Portuguese, Russian, Korean. On selection, a translation request is automatically submitted to the AI.\n45. RETRY BUTTON ON ERRORS: When an API error occurs (rate limit, auth failure, timeout, credit limit, etc.), a Retry button appears directly in the error message. Tapping it calls regenerateLastResponse() to retry the last user message.\n50. COMPACT RESPONSE ACTIONS (⋮ MENU): AI response action buttons now show only 3 buttons (Copy, Retry, Read) plus a vertical three-dots (⋮) button. Tapping ⋮ opens a compact popup card with ALL available actions: Pin, Notion, Translate, Share, Copy MD, Download, Summarize, Follow-up, Bookmark. This prevents layout-breaking when many buttons are present.\n53. SUMMARIZE RESPONSE: Available in the ⋮ action menu on every AI response. Automatically submits a prompt asking the AI to summarize the response in 3-5 concise bullet points.\n54. FOLLOW-UP SHORTCUT: Available in the ⋮ action menu on every AI response. Pre-fills the chat input with \"Can you elaborate more on this?\" for quick follow-up questions.\n55. BOOKMARK RESPONSES: Available in the ⋮ action menu on every AI response. Saves the response to a persistent bookmarks list stored in localStorage. Access all bookmarks from ☰ → Bookmarks in the sidebar. Bookmarks can be removed individually.\n92. FOLLOW-UP SUGGESTIONS: Settings → AI tab → Follow-Up Suggestions toggle. When ON, the AI appends 3 tappable follow-up questions at the end of each response. They appear as rounded chip buttons below the response — tap any to instantly fill the chat input and send it. The questions are AI-generated based on the conversation context. Stored in localStorage as snoah_followup_suggestions.",
             "appearance": "8. DARK MODE: Menu (☰) → Light/Dark Mode toggle. Full dark theme support across all UI elements.\n16. THEMES: Settings → 4 color themes (Default/orange, Ocean/blue, Forest/green, Rose/pink). Changes accent colors throughout the app.\n17. FONT SIZE: Settings → Small / Medium / Large text size adjustment.",
-            "canvas": "107. CANVAS FULLSCREEN CONTROL: Artifact viewer includes a fullscreen button plus close (X) exit, enabling full-screen code/canvas viewing.",
+            "canvas": "107. CANVAS FULLSCREEN CONTROL: Artifact viewer includes a fullscreen button plus close (X) exit, enabling full-screen code/canvas viewing.\n120. ARTIFACT PREVIEW SANDBOX (v4.31): The Preview tab actually runs code — JavaScript/TypeScript/React render with console output and errors visible, Python runs via Pyodide with live output, charts and video rendering, HTML/SVG/CSS render in an isolated frame that cannot access app data or API keys. A Re-run button re-executes the code.",
             "chats": "9. CHAT HISTORY: All chats auto-saved locally on device. Access via ☰ menu. Auto-titled after first exchange using AI.\n10. CHAT TAGS: Tag chats with categories (Biology, Medicine, Physics, Code, Math, Other). Filter chats by tag via ☰ menu.\n11. PINNED MESSAGES: Pin any AI response with the 📌 Pin button on the response. View all pins via ☰ → Pinned Messages.\n12. SUMMARIZE CHAT: ☰ → Summarize Chat — AI generates a 3-5 bullet point summary of the current conversation.\n13. SEARCH CHATS: ☰ → search icon to search across all saved chats by keyword.\n41. USER MESSAGE EDITING: Users can edit any previously sent message. A small \"Edit\" button appears below every user message. Tapping it opens an inline text editor with the original text. Tapping \"Save & Send\" re-submits the message and replaces all subsequent conversation history from that point. Tapping \"Cancel\" restores the original message.\n58. MESSAGE TIMESTAMPS: Settings → App tab → Show Timestamps toggle. When ON, every message (both user and AI) displays the time it was sent. Timestamps are stored on the message element and toggled via CSS class 'show-timestamps' on the root element.\n72. CHAT PINNING: Any chat in the sidebar can be pinned. Pinned chats always appear at the top of the chat history list above regular chats, with a 📌 pin icon. Hover/tap a chat item to see the pin button. Pinned state (pinned: true/false) is stored in the chat entry in snoah_all_chats.\n96. CHAT BRANCHING: The branch control bar above messages supports creating and switching branches so users can keep alternative conversation paths in a single chat.\n97. BRANCH DELETION: The branch bar includes a Delete action to remove the selected non-main branch. After deletion, SnoahAI automatically switches to a safe fallback branch.\n98. CHAT BRANCHING TOGGLE: Settings → App tab includes a Chat Branching toggle. When OFF, branch controls and branch actions are hidden and branch creation is disabled.",
-            "code": "19. CODE RUNNER: Code blocks in AI responses have a ▶ Run button (supports JavaScript and HTML). Output displays inline below the code block.\n34. MULTI-MODAL OUTPUT (DIAGRAMS): When the AI generates a Mermaid code block (e.g. flowcharts, sequence diagrams, pie charts), it is automatically rendered as a visual diagram in the response. Use \\`\\`\\`mermaid code blocks to generate visual diagrams, flowcharts, and charts.\n47. CODE STREAMING FIX: AI responses now show code blocks streaming in real-time. Partial/in-progress code blocks are rendered live as the AI generates them — you can watch the code appear line by line instead of waiting for the full block to finish. A streaming cursor is shown inside the code block header while it is still being written.\n67. ARTIFACTS: When the AI responds with a code block (any language), it is shown as a compact \"Artifact Card\" instead of a raw code block. The card shows a file icon, filename (e.g. index.html, script.js), language badge, line count, and a 5-line code preview. A dark \"Open Artifact\" button at the bottom opens a full-screen Artifact Viewer. The viewer has: a header bar with back arrow, filename, language badge, and close (X) button; a Preview/Code pill tab switcher. Preview tab renders the artifact in a sandboxed iframe (for HTML, SVG, JavaScript, CSS, TypeScript, JSX/TSX) or as a Mermaid diagram. Code tab shows the raw syntax-highlighted code with Copy and Download buttons. The iframe uses sandbox=\"allow-scripts allow-same-origin\" for security.\n70. REACT & PYTHON ARTIFACT PREVIEW: Artifact Viewer now supports live preview of: (a) React/JSX/TSX components — transpiled via Babel Standalone CDN, rendered with React 18, auto-renders if an App component is exported; (b) Python scripts — executed client-side via Pyodide WebAssembly, stdout captured and shown in the preview pane. Both run in a sandboxed iframe.",
+            "code": "19. CODE RUNNER: Code blocks in AI responses have a ▶ Run button (JavaScript, TypeScript, Python and HTML). Output — console logs, errors, Python print output, charts and rendered videos — displays inline below the code block in a Sandbox run card with a Stop button. Python code that calls input() asks for the values first (one per line).\n34. MULTI-MODAL OUTPUT (DIAGRAMS): When the AI generates a Mermaid code block (e.g. flowcharts, sequence diagrams, pie charts), it is automatically rendered as a visual diagram in the response. Use \\`\\`\\`mermaid code blocks to generate visual diagrams, flowcharts, and charts.\n47. CODE STREAMING FIX: AI responses now show code blocks streaming in real-time. Partial/in-progress code blocks are rendered live as the AI generates them — you can watch the code appear line by line instead of waiting for the full block to finish. A streaming cursor is shown inside the code block header while it is still being written.\n67. ARTIFACTS: When the AI responds with a code block (any language), it is shown as a compact \"Artifact Card\" instead of a raw code block. The card shows a file icon, filename (e.g. index.html, script.js), language badge, line count, and a 5-line code preview. A dark \"Open Artifact\" button at the bottom opens a full-screen Artifact Viewer. The viewer has: a header bar with back arrow, filename, language badge, and close (X) button; a Preview/Code pill tab switcher. Preview tab renders the artifact in a sandboxed iframe (for HTML, SVG, JavaScript, CSS, TypeScript, JSX/TSX) or as a Mermaid diagram. Code tab shows the raw syntax-highlighted code with Copy and Download buttons. The preview runs in an isolated sandbox frame that cannot access app data, settings or API keys.\n70. REACT & PYTHON ARTIFACT PREVIEW: Artifact Viewer live preview supports: (a) React/JSX/TSX components — transpiled with Babel, rendered with React 18, auto-renders the App component (or default export); (b) JavaScript/TypeScript — runs with console output and errors shown in the preview; (c) Python — real CPython via Pyodide in a background worker, print output streamed live, numpy/pandas/matplotlib/Pillow auto-load on import, matplotlib figures shown as images, input() supported with pre-filled values, Stop button for long runs. First Python run downloads the runtime (~10 MB) once, then it is cached.\n119. AI SANDBOX TOOL + PYTHON VIDEO (v4.31): The AI can run code itself: it emits a fenced block with info string \"python run\" or \"js run\", the app executes it in the browser sandbox, shows a run card, and returns stdout/stderr to the AI so it continues its answer with the real result. Max 4 executions per user message; each run is fresh; no internet inside the sandbox; input() is not available in AI runs. Toggle: Settings → App tab → Chat Experience → AI Sandbox Auto-Run (default ON). Python can also render short MP4 videos: make_video(frame_fn, fps=30, duration=5) where frame_fn(t) returns a PIL Image or numpy array — encoded in the browser (WebCodecs H.264; WebM fallback on browsers without it, labelled honestly), shown with a download button. Limits: 1280px longest side, 30s, 30fps, no audio.",
             "community": "59. GLOBAL COMMUNITY CHAT: ☰ → Community — opens a full-screen live chat room shared by ALL SnoahAI users worldwide in real time. Powered by Firebase Firestore with onSnapshot for instant message delivery. Messages include sender name, time, and are stored in the 'community_chat' Firestore collection. The modal has two tabs: 💬 Live Chat (the global chat room) and 📬 Contact & Feedback (feedback form, feature poll, plus Telegram/Instagram/GitHub links). Max 500 chars per message, 3-second cooldown to prevent spam. The user's saved name from Settings is shown as their display name.",
             "feedback": "26. CONTACT + FEEDBACK: ☰ → Contact Us includes direct feedback submission, developer links, one active community poll card (visible to all users), and poll request submission for admin approval.\n27. UPDATES PANEL: ☰ → Updates — view the latest features, changes, and announcements about SnoahAI.",
             "files": "4. FILE ATTACHMENTS (📎 Attach button): Upload documents — PDFs, text files (.txt), CSVs, JSON, Markdown (.md), XML, .doc/.docx. Document content is extracted and sent as context to the AI. Combine with images in the same message.\n106. AI GENERATED DOWNLOAD FILES: The AI can output [FILE: ...] or [FILE_B64: ...] blocks and SnoahAI renders downloadable file cards with correct file extensions.",
@@ -16686,6 +17928,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     ? 'FILE OUTPUT CONTROL: To generate downloadable files, include either [FILE: filename.ext]...content...[/FILE] for text files, or [FILE_B64: filename.ext]...base64...[/FILE_B64] for binary files like PDFs. These file blocks are converted into download cards in chat and removed from visible answer text.'
                     : 'FILE OUTPUT CONTROL: Downloadable file blocks are disabled right now. Do NOT use [FILE] or [FILE_B64] tags. Return normal text/code only.';
                 systemInstruction += '\n\nACTIVE FEATURE STATE: ' + _featureState + '. When the user asks which features are on or off, what mode is active, or what parameters are set, answer accurately from this state.\n\nFEATURE CONTROL: You can toggle app features by including a control tag anywhere in your response: [SNOAH: feature=value] where feature can be: canvas (on/off), thinking (on/off), web_search (on/off). These tags are silently processed and removed from the displayed response. Example: if the user says "turn on canvas mode", include [SNOAH: canvas=on] somewhere in your response along with your text reply.\n\n' + fileOutputInstruction + '\n\nMEMORY CONTROL: If the user asks you to save something to memory or remember something, include [MEMORY: fact1. fact2. fact3] in your response — each fact separated by a period. These will be saved and removed from the displayed text.';
+                if (sandboxAutoRun) systemInstruction += SANDBOX_TOOL_PROMPT;
                 if (platform === 'mistral') {
                     systemInstruction += 'You are running on Mistral AI. ';
                 }
@@ -16762,6 +18005,16 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     if (msg.isError) continue;
                     const mappedRole = msg.role === 'user' ? 'user' : 'model';
                     let contentText = msg.originalText || msg.text || '';
+                    // v4.31: remind the AI what its sandbox runs returned
+                    if (msg.role !== 'user' && Array.isArray(msg.sandboxRuns) && msg.sandboxRuns.length) {
+                        const _sbSummary = msg.sandboxRuns.map(r =>
+                            '[' + r.lang + ' sandbox run: ' + (r.ok ? 'success' : r.stopped ? 'stopped' : 'error') +
+                            (r.stdout ? '; stdout: ' + String(r.stdout).slice(0, 500) : '') +
+                            (r.error ? '; error: ' + String(r.error).slice(0, 300) : '') +
+                            (r.video ? '; rendered ' + r.video.format.toUpperCase() + ' video ' + r.video.width + 'x' + r.video.height + ' ' + r.video.duration + 's' : '') + ']'
+                        ).join('\n');
+                        contentText += '\n\n' + _sbSummary;
+                    }
                     const parts = [];
                     if (contentText) parts.push({ text: contentText });
                     if (msg.images && msg === messages[messages.length - 1]) {
@@ -17051,6 +18304,12 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 let attempts = 0;
                 let _browsesDone = 0; // separate counter for agentic browse retries (must not share with key-rotation counter)
                 let _knowledgeLookups = 0; // v4.6 (option 4): max 2 [KNOWLEDGE: topic] lookups per response
+                // v4.31: AI sandbox tool state for this user message
+                let _sandboxExecs = 0;
+                const _sandboxRuns = [];
+                const _sandboxSeenHashes = new Set();
+                let _sandboxPrefixRaw = '';
+                const _sandboxTempBlocks = [];
                 let _searchesDone = 0; // v4.6: max 2 AI-decided [SEARCH: query] searches per response
                 const _agenticProcessLogs = [];
                 const _searchAttempts = []; // v4.7: per-search {query, status, error, sources} for the Searches block
@@ -17707,6 +18966,57 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                                 }
                             }
                         }
+                        // ── v4.31: AI SANDBOX TOOL — ```python run / ```js run blocks ──
+                        // The AI asked to run code: execute it in the sandbox, show
+                        // run cards, feed the real output back, and re-run the AI so
+                        // it continues its answer. Max 4 executions per user message.
+                        if (sandboxAutoRun && _sandboxExecs < SANDBOX_MAX_TOOL_RUNS) {
+                            const _sbBlocks = extractSandboxRunBlocks(fullRaw);
+                            if (_sbBlocks.length) {
+                                // Keep the AI's text so far; it merges back at finalise.
+                                _sandboxPrefixRaw += (_sandboxPrefixRaw ? '\n\n' : '') + fullRaw;
+                                const _prefixMain = extractAllThinkBlocks(_normalizeThinkTags(fullRaw)).main.trim();
+                                if (_prefixMain) {
+                                    const _preBlock = document.createElement('div');
+                                    _preBlock.className = 'flex w-full justify-start';
+                                    _preBlock.innerHTML = '<div class="flex flex-col w-full max-w-[95%]"><div class="md-content text-[#2C2B29] leading-relaxed">' + formatMarkdown(_prefixMain) + '</div></div>';
+                                    messagesWrapper.appendChild(_preBlock);
+                                    _sandboxTempBlocks.push(_preBlock);
+                                }
+                                if (liveAppended) { liveWrapper.remove(); liveAppended = false; }
+                                pipelineStep('sandbox', 'Running code in sandbox…');
+                                if (loadingText) loadingText.innerText = '🧪 Running code in sandbox…';
+                                scrollToBottom();
+                                const _sbResult = await executeSandboxToolBlocks(_sbBlocks, {
+                                    budget: SANDBOX_MAX_TOOL_RUNS - _sandboxExecs,
+                                    seenHashes: _sandboxSeenHashes,
+                                    prefixText: _prefixMain,
+                                    appendCard: (el) => {
+                                        const _cardWrap = document.createElement('div');
+                                        _cardWrap.className = 'flex w-full justify-start';
+                                        _cardWrap.innerHTML = '<div class="flex flex-col w-full max-w-[95%]"></div>';
+                                        _cardWrap.firstElementChild.appendChild(el);
+                                        messagesWrapper.appendChild(_cardWrap);
+                                        _sandboxTempBlocks.push(_cardWrap);
+                                    },
+                                    registerCancel: (fn) => { window._sandboxToolCancel = fn; }
+                                });
+                                window._sandboxToolCancel = null;
+                                _sandboxExecs += _sbResult.executed;
+                                _sbResult.records.forEach(r => _sandboxRuns.push(r));
+                                completePipelineStep('sandbox', _sbResult.cancelled ? 'failed' : 'done',
+                                    _sbResult.cancelled ? 'stopped' : _sbResult.executed + ' run' + (_sbResult.executed === 1 ? '' : 's'));
+                                if (_sbResult.cancelled) {
+                                    fullRaw = '';
+                                    break; // user stopped the sandbox — finalise with prefix only
+                                }
+                                systemInstruction += _sbResult.observation;
+                                fullRaw = '';
+                                displayedLen = 0;
+                                continue; // re-run AI with sandbox results injected
+                            }
+                        }
+
                         break; // success
                     } catch(fetchErr) {
                         if (fetchErr.name === 'AbortError') throw fetchErr;
@@ -17741,6 +19051,17 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     }
                     return;
                 }
+
+                // v4.31: merge pre-tool AI text back into the final message;
+                // temporary prefix/card blocks leave the thread (cards move
+                // into the message below, prefix text is part of fullRaw now).
+                if (_sandboxPrefixRaw) {
+                    fullRaw = _sandboxPrefixRaw + (fullRaw.trim() ? '\n\n' + fullRaw : '');
+                    displayedLen = fullRaw.length;
+                    _sandboxTempBlocks.forEach(b => { try { b.remove(); } catch(e) {} });
+                    _sandboxTempBlocks.length = 0;
+                }
+                window._sandboxToolCancel = null;
 
                 // ── FINALISE ──
                 // Record token usage from stream
@@ -17992,6 +19313,13 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     innerCol.appendChild(agentDiv);
                 }
 
+                // v4.31: sandbox run cards live inside the assistant message
+                if (_sandboxRuns.length > 0 && innerCol) {
+                    _sandboxRuns.forEach(r => {
+                        if (r._el) { r._el.classList.remove('my-3'); r._el.classList.add('mb-3'); innerCol.appendChild(r._el); }
+                    });
+                }
+
                 // Add action buttons
                 const tempActionsDiv = document.createElement('div');
                 tempActionsDiv.innerHTML = buildActionsDivHTML('', false, messages.length, { platform: platform, model: _activeModelNow });
@@ -18015,7 +19343,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 // Play response completion sound if enabled
                 playResponseChime();
 
-                const aiMsg = { id: generateMessageId(), role: 'model', text: mainTextClean, originalText: fullRaw, thinking: thinkingText, thinkingMode: (thinkingText ? (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') : null), sources: uniqueSources, queries, searches: _searchAttempts, agenticLogs: _agenticProcessLogs, aiPlatform: platform, aiModel: _activeModelNow, generatedImages: _responseGenImages };
+                const aiMsg = { id: generateMessageId(), role: 'model', text: mainTextClean, originalText: fullRaw, thinking: thinkingText, thinkingMode: (thinkingText ? (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') : null), sources: uniqueSources, queries, searches: _searchAttempts, agenticLogs: _agenticProcessLogs, sandboxRuns: _sandboxRuns.map(r => { const c = Object.assign({}, r); delete c._el; return c; }), aiPlatform: platform, aiModel: _activeModelNow, generatedImages: _responseGenImages };
                 messages.push(aiMsg);
                 _aiMsgPushed = true;
                 saveCurrentChat();
@@ -18382,6 +19710,11 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     '</summary>' +
                     '<div class="px-3 py-2.5 space-y-2">' + _logRows + '</div>' +
                 '</details>';
+            }
+
+            // v4.31: sandbox run cards from history (output/images/video meta)
+            if (msg.sandboxRuns && msg.sandboxRuns.length > 0) {
+                htmlContent += sandboxRunsHTML(msg.sandboxRuns);
             }
 
             htmlContent += '<div id="text-content-' + uniqueId + '" class="md-content prose-custom text-[#2C2B29] leading-relaxed"></div>' +
@@ -19433,7 +20766,9 @@ let currentObStep = 1;
         // 15: Divider
         // 16: Chat Branching Toggle
         // 17: Divider
-        // 18: Chat History Limit
+        // 18: AI Sandbox Auto-Run (v4.31)
+        // 19: Divider
+        // 20: Chat History Limit
         // 19: Divider
         // 20: Full Backup & Restore
         // 21: Divider
@@ -19442,7 +20777,7 @@ let currentObStep = 1;
         // 24: Delete All Chats
         createSettingsSubPages('stab-app-content', [
             { title: 'Appearance', desc: 'Font size, theme, input bar style, timestamps', icon: 'palette', childCount: 6 },             // Font + Theme + Input Bar Style + divider + Timestamps + divider
-            { title: 'Chat Experience', desc: 'Sound, files, input, vision, branching', icon: 'message-circle', childCount: 12 }, // Sound + divider + AI File + divider + Send + divider + Focus + divider + OCR + divider + Branching + divider
+            { title: 'Chat Experience', desc: 'Sound, files, input, vision, branching, sandbox', icon: 'message-circle', childCount: 14 }, // Sound + divider + AI File + divider + Send + divider + Focus + divider + OCR + divider + Branching + divider + Sandbox + divider
             { title: 'Data Management', desc: 'History, backup, restore, storage', icon: 'shield', childCount: 5 },    // History Limit + divider + Backup + divider + Storage
             { title: 'Danger Zone', desc: 'Delete chats or reset all data', icon: 'trash-2', childCount: 2 }                          // Delete All Chats + Delete Everything
         ]);
