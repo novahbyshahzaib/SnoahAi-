@@ -2670,26 +2670,26 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-4 flex-1 overflow-y-auto">
+            <div class="p-4 flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
                 <div class="flex gap-2 mb-6">
-                    <button onclick="startNewChat()" title="New Chat" class="flex-1 flex items-center justify-center p-2.5 bg-[#EFECE6] hover:bg-[#EAE8E0] border border-[#E5E3DB] rounded-xl text-[#2C2B29] transition-colors shadow-sm">
+                    <button onclick="startNewChat()" title="New Chat" class="flex-1 min-w-0 flex items-center justify-center p-2.5 bg-[#EFECE6] hover:bg-[#EAE8E0] border border-[#E5E3DB] rounded-xl text-[#2C2B29] transition-colors shadow-sm">
                         <i data-lucide="plus" class="w-4 h-4 text-[#D25D38]"></i>
                     </button>
-                    <button onclick="openSearchModal()" title="Search Chats" class="flex-1 flex items-center justify-center p-2.5 bg-[#EFECE6] hover:bg-[#EAE8E0] border border-[#E5E3DB] rounded-xl text-[#2C2B29] transition-colors shadow-sm">
+                    <button onclick="openSearchModal()" title="Search Chats" class="flex-1 min-w-0 flex items-center justify-center p-2.5 bg-[#EFECE6] hover:bg-[#EAE8E0] border border-[#E5E3DB] rounded-xl text-[#2C2B29] transition-colors shadow-sm">
                         <i data-lucide="search" class="w-4 h-4 text-[#8C897D]"></i>
                     </button>
                 </div>
                 <div class="space-y-2 mb-6">
                     <div class="flex items-center justify-between px-2 mb-1">
                         <p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest">Chat History</p>
-                        <button onclick="openTagFilter()" class="flex items-center gap-1 text-[11px] text-[#8C897D] hover:text-[#D25D38] transition-colors">
+                        <button onclick="openTagFilter()" class="flex items-center gap-1 shrink-0 min-w-0 text-[11px] text-[#8C897D] hover:text-[#D25D38] transition-colors">
                             <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                            <span id="active-filter-label">All</span>
+                            <span id="active-filter-label" class="truncate max-w-[100px]">All</span>
                         </button>
                     </div>
-                    <button onclick="createChatFolder()" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-medium text-[#8C897D] hover:text-[#D25D38] hover:bg-[#F2F0E9] transition-colors">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-                        New folder
+                    <button onclick="createChatFolder()" class="w-full min-w-0 flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-medium text-[#8C897D] hover:text-[#D25D38] hover:bg-[#F2F0E9] transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                        <span class="truncate min-w-0">New folder</span>
                     </button>
                     <div id="chat-history-list" class="space-y-1">
                         <!-- Populated by JS -->
@@ -2699,56 +2699,56 @@
                 <div class="space-y-1">
                     <p class="text-[11px] text-[#A3A095] uppercase font-bold tracking-widest px-2 mb-2">Menu</p>
                     <button onclick="openSettings()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
-                        <i data-lucide="settings" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
-                        <div>
-                            <span class="text-[14px] text-[#5B5951] block">Settings</span>
-                            <span class="text-[11px] text-[#A3A095]" id="sidebar-model-label">Model & API • Custom Instructions</span>
+                        <i data-lucide="settings" class="w-4 h-4 shrink-0 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[14px] text-[#5B5951] block truncate">Settings</span>
+                            <span class="text-[11px] text-[#A3A095] block truncate" id="sidebar-model-label">Model & API • Custom Instructions</span>
                         </div>
                     </button>
                     <button onclick="openPreferencesModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
-                        <i data-lucide="sliders" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
-                        <div>
-                            <span class="text-[14px] text-[#5B5951] block">Preferences</span>
-                            <span class="text-[11px] text-[#A3A095]">Chat Tools • Saved Items • App</span>
+                        <i data-lucide="sliders" class="w-4 h-4 shrink-0 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[14px] text-[#5B5951] block truncate">Preferences</span>
+                            <span class="text-[11px] text-[#A3A095] block truncate">Chat Tools • Saved Items • App</span>
                         </div>
                     </button>
                     <button onclick="openContactModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
-                        <i data-lucide="globe" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
-                        <span class="text-[14px] text-[#5B5951]">Community</span>
+                        <i data-lucide="globe" class="w-4 h-4 shrink-0 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <span class="text-[14px] text-[#5B5951] min-w-0 truncate">Community</span>
                     </button>
                     <button onclick="openUpdatesModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
-                        <i data-lucide="bell" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
-                        <span class="text-[14px] text-[#5B5951]">Updates</span>
+                        <i data-lucide="bell" class="w-4 h-4 shrink-0 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <span class="text-[14px] text-[#5B5951] min-w-0 truncate">Updates</span>
                     </button>
                     <button onclick="refreshApp()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
-                        <i data-lucide="refresh-cw" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
-                        <div>
-                            <span class="text-[14px] text-[#5B5951] block">Refresh App</span>
-                            <span class="text-[11px] text-[#A3A095]">Get the latest version • Keys stay saved</span>
+                        <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[14px] text-[#5B5951] block truncate">Refresh App</span>
+                            <span class="text-[11px] text-[#A3A095] block truncate">Get the latest version • Keys stay saved</span>
                         </div>
                     </button>
                     <button id="sidebar-free-credits-btn" onclick="openFreeCreditsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
-                        <i data-lucide="gift" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
-                        <div>
-                            <span class="text-[14px] text-[#5B5951] block">Selective Free Credits</span>
-                            <span class="text-[11px] text-[#A3A095]">Free models • No key needed</span>
+                        <i data-lucide="gift" class="w-4 h-4 shrink-0 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[14px] text-[#5B5951] block truncate">Selective Free Credits</span>
+                            <span class="text-[11px] text-[#A3A095] block truncate">Free models • No key needed</span>
                         </div>
                     </button>
                     <button id="sidebar-ai-detection-btn" onclick="openAiDetectionModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[#F2F0E9] text-left transition-colors group">
-                        <i data-lucide="shield" class="w-4 h-4 text-[#8C897D] group-hover:text-[#D25D38]"></i>
-                        <div>
-                            <span class="text-[14px] text-[#5B5951] block">AI Detection</span>
-                            <span class="text-[11px] text-[#A3A095]">Check if an image is AI-made</span>
+                        <i data-lucide="shield" class="w-4 h-4 shrink-0 text-[#8C897D] group-hover:text-[#D25D38]"></i>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-[14px] text-[#5B5951] block truncate">AI Detection</span>
+                            <span class="text-[11px] text-[#A3A095] block truncate">Check if an image is AI-made</span>
                         </div>
                     </button>
                 </div>
             </div>
             <div class="p-5 border-t border-[#EAE8E0] bg-[#F2F0E9]">
                 <div class="flex items-center gap-3">
-                    <div id="sidebar-user-initials" class="w-8 h-8 rounded-full bg-[#D25D38] text-white flex items-center justify-center font-bold text-sm shadow-sm">U</div>
-                    <div>
-                        <p id="sidebar-user-name" class="text-[13px] font-semibold text-[#2C2B29]">SnoahAI User</p>
-                        <p class="text-[11px] text-[#737166]">SnoahAI User</p>
+                    <div id="sidebar-user-initials" class="w-8 h-8 shrink-0 rounded-full bg-[#D25D38] text-white flex items-center justify-center font-bold text-sm shadow-sm">U</div>
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebar-user-name" class="text-[13px] font-semibold text-[#2C2B29] truncate">SnoahAI User</p>
+                        <p class="text-[11px] text-[#737166] truncate">SnoahAI User</p>
                     </div>
                 </div>
             </div>
@@ -3078,7 +3078,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
-            <div id="search-results" class="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+            <div id="search-results" class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden px-4 py-3 space-y-3">
                 <p class="text-[13px] text-[#A3A095] text-center mt-8">Type to search across all chats</p>
             </div>
         </div>
@@ -3909,7 +3909,11 @@
                      </div>
 
                      <div>
-                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.33</h3>
+                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.34</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Chat History Layout Fixed 🗂️</strong> — Long chat titles, folder names and model names in the sidebar menu now shorten neatly with … instead of stretching or shifting the whole menu sideways.</li>
+                         </ul>
+                        <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.33 — Previous Release</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Store Files in Chat 💾</strong> — The old "Keep generated images" option now covers everything: generated and sent images, videos and files stay saved on this device, so they are still in the chat when you leave and come back. Python-rendered videos now play straight from history — no need to re-run. Find it in Settings → Image Generation.</li>
                              <li><strong>No More Route Buttons</strong> — The Python-vs-generation choice buttons are gone. The AI simply does what you asked, and if it is genuinely unsure which way you want, it asks you in the chat like a normal question.</li>
@@ -4670,7 +4674,7 @@
         // Single source of truth for the release version. The About dialog,
         // the Updates panel badge/heading and both Settings version labels
         // are set from it at startup, so they can never drift apart again.
-        const APP_VERSION = '4.33';
+        const APP_VERSION = '4.34';
         window.__SNOAH_APP_VERSION = APP_VERSION; // v4.30: bridge for the module script's update prompt
         function syncAppVersionLabels() {
             const about = document.getElementById('about-version-label');
@@ -8291,18 +8295,18 @@
                 const activeBranch = chat.branches[chat.activeBranch] || chat.branches[MAIN_BRANCH_ID];
                 const msgCount = (activeBranch?.messages || []).length;
                 const branchCount = Object.keys(chat.branches || {}).length;
-                return `<div class="flex items-center gap-1 group/item">
-                    <button onclick="loadChat('${chat.id}')" class="flex-1 flex items-start gap-2.5 px-3 py-2 rounded-lg text-left transition-colors ${isActive ? 'bg-[#FDF4F2] border border-[#F8E3DE]' : 'hover:bg-[#F2F0E9]'}">
+                return `<div class="flex items-center gap-1 min-w-0 group/item">
+                    <button onclick="loadChat('${chat.id}')" class="flex-1 min-w-0 flex items-start gap-2.5 px-3 py-2 rounded-lg text-left transition-colors ${isActive ? 'bg-[#FDF4F2] border border-[#F8E3DE]' : 'hover:bg-[#F2F0E9]'}">
                         ${chat.pinned ? '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="#D25D38" stroke="#D25D38" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-1"><path d="M12 2L9 9H2l5.5 4-2 7L12 16l6.5 4-2-7L22 9h-7z"/></svg>' : '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5 ' + (isActive ? 'text-[#D25D38]' : 'text-[#8C897D]') + '"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'}
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5">
-                                <p class="text-[13px] ${isActive ? 'text-[#D25D38] font-semibold' : 'text-[#5B5951] font-medium'} truncate">${escapeHTML(chat.title || 'Conversation')}</p>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <p class="text-[13px] ${isActive ? 'text-[#D25D38] font-semibold' : 'text-[#5B5951] font-medium'} truncate min-w-0">${escapeHTML(chat.title || 'Conversation')}</p>
                                 ${chat.tag ? (() => { const t = CHAT_TAGS.find(x=>x.id===chat.tag); return t ? '<span style="background:'+t.bg+';color:'+t.color+'" class="tag-pill shrink-0">'+t.label+'</span>' : ''; })() : ''}
                             </div>
-                            <p class="text-[10px] text-[#A3A095] mt-0.5">${dateStr} · ${msgCount} msgs · ${branchCount} branch${branchCount > 1 ? 'es' : ''}</p>
+                            <p class="text-[10px] text-[#A3A095] mt-0.5 truncate">${dateStr} · ${msgCount} msgs · ${branchCount} branch${branchCount > 1 ? 'es' : ''}</p>
                         </div>
                     </button>
-                    <div class="flex opacity-0 group-hover/item:opacity-100 transition-all">
+                    <div class="flex shrink-0 opacity-0 group-hover/item:opacity-100 transition-all">
                         <button onclick="toggleChatPin('${chat.id}')" class="p-1.5 rounded-lg text-[#C5C3BB] hover:text-[#D25D38] hover:bg-[#FDF4F2] transition-all shrink-0" title="${chat.pinned ? 'Unpin' : 'Pin'}">
                             <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="${chat.pinned ? '#D25D38' : 'none'}" stroke="${chat.pinned ? '#D25D38' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
                         </button>
@@ -8318,11 +8322,11 @@
             const foldersHtml = chatFolders.map(function (folder) {
                 const fchats = filtered.filter(function (c) { return c.folderId === folder.id; });
                 const collapsed = !!collapsedFolders[folder.id];
-                const head = '<div class="flex items-center gap-0.5 group/folder px-1 pt-1">' +
-                    '<button onclick="toggleFolderCollapse(\'' + folder.id + '\')" class="flex-1 flex items-center gap-2 px-2 py-1.5 rounded-lg text-left hover:bg-[#F2F0E9] transition-colors">' +
+                const head = '<div class="flex items-center gap-0.5 min-w-0 group/folder px-1 pt-1">' +
+                    '<button onclick="toggleFolderCollapse(\'' + folder.id + '\')" class="flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 rounded-lg text-left hover:bg-[#F2F0E9] transition-colors">' +
                     '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(' + (collapsed ? 0 : 90) + 'deg);transition:transform .2s" class="shrink-0 text-[#8C897D]"><path d="m9 18 6-6-6-6"/></svg>' +
                     '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D25D38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>' +
-                    '<span class="text-[12px] font-semibold text-[#5B5951] truncate">' + escapeHTML(folder.name) + '</span>' +
+                    '<span class="text-[12px] font-semibold text-[#5B5951] truncate min-w-0">' + escapeHTML(folder.name) + '</span>' +
                     '<span class="text-[10px] text-[#A3A095] shrink-0">' + fchats.length + '</span></button>' +
                     '<button onclick="renameChatFolder(\'' + folder.id + '\')" class="p-1.5 rounded-lg text-[#C5C3BB] hover:text-[#D25D38] hover:bg-[#FDF4F2] transition-all shrink-0 opacity-0 group-hover/folder:opacity-100" title="Rename folder"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>' +
                     '<button onclick="deleteChatFolder(\'' + folder.id + '\')" class="p-1.5 rounded-lg text-[#C5C3BB] hover:text-[#D25D38] hover:bg-[#FDF4F2] transition-all shrink-0 opacity-0 group-hover/folder:opacity-100" title="Delete folder"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div>';
@@ -12498,7 +12502,7 @@ self.onmessage = async (event) => {
                 const after = escapeHTML(r.excerpt.substring(r.pos + query.length));
                 return '<button onclick="loadChat(\'' + r.chat.id + '\');setTimeout(function(){switchBranch(\'' + r.chat.id + '\',\'' + r.branchId + '\');},40);closeSearchModal();" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors border border-transparent hover:border-[#E5E3DB]">' +
                     '<p class="text-[12px] font-semibold text-[#5B5951] mb-0.5 truncate">' + escapeHTML(r.chat.title) + ' <span class="text-[#A3A095]">· ' + escapeHTML((r.chat.branches && r.chat.branches[r.branchId] ? r.chat.branches[r.branchId].name : 'Main')) + '</span></p>' +
-                    '<p class="text-[12px] text-[#737166] leading-relaxed">' + before + '<mark class="bg-[#FFF3CD] text-[#2C2B29] rounded px-0.5">' + match + '</mark>' + after + '</p>' +
+                    '<p class="text-[12px] text-[#737166] leading-relaxed [overflow-wrap:anywhere]">' + before + '<mark class="bg-[#FFF3CD] text-[#2C2B29] rounded px-0.5">' + match + '</mark>' + after + '</p>' +
                     '</button>';
             }).join('');
         }
@@ -12525,8 +12529,8 @@ self.onmessage = async (event) => {
             const allTemplates = [...builtIn, ...custom];
             list.innerHTML = allTemplates.map((t, i) =>
                 '<div class="flex items-center gap-2">' +
-                '<button data-tpl-idx="' + i + '" class="tpl-use-btn flex-1 text-left px-3 py-2.5 bg-white border border-[#E5E3DB] rounded-xl text-[13px] text-[#5B5951] hover:bg-[#F2F0E9] transition-colors">' +
-                '<span class="font-semibold block text-[#2C2B29]">' + escapeHTML(t.name) + '</span>' +
+                '<button data-tpl-idx="' + i + '" class="tpl-use-btn flex-1 min-w-0 text-left px-3 py-2.5 bg-white border border-[#E5E3DB] rounded-xl text-[13px] text-[#5B5951] hover:bg-[#F2F0E9] transition-colors">' +
+                '<span class="font-semibold block truncate text-[#2C2B29]">' + escapeHTML(t.name) + '</span>' +
                 '<span class="text-[11px] text-[#A3A095] truncate block">' + escapeHTML(t.text.substring(0, 60)) + '</span>' +
                 '</button>' +
                 (i >= builtIn.length ? '<button onclick="deleteTemplate(' + (i - builtIn.length) + ')" class="p-2 text-[#A3A095] hover:text-[#D25D38] transition-colors"><svg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'14\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'3 6 5 6 21 6\'/><path d=\'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2\'/></svg></button>' : '') +
