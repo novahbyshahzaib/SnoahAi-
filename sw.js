@@ -1,6 +1,6 @@
-// SnoahAI service worker (v4.28) — app-shell cache so SnoahAI installs
+// SnoahAI service worker (v4.30) — app-shell cache so SnoahAI installs
 // as a real standalone app and opens offline. API calls are never cached.
-const CACHE = 'snoahai-v4.29';
+const CACHE = 'snoahai-v4.30';
 const SHELL = [
   '/',
  '/index.html',

@@ -56,6 +56,15 @@
 //   every detection via /check-user-credits, and surfaced clearly when it
 //   runs out) and the per-key rate limit.
 //
+// v4.30 admin controls: the admin panel writes kill switches and limits to
+// the Firestore doc admin_stats/settings, which is publicly readable, so
+// this function reads it over REST with no auth and no secrets. The read
+// is cached in memory for 60s, times out after 2.5s, and FAILS OPEN: any
+// error, timeout or missing doc means defaults (detection on, 2/week), so
+// a Firestore hiccup can never break AI detection. Settings contents are
+// never logged. (The admin blocklist applies to free credits only, not
+// to detection.)
+//
 // Other detectors (video, audio, text, PDF-as-document): TruthScan has
 // separate hosts for them (detect-video / detect-audio / detect-text) with
 // different billing, and the free plan's 25 results cover images + PDF pages
@@ -77,7 +86,8 @@
 
 const TS_IMAGE_BASE = 'https://detect-image.truthscan.com';
 
-// v4.23: weekly limit — 2 AI detections per week per device.
+// v4.23: weekly limit — 2 AI detections per week per device
+// (default; admin can override, v4.30).
 const WEEKLY_LIMIT = 2;
 const IP_WEEKLY_LIMIT = 20; // per IP — higher, because several legit devices can share one IP.
 const PER_MINUTE_LIMIT = 3; // per device
@@ -147,6 +157,112 @@ function validDeviceId(v) {
   return typeof v === 'string' && v.length >= 8 && v.length <= 128 && /^[A-Za-z0-9_-]+$/.test(v);
 }
 
+// v4.30: admin settings from the publicly readable Firestore doc
+// admin_stats/settings, read over REST (no auth, no secrets). Cached in
+// memory for 60s; FAILS OPEN to defaults on any error/404/timeout so the
+// app never breaks because of the settings read. Contents never logged.
+// (Duplicated from api/free-credits.js — serverless files are standalone.
+// The blocklist is parsed for schema consistency but does not apply here.)
+const ADMIN_SETTINGS_URL = 'https://firestore.googleapis.com/v1/projects/novah-pub/databases/(default)/documents/admin_stats/settings';
+const ADMIN_SETTINGS_TTL_MS = 60000;
+const ADMIN_SETTINGS_TIMEOUT_MS = 2500;
+let adminSettingsCache = null;
+let adminSettingsCacheAt = 0;
+let adminSettingsInFlight = null;
+
+function defaultAdminSettings() {
+  return { killSwitches: {}, limits: {}, blocklist: [] };
+}
+
+function fsMapFields(v) {
+  return v && v.mapValue && v.mapValue.fields && typeof v.mapValue.fields === 'object'
+    ? v.mapValue.fields
+    : {};
+}
+
+function fsBool(v) {
+  return Boolean(v && v.booleanValue === true);
+}
+
+function fsNumber(v) {
+  if (!v || typeof v !== 'object') return undefined;
+  const raw = v.integerValue !== undefined ? v.integerValue : v.doubleValue;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function parseAdminSettings(data) {
+  const fields = data && typeof data === 'object' && data.fields && typeof data.fields === 'object'
+    ? data.fields
+    : {};
+  const ks = fsMapFields(fields.killSwitches);
+  const lim = fsMapFields(fields.limits);
+  const rawBlock = fields.blocklist && fields.blocklist.arrayValue && Array.isArray(fields.blocklist.arrayValue.values)
+    ? fields.blocklist.arrayValue.values
+    : [];
+  return {
+    killSwitches: {
+      freeCredits: fsBool(ks.freeCredits),
+      aiDetection: fsBool(ks.aiDetection),
+      video: fsBool(ks.video),
+      voice: fsBool(ks.voice),
+    },
+    limits: {
+      freePerDay: fsNumber(lim.freePerDay),
+      detectionsPerWeek: fsNumber(lim.detectionsPerWeek),
+    },
+    blocklist: rawBlock
+      .map((v) => (v && typeof v.stringValue === 'string' ? v.stringValue : null))
+      .filter(Boolean)
+      .slice(0, 1000),
+  };
+}
+
+async function fetchAdminSettings() {
+  if (adminSettingsCache && Date.now() - adminSettingsCacheAt < ADMIN_SETTINGS_TTL_MS) {
+    return adminSettingsCache;
+  }
+  if (adminSettingsInFlight) return adminSettingsInFlight;
+  adminSettingsInFlight = (async () => {
+    let settings = defaultAdminSettings();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ADMIN_SETTINGS_TIMEOUT_MS);
+    try {
+      const r = await fetch(ADMIN_SETTINGS_URL, {
+        method: 'GET',
+        headers: { accept: 'application/json' },
+        signal: controller.signal,
+      });
+      if (r.ok) {
+        settings = parseAdminSettings(await r.json().catch(() => ({})));
+      } else if (r.status !== 404) {
+        // 404 just means the admin has not saved settings yet: defaults.
+        console.warn('Admin settings unavailable; using defaults.');
+      }
+    } catch (e) {
+      console.warn('Admin settings unavailable; using defaults.');
+    } finally {
+      clearTimeout(timer);
+    }
+    adminSettingsCache = settings;
+    adminSettingsCacheAt = Date.now();
+    return settings;
+  })();
+  try {
+    return await adminSettingsInFlight;
+  } finally {
+    adminSettingsInFlight = null;
+  }
+}
+
+// v4.30: the admin-set weekly limit, clamped to a sane range; anything
+// missing or non-numeric falls back to the default 2.
+function effectiveWeeklyLimit(settings) {
+  const n = settings && settings.limits ? Number(settings.limits.detectionsPerWeek) : NaN;
+  if (!Number.isFinite(n)) return WEEKLY_LIMIT;
+  return Math.min(50, Math.max(1, Math.floor(n)));
+}
+
 function pruneMap(map, maxSize) {
   if (map.size <= maxSize) return;
   let n = 0;
@@ -168,7 +284,7 @@ function weekRec(map, key, week) {
 
 // Quota is enforced per DEVICE first (the fingerprint follows the device
 // across browsers/profiles), then per IP as a second layer.
-function checkLimit(deviceId, ip) {
+function checkLimit(deviceId, ip, weeklyLimit, ipWeeklyLimit) {
   const now = Date.now();
   const week = weekKey();
   if (deviceId) {
@@ -176,13 +292,13 @@ function checkLimit(deviceId, ip) {
     rec.stamps = rec.stamps.filter((t) => now - t < 60000);
     if (rec.stamps.filter((t) => now - t < BURST_WINDOW_MS).length >= BURST_LIMIT) return 'burst';
     if (rec.stamps.length >= PER_MINUTE_LIMIT) return 'minute';
-    if (rec.count >= WEEKLY_LIMIT) return 'weekly';
+    if (rec.count >= weeklyLimit) return 'weekly';
   }
   const irec = weekRec(usageByIp, ip, week);
   irec.stamps = irec.stamps.filter((t) => now - t < 60000);
   if (irec.stamps.filter((t) => now - t < BURST_WINDOW_MS).length >= BURST_LIMIT * 3) return 'burst';
   if (irec.stamps.length >= IP_PER_MINUTE_LIMIT) return 'minute';
-  if (irec.count >= IP_WEEKLY_LIMIT) return 'weekly';
+  if (irec.count >= ipWeeklyLimit) return 'weekly';
   return null;
 }
 
@@ -218,16 +334,16 @@ function countUse(deviceId, ip) {
 // Remaining checks for the client counter. The device remaining is
 // authoritative when a device id is present; the IP remaining is used only
 // when there is no device id.
-function remainingFor(deviceId, ip) {
+function remainingFor(deviceId, ip, weeklyLimit, ipWeeklyLimit) {
   const week = weekKey();
   if (deviceId) {
     const rec = usageByDevice.get(deviceId);
-    if (rec && rec.week === week) return Math.max(0, WEEKLY_LIMIT - rec.count);
-    return WEEKLY_LIMIT;
+    if (rec && rec.week === week) return Math.max(0, weeklyLimit - rec.count);
+    return weeklyLimit;
   }
   const irec = usageByIp.get(ip);
-  if (irec && irec.week === week) return Math.max(0, IP_WEEKLY_LIMIT - irec.count);
-  return IP_WEEKLY_LIMIT;
+  if (irec && irec.week === week) return Math.max(0, ipWeeklyLimit - irec.count);
+  return ipWeeklyLimit;
 }
 
 function sleep(ms) {
@@ -435,15 +551,25 @@ export default async function handler(req, res) {
   const ip = clientIp(req);
   const apiKey = process.env.TRUTHSCAN_API_KEY || '';
 
+  // v4.30: admin kill switch + weekly limit. Settings fail open to
+  // defaults (see fetchAdminSettings).
+  const settings = (req.method === 'GET' || req.method === 'POST')
+    ? await fetchAdminSettings()
+    : defaultAdminSettings();
+  const weeklyLimit = effectiveWeeklyLimit(settings);
+  const ipWeeklyLimit = Math.max(IP_WEEKLY_LIMIT, weeklyLimit * 10);
+  const detectionDisabled = Boolean(settings.killSwitches.aiDetection);
+
   // GET: remaining checks + whether detection is configured. Costs nothing.
   if (req.method === 'GET') {
     const deviceId = validDeviceId(req.query.device_id) ? req.query.device_id : null;
-    const remaining = remainingFor(deviceId, ip);
+    const remaining = remainingFor(deviceId, ip, weeklyLimit, ipWeeklyLimit);
     res.setHeader('x-detect-remaining', String(remaining));
     return res.status(200).json({
       configured: Boolean(apiKey),
       remaining,
-      weekly_limit: WEEKLY_LIMIT,
+      weekly_limit: weeklyLimit,
+      disabled: detectionDisabled,
     });
   }
 
@@ -488,6 +614,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Unknown action. Use action "start" or "status".' });
   }
 
+  // v4.30: admin kill switch — refuse NEW detections while switched off.
+  // Status polls for already-started jobs above still complete, so a user
+  // who already spent a check is never stranded mid-result.
+  if (detectionDisabled) {
+    return res.status(503).json({ error: 'AI detection is temporarily unavailable. Please try again later.' });
+  }
+
   // Server-side key only. Never from the request, never logged, never returned.
   if (!apiKey) {
     return res.status(503).json({ error: 'AI Detection is being set up. Please check back soon.' });
@@ -525,14 +658,14 @@ export default async function handler(req, res) {
   }
 
   const deviceId = validDeviceId(body.device_id) ? body.device_id : null;
-  res.setHeader('x-detect-remaining', String(remainingFor(deviceId, ip)));
+  res.setHeader('x-detect-remaining', String(remainingFor(deviceId, ip, weeklyLimit, ipWeeklyLimit)));
   const rotation = checkRotationAbuse(deviceId, ip);
   if (rotation === 'rotation') {
     return res.status(429).json({ error: 'Too many devices detected from this network. Please try again next week.' });
   }
-  const limitHit = checkLimit(deviceId, ip);
+  const limitHit = checkLimit(deviceId, ip, weeklyLimit, ipWeeklyLimit);
   if (limitHit === 'weekly') {
-    return res.status(429).json({ error: 'You have used your 2 AI checks for this week. Please come back next week.' });
+    return res.status(429).json({ error: `You have used your ${weeklyLimit} AI check${weeklyLimit === 1 ? '' : 's'} for this week. Please come back next week.` });
   }
   if (limitHit === 'minute') {
     return res.status(429).json({ error: 'Too many checks — please wait a moment and try again.' });
@@ -563,7 +696,7 @@ export default async function handler(req, res) {
   // /detect accepted the job — TruthScan consumes a credit here, so this is
   // when the weekly check is counted.
   countUse(deviceId, ip);
-  const remaining = remainingFor(deviceId, ip);
+  const remaining = remainingFor(deviceId, ip, weeklyLimit, ipWeeklyLimit);
   res.setHeader('x-detect-remaining', String(remaining));
   return res.status(200).json({ status: 'pending', id: started.id, remaining });
 }
