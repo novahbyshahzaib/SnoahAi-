@@ -98,6 +98,9 @@
             'monitor': '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
             'clapperboard': '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
             'image-plus': '<path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/>',
+            'camera': '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+            'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+            'sliders-horizontal': '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
         },
         createIcons() {
             document.querySelectorAll('i[data-lucide]').forEach(el => {
@@ -583,6 +586,39 @@
         .dark #voicenote-btn.voicenote-recording { background: #3A2A24 !important; }
         /* Studio: roomier input. */
         #composer-studio #chat-input { min-height: 40px !important; }
+        /* ── v4.35: Sheet style — bottom sheet with big tiles + list rows ──
+           Layout copied from the reference video (big circular tiles
+           scrolling horizontally on top, vertical feature rows below);
+           colours are SnoahAI's own warm palette, theme-aware. */
+        #composer-sheet-panel { transform: translateY(105%); transition: transform .28s cubic-bezier(.32,.72,.24,1); }
+        #composer-sheet-overlay.sheet-open #composer-sheet-panel { transform: translateY(0); }
+        #composer-sheet-overlay .sheet-backdrop { opacity: 0; transition: opacity .25s ease; }
+        #composer-sheet-overlay.sheet-open .sheet-backdrop { opacity: 1; }
+        #sheet-tiles { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        #sheet-tiles::-webkit-scrollbar { display: none; }
+        .sheet-tile-circle { background: #F2F0E9; color: #5B5951; transition: background .15s, color .15s, transform .15s; }
+        .sheet-tile:active .sheet-tile-circle { background: #FDF4F2; color: #D25D38; transform: scale(.94); }
+        .dark .sheet-tile-circle { background: #2A2926; color: #C8C6BF; }
+        .dark .sheet-tile:active .sheet-tile-circle { background: #3A2A24; color: #E08060; }
+        .sheet-row { transition: background .15s; }
+        .sheet-row:hover, .sheet-row:active { background: #F2F0E9; }
+        .dark .sheet-row:hover, .dark .sheet-row:active { background: #2A2926; }
+        .sheet-row-icon { background: #F2F0E9; color: #8C897D; }
+        .dark .sheet-row-icon { background: #2A2926; color: #9B9891; }
+        /* ── v4.35: chat background styles (Original / Gradient / Pattern) ──
+           Third customizable feature. Visual only: a class on
+           #main-content restyles the chat scroll area; bubbles, text and
+           layout are untouched. Warm palette, light + dark variants. */
+        #main-content.bgstyle-gradient #chat-container { background: linear-gradient(180deg, #FBF1E2 0%, #FAF6EE 45%, #F5E9D8 100%); }
+        .dark #main-content.bgstyle-gradient #chat-container { background: linear-gradient(180deg, #28201A 0%, #1C1A17 50%, #221B15 100%) !important; }
+        #main-content.bgstyle-pattern #chat-container { background-color: #FAF9F6; background-image: radial-gradient(#E0D8C6 1.2px, transparent 1.35px); background-size: 22px 22px; }
+        .dark #main-content.bgstyle-pattern #chat-container { background-color: #1A1917 !important; background-image: radial-gradient(#35322B 1.2px, transparent 1.35px) !important; background-size: 22px 22px !important; }
+        /* Composer fade matches the background's bottom tone so the bar
+           does not sit on a mismatched cream strip. */
+        #main-content.bgstyle-gradient #composer-fade { background: linear-gradient(to top, #F5E9D8, rgba(245,233,216,.88), transparent); }
+        .dark #main-content.bgstyle-gradient #composer-fade { background: linear-gradient(to top, #221B15, rgba(34,27,21,.88), transparent) !important; }
+        #main-content.bgstyle-pattern #composer-fade { background: linear-gradient(to top, rgba(250,249,246,.95), rgba(250,249,246,.62), transparent); }
+        .dark #main-content.bgstyle-pattern #composer-fade { background: linear-gradient(to top, rgba(26,25,23,.95), rgba(26,25,23,.62), transparent) !important; }
         /* ── Voice note recording state (v4.25) ── */
         @keyframes vnPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(210,93,56,.35); } 50% { box-shadow: 0 0 0 7px rgba(210,93,56,0); } }
         #voicenote-btn.voicenote-recording { color: #D25D38 !important; background: #FDF4F2 !important; animation: vnPulse 1.2s ease-in-out infinite; }
@@ -2388,7 +2424,7 @@
                         </div>
                     </div>
 
-                    <!-- Input Bar Style (v4.25; v4.26 adds Pro + Studio; v4.27 adds Deck, Panel, Rail) -->
+                    <!-- Input Bar Style (v4.25; v4.26 Pro + Studio; v4.27 Deck, Panel, Rail; v4.35 Sheet) -->
                     <div>
                         <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2">Input Bar Style</label>
                         <div class="flex flex-wrap gap-2">
@@ -2400,8 +2436,9 @@
                             <button onclick="setInputBarStyle('deck')" id="ibs-deck" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Deck</button>
                             <button onclick="setInputBarStyle('panel')" id="ibs-panel" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Panel</button>
                             <button onclick="setInputBarStyle('rail')" id="ibs-rail" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Rail</button>
+                            <button onclick="setInputBarStyle('sheet')" id="ibs-sheet" class="inputbar-opt flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Sheet</button>
                         </div>
-                        <p class="text-[11px] text-[#A3A095] mt-1.5 leading-relaxed">Original is the classic SnoahAI bar. Minimal is a clean, flat bar. Floating is a soft pill with a warm shadow. Pro is a pill bar with a + menu. Studio is a two-row bar with a model picker pill. Deck puts the input on top with the actions below. Panel is a compact bar with an expandable panel. Rail puts the actions in a vertical rail beside the input. All features live in the + menu — tap + to reach Thinking, Length, Web, Canvas, Templates, Camera, Photos, Files, Plugins and Think harder. Every style follows the app theme.</p>
+                        <p class="text-[11px] text-[#A3A095] mt-1.5 leading-relaxed">Original is the classic SnoahAI bar. Minimal is a clean, flat bar. Floating is a soft pill with a warm shadow. Pro is a pill bar with a + menu. Studio is a two-row bar with a model picker pill. Deck puts the input on top with the actions below. Panel is a compact bar with an expandable panel. Rail puts the actions in a vertical rail beside the input. Sheet is a pill bar whose + button opens a bottom sheet — big Camera, Photos, Files and Plugins tiles you can scroll sideways, with the feature list below. All features live in the + menu — tap + to reach Thinking, Length, Web, Canvas, Templates, Camera, Photos, Files, Plugins and Think harder. Every style follows the app theme.</p>
 
                         <!-- Message Style (v4.28) — how chat messages look: Original, Slim, Cards.
                              Kept inside this same section (not a separate child of the App tab)
@@ -2414,6 +2451,18 @@
                             <button onclick="setMessageStyle('cards')" id="mbs-cards" class="flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Cards</button>
                         </div>
                         <p class="text-[11px] text-[#A3A095] mt-1.5 leading-relaxed">Original is the classic chat look. Slim is tighter, with smaller bubbles and less space between messages. Cards puts every message in its own bordered card. Pick whichever you like — only the look changes, everything in the messages works the same.</p>
+
+                        <!-- Chat Background (v4.35) — third customizable feature:
+                             Original, Gradient, Pattern. Kept inside this same
+                             section for the same sub-page grouping reason as
+                             Message Style above. -->
+                        <label class="text-[11px] font-bold text-[#A3A095] uppercase tracking-widest block mb-2 mt-4">Chat Background</label>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="setBgStyle('original')" id="bgs-original" class="flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Original</button>
+                            <button onclick="setBgStyle('gradient')" id="bgs-gradient" class="flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Gradient</button>
+                            <button onclick="setBgStyle('pattern')" id="bgs-pattern" class="flex-1 min-w-[84px] py-2 rounded-xl border text-[13px] font-medium transition-colors border-[#E5E3DB] text-[#5B5951] hover:bg-[#F2F0E9]">Pattern</button>
+                        </div>
+                        <p class="text-[11px] text-[#A3A095] mt-1.5 leading-relaxed">Original is the plain chat background. Gradient adds a soft warm wash behind your chats. Pattern adds a subtle dot pattern. Both follow light and dark mode, and messages stay just as easy to read.</p>
                     </div>
 
                     <!-- Divider -->
@@ -2854,7 +2903,7 @@
             <div id="scroll-anchor" class="h-2 shrink-0"></div>
 
             <!-- ===== BOTTOM INPUT AREA ===== -->
-            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6] to-transparent pt-12 pb-5 sm:pb-8 px-4 md:px-8 shrink-0 z-20">
+            <div id="composer-fade" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6] to-transparent pt-12 pb-5 sm:pb-8 px-4 md:px-8 shrink-0 z-20">
                 <div id="desktop-input-inner" class="w-full relative">
                     <!-- Streaming progress bar (v4.26: shared — sits above the composer in every input bar style) -->
                     <div id="streaming-bar-indicator" class="hidden"><div class="bar-inner"></div></div>
@@ -2992,6 +3041,23 @@
                         </div>
                     </div>
 
+                    <!-- v4.35: Sheet — pill bar whose + opens a bottom sheet (big tiles + feature list) -->
+                    <div id="composer-sheet" class="hidden flex flex-col gap-2">
+                        <div class="ibs-surface flex items-end gap-1 px-2 py-2 rounded-full border shadow-[0_2px_16px_-3px_rgba(0,0,0,0.07),0_8px_20px_-4px_rgba(0,0,0,0.05)]">
+<button onclick="toggleComposerSheet(event)" title="More" class="ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <i data-lucide="plus" class="w-[20px] h-[20px]"></i>
+                            </button>
+                            <div id="composer-slot-sheet" class="flex-1 flex min-w-0"></div>
+<button onclick="toggleVoiceInput()" title="Dictate" class="alt-mic-btn ibs-btn p-2.5 rounded-full transition-colors shrink-0">
+                                <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
+                            </button>
+                            <div id="composer-vn-sheet" class="flex shrink-0 items-center"></div>
+<button id="alt-circle-sheet" type="button" class="w-10 h-10 rounded-full bg-[#D25D38] text-white flex items-center justify-center shadow-md hover:bg-[#B84E2E] transition-colors shrink-0" title="Voice conversation">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- v4.28: shared + menu — the single place for every feature: Camera / Photos / Files / Plugins, then Thinking / Length / Web / Canvas / Video / Image / Templates, then Think harder (theme-aware) -->
                     <div id="composer-plus-menu" class="hidden absolute bottom-full left-0 mb-2 w-[248px] max-h-[70vh] overflow-y-auto rounded-[20px] shadow-2xl p-2 z-30 ibs-surface border">
                         <button onclick="composerPlusAction('camera')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
@@ -3039,6 +3105,108 @@
                             <i data-lucide="brain" class="w-5 h-5 shrink-0"></i> <span class="flex-1">Think harder</span>
                             <span id="composer-plus-think-check" class="hidden text-[#D25D38] font-bold text-[16px] leading-none">&#10003;</span>
                         </button>
+                    </div>
+                    <!-- v4.35: Sheet bottom sheet — big circular tiles scrolling
+                         horizontally on top (Camera / Photos / Files / Plugins),
+                         vertical feature rows below. Same features, same actions
+                         as the shared + menu; toggles keep the sheet open. -->
+                    <div id="composer-sheet-overlay" class="hidden fixed inset-0 z-[100]">
+                        <div class="sheet-backdrop absolute inset-0 bg-black/30" onclick="closeComposerSheet()"></div>
+                        <div id="composer-sheet-panel" class="absolute bottom-0 left-0 right-0 ibs-surface rounded-t-[28px] shadow-2xl px-4 pt-2.5 pb-6 max-w-[520px] mx-auto border-t max-h-[86dvh] overflow-y-auto">
+                            <div id="composer-sheet-handle" class="relative py-1 cursor-grab touch-none select-none">
+                                <div class="w-10 h-1.5 bg-[#E5E3DB] rounded-full mx-auto"></div>
+                                <button onclick="closeComposerSheet()" title="Close" class="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-[#8C897D] hover:text-[#D25D38] rounded-full hover:bg-[#F2F0E9] transition-colors">
+                                    <i data-lucide="x" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            <!-- Big tiles, horizontally scrollable -->
+                            <div id="sheet-tiles" class="flex gap-3 overflow-x-auto pt-2 pb-1 -mx-1 px-1">
+                                <button onclick="composerSheetAction('camera')" class="sheet-tile flex flex-col items-center gap-1.5 shrink-0 w-[74px] py-1">
+                                    <span class="sheet-tile-circle w-16 h-16 rounded-full flex items-center justify-center"><i data-lucide="camera" class="w-7 h-7"></i></span>
+                                    <span class="text-[12px] font-medium text-[#2C2B29]">Camera</span>
+                                </button>
+                                <button onclick="composerSheetAction('photos')" class="sheet-tile flex flex-col items-center gap-1.5 shrink-0 w-[74px] py-1">
+                                    <span class="sheet-tile-circle w-16 h-16 rounded-full flex items-center justify-center"><i data-lucide="image" class="w-7 h-7"></i></span>
+                                    <span class="text-[12px] font-medium text-[#2C2B29]">Photos</span>
+                                </button>
+                                <button onclick="composerSheetAction('files')" class="sheet-tile flex flex-col items-center gap-1.5 shrink-0 w-[74px] py-1">
+                                    <span class="sheet-tile-circle w-16 h-16 rounded-full flex items-center justify-center"><i data-lucide="paperclip" class="w-7 h-7"></i></span>
+                                    <span class="text-[12px] font-medium text-[#2C2B29]">Files</span>
+                                </button>
+                                <button onclick="composerSheetAction('plugins')" class="sheet-tile flex flex-col items-center gap-1.5 shrink-0 w-[74px] py-1">
+                                    <span class="sheet-tile-circle w-16 h-16 rounded-full flex items-center justify-center"><i data-lucide="layout-grid" class="w-7 h-7"></i></span>
+                                    <span class="text-[12px] font-medium text-[#2C2B29]">Plugins</span>
+                                </button>
+                            </div>
+                            <div class="h-px bg-[#F2F0E9] my-2.5"></div>
+                            <!-- Vertical feature rows -->
+                            <div class="flex flex-col">
+                                <button onclick="composerSheetAction('thinking', event)" class="sheet-row w-full flex items-center gap-3.5 px-2 py-2.5 rounded-2xl text-left">
+                                    <span class="sheet-row-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0"><i data-lucide="brain" class="w-5 h-5"></i></span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block text-[15px] font-medium text-[#2C2B29]">Thinking</span>
+                                        <span class="block text-[12px] text-[#A3A095] truncate">Show the AI's reasoning</span>
+                                    </span>
+                                    <span id="sheet-thinking-check" class="hidden text-[#D25D38] font-bold text-[18px] leading-none shrink-0">&#10003;</span>
+                                </button>
+                                <button onclick="composerSheetAction('length')" class="sheet-row w-full flex items-center gap-3.5 px-2 py-2.5 rounded-2xl text-left">
+                                    <span class="sheet-row-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0"><i data-lucide="sliders-horizontal" class="w-5 h-5"></i></span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block text-[15px] font-medium text-[#2C2B29]">Length</span>
+                                        <span class="block text-[12px] text-[#A3A095] truncate">How detailed answers are</span>
+                                    </span>
+                                    <span id="sheet-length-label" class="text-[13px] font-semibold text-[#8C897D] shrink-0">Auto</span>
+                                </button>
+                                <button onclick="composerSheetAction('web', event)" class="sheet-row w-full flex items-center gap-3.5 px-2 py-2.5 rounded-2xl text-left">
+                                    <span class="sheet-row-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0"><i data-lucide="search" class="w-5 h-5"></i></span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block text-[15px] font-medium text-[#2C2B29]">Web</span>
+                                        <span class="block text-[12px] text-[#A3A095] truncate">Search the web for answers</span>
+                                    </span>
+                                    <span id="sheet-web-check" class="hidden text-[#D25D38] font-bold text-[18px] leading-none shrink-0">&#10003;</span>
+                                </button>
+                                <button onclick="composerSheetAction('canvas', event)" class="sheet-row w-full flex items-center gap-3.5 px-2 py-2.5 rounded-2xl text-left">
+                                    <span class="sheet-row-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0"><i data-lucide="layout-panel-right" class="w-5 h-5"></i></span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block text-[15px] font-medium text-[#2C2B29]">Canvas</span>
+                                        <span class="block text-[12px] text-[#A3A095] truncate">Open code in the artifact viewer</span>
+                                    </span>
+                                    <span id="sheet-canvas-check" class="hidden text-[#D25D38] font-bold text-[18px] leading-none shrink-0">&#10003;</span>
+                                </button>
+                                <button onclick="composerSheetAction('video', event)" class="sheet-row w-full flex items-center gap-3.5 px-2 py-2.5 rounded-2xl text-left">
+                                    <span class="sheet-row-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0"><i data-lucide="clapperboard" class="w-5 h-5"></i></span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block text-[15px] font-medium text-[#2C2B29]">Video</span>
+                                        <span class="block text-[12px] text-[#A3A095] truncate">Prefer video generation</span>
+                                    </span>
+                                    <span id="sheet-video-check" class="hidden text-[#D25D38] font-bold text-[18px] leading-none shrink-0">&#10003;</span>
+                                </button>
+                                <button onclick="composerSheetAction('image', event)" class="sheet-row w-full flex items-center gap-3.5 px-2 py-2.5 rounded-2xl text-left">
+                                    <span class="sheet-row-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0"><i data-lucide="image-plus" class="w-5 h-5"></i></span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block text-[15px] font-medium text-[#2C2B29]">Image</span>
+                                        <span class="block text-[12px] text-[#A3A095] truncate">Prefer image generation</span>
+                                    </span>
+                                    <span id="sheet-image-check" class="hidden text-[#D25D38] font-bold text-[18px] leading-none shrink-0">&#10003;</span>
+                                </button>
+                                <button onclick="composerSheetAction('templates')" class="sheet-row w-full flex items-center gap-3.5 px-2 py-2.5 rounded-2xl text-left">
+                                    <span class="sheet-row-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0"><i data-lucide="bookmark" class="w-5 h-5"></i></span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block text-[15px] font-medium text-[#2C2B29]">Templates</span>
+                                        <span class="block text-[12px] text-[#A3A095] truncate">Reusable prompt templates</span>
+                                    </span>
+                                    <i data-lucide="chevron-right" class="w-5 h-5 text-[#A3A095] shrink-0"></i>
+                                </button>
+                                <button onclick="composerSheetAction('think')" class="sheet-row w-full flex items-center gap-3.5 px-2 py-2.5 rounded-2xl text-left">
+                                    <span class="sheet-row-icon w-10 h-10 rounded-full flex items-center justify-center shrink-0"><i data-lucide="brain" class="w-5 h-5"></i></span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block text-[15px] font-medium text-[#2C2B29]">Think harder</span>
+                                        <span class="block text-[12px] text-[#A3A095] truncate">Detailed thinking for hard questions</span>
+                                    </span>
+                                    <span id="sheet-think-check" class="hidden text-[#D25D38] font-bold text-[18px] leading-none shrink-0">&#10003;</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(event)">
                     <input type="file" id="photos-input" accept="image/*" multiple style="display:none" onchange="handleFileUpload(event)">
@@ -3909,7 +4077,12 @@
                      </div>
 
                      <div>
-                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.34</h3>
+                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.35</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Sheet Input Bar 📋</strong> — A ninth input bar style. Tap + and a bottom sheet slides up: big Camera, Photos, Files and Plugins tiles you can scroll sideways, with Thinking, Length, Web, Canvas, Video, Image, Templates and Think harder in a list below. Pick it in Settings → App tab → Appearance.</li>
+                             <li><strong>Chat Backgrounds 🎨</strong> — Make the chat area yours: Original (plain), Gradient (a soft warm wash) or Pattern (subtle dots). Both follow light and dark mode. Pick yours in Settings → App tab → Appearance, right below Message Style.</li>
+                         </ul>
+                        <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.34 — Previous Release</h3>
                          <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>Chat History Layout Fixed 🗂️</strong> — Long chat titles, folder names and model names in the sidebar menu now shorten neatly with … instead of stretching or shifting the whole menu sideways.</li>
                          </ul>
@@ -4674,7 +4847,7 @@
         // Single source of truth for the release version. The About dialog,
         // the Updates panel badge/heading and both Settings version labels
         // are set from it at startup, so they can never drift apart again.
-        const APP_VERSION = '4.34';
+        const APP_VERSION = '4.35';
         window.__SNOAH_APP_VERSION = APP_VERSION; // v4.30: bridge for the module script's update prompt
         function syncAppVersionLabels() {
             const about = document.getElementById('about-version-label');
@@ -4692,7 +4865,7 @@
         // Declared up here (not beside applyInputBarStyle) because the
         // startup code calls applyInputBarStyle() before the later
         // declarations run — a const down there would be a TDZ crash.
-        const INPUT_BAR_STYLES = ['original', 'minimal', 'floating', 'pro', 'studio', 'deck', 'panel', 'rail'];
+        const INPUT_BAR_STYLES = ['original', 'minimal', 'floating', 'pro', 'studio', 'deck', 'panel', 'rail', 'sheet'];
         // v4.27: old style keys migrate to their new names ('chatgpt' was
         // renamed Pro, 'claude' Studio) so nobody loses their choice.
         const INPUT_BAR_STYLE_ALIASES = { chatgpt: 'pro', claude: 'studio' };
@@ -4701,6 +4874,10 @@
         // three ways. Declared up here for the same TDZ reason — the
         // startup code calls applyMessageStyle() before later declarations.
         const MESSAGE_STYLES = ['original', 'slim', 'cards'];
+        // ── CHAT BACKGROUND STYLES (v4.35) ───────────────────────────────
+        // Third customizable feature, same TDZ-safe placement: Original
+        // (plain, default), Gradient (soft warm wash), Pattern (dots).
+        const BG_STYLES = ['original', 'gradient', 'pattern'];
         const ALT_WAVE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8.5" y1="7" x2="8.5" y2="17"/><line x1="13" y1="4" x2="13" y2="20"/><line x1="17.5" y1="7" x2="17.5" y2="17"/><line x1="22" y1="10" x2="22" y2="14"/></svg>';
         const ALT_SEND_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
         const ALT_STOP_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
@@ -5429,12 +5606,14 @@
         ];
         let fontSize = localStorage.getItem('snoah_fontsize') || 'md';
         let currentTheme = localStorage.getItem('snoah_theme') || 'default';
-        // v4.25: input bar style (v4.27: eight styles). Original is default.
+        // v4.25: input bar style (v4.35: nine styles). Original is default.
         let inputBarStyle = localStorage.getItem('snoah_inputbar_style') || 'original';
         if (inputBarStyle === 'chatgpt') inputBarStyle = 'pro';
         if (inputBarStyle === 'claude') inputBarStyle = 'studio';
         // v4.28: message style (Original / Slim / Cards). Original is default.
         let messageStyle = localStorage.getItem('snoah_message_style') || 'original';
+        // v4.35: chat background style (Original / Gradient / Pattern).
+        let bgStyle = localStorage.getItem('snoah_bg_style') || 'original';
         const themeAccents = { default:'#D25D38', ocean:'#1A6EBD', forest:'#2D7A4F', rose:'#C4396B' };
         let customPersona = localStorage.getItem('snoah_persona') || '';
         let userName = localStorage.getItem('snoah_user_name') || '';
@@ -5582,6 +5761,7 @@
         applyTheme(currentTheme);
         applyInputBarStyle(inputBarStyle);
         applyMessageStyle(messageStyle);
+        applyBgStyle(bgStyle);
         syncAppVersionLabels();
         // v4.25: register the service worker so SnoahAI installs as a real app.
         if ('serviceWorker' in navigator) {
@@ -11777,7 +11957,7 @@ self.onmessage = async (event) => {
         }
 
         function backupChats() {
-            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_models_recent','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_inputbar_style','snoah_message_style','snoah_chat_folders','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_sandbox_autorun','snoah_video_gen_enabled','snoah_image_gen_enabled','snoah_store_files','snoah_keep_generated_images','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
+            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_models_recent','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_inputbar_style','snoah_message_style','snoah_bg_style','snoah_chat_folders','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_sandbox_autorun','snoah_video_gen_enabled','snoah_image_gen_enabled','snoah_store_files','snoah_keep_generated_images','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
             const settings = {};
             settingsKeys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) settings[k] = v; });
             const data = { version: 2, app: 'SnoahAI', exported: new Date().toISOString(), chats: allChats, settings };
@@ -12605,13 +12785,14 @@ self.onmessage = async (event) => {
         // ChatGPT is a dark pill and Claude a light two-row bar, each with
         // its own + menu and waveform/send circle.
         // (INPUT_BAR_STYLES lives at the top of this script — see the TDZ note there.)
-        // ── INPUT BAR STYLE (v4.25; v4.26 adds Pro + Studio; v4.27 adds Deck, Panel, Rail) ──
-        // Eight styles share ONE #chat-input and ONE #voicenote-btn: they
+        // ── INPUT BAR STYLE (v4.25; v4.26 Pro + Studio; v4.27 Deck, Panel, Rail; v4.35 Sheet) ──
+        // Nine styles share ONE #chat-input and ONE #voicenote-btn: they
         // are moved between the active style's slots, so their value,
         // focus, listeners and state survive a style switch. Original /
         // Minimal / Floating keep the classic composer-box (attach / mic /
-        // voice-note / send row); the other five are layout shells (pill,
-        // two-row bar, chips-below, collapsible panel, vertical rail) with
+        // voice-note / send row); the other six are layout shells (pill,
+        // two-row bar, chips-below, collapsible panel, vertical rail,
+        // bottom-sheet pill) with
         // their own + menu, mic, voice-note and waveform/send circle
         // slots. Every style is theme-aware: surfaces use .ibs-surface
         // (white in light mode, #252422 in dark mode) — no style forces a
@@ -12667,6 +12848,7 @@ self.onmessage = async (event) => {
             });
             closeComposerPlusMenu();
             closeComposerPanel();
+            closeComposerSheet();
             updateAltComposerButtons();
             updateAltModelPill();
         }
@@ -12699,6 +12881,31 @@ self.onmessage = async (event) => {
         }
         function setMessageStyle(name) { applyMessageStyle(name); showToast('Message style updated'); }
 
+        // ── CHAT BACKGROUND STYLES (v4.35) ───────────────────────────────
+        // Third customizable feature: Original (plain, default), Gradient
+        // (soft warm wash), Pattern (subtle dots). Visual only — a class
+        // on #main-content restyles the chat scroll area (see CSS); the
+        // messages, bubbles and layout are never touched.
+        function applyBgStyle(name) {
+            bgStyle = BG_STYLES.indexOf(name) >= 0 ? name : 'original';
+            try { localStorage.setItem('snoah_bg_style', bgStyle); } catch (e) {}
+            const main = document.getElementById('main-content');
+            if (main) {
+                main.classList.remove('bgstyle-gradient', 'bgstyle-pattern');
+                if (bgStyle !== 'original') main.classList.add('bgstyle-' + bgStyle);
+            }
+            BG_STYLES.forEach(function (st) {
+                const b = document.getElementById('bgs-' + st);
+                if (b) {
+                    const on = st === bgStyle;
+                    b.style.borderColor = on ? '#D25D38' : '';
+                    b.style.background = on ? '#FDF4F2' : '';
+                    b.style.color = on ? '#D25D38' : '';
+                }
+            });
+        }
+        function setBgStyle(name) { applyBgStyle(name); showToast('Chat background updated'); }
+
         // ── v4.26: alt composer circle (waveform / send / stop) ─────────
         // Every alt bar (Pro, Studio, Deck, Panel, Rail) has one circle
         // button: it opens
@@ -12710,7 +12917,7 @@ self.onmessage = async (event) => {
         function updateAltComposerButtons() {
             const hasInput = (chatInput && chatInput.value.trim() !== '') || uploadedImages.length > 0 || uploadedImage !== null;
             const busy = isLoading || isStreaming;
-            ['pro', 'studio', 'deck', 'panel', 'rail'].forEach(function (style) {
+            ['pro', 'studio', 'deck', 'panel', 'rail', 'sheet'].forEach(function (style) {
                 const btn = document.getElementById('alt-circle-' + style);
                 if (!btn) return;
                 // v4.27: mirror onclick with ontouchend so a tap on a phone fires
@@ -12766,10 +12973,20 @@ self.onmessage = async (event) => {
             setCheck('pm-video-check', !!videoGenEnabled);
             setCheck('pm-image-check', !!imageGenEnabled);
             setCheck('composer-plus-think-check', !!(useThinking && thinkingMode === 'detailed'));
-            const lbl = document.getElementById('pm-length-label');
-            if (lbl) lbl.textContent = thinkingMode === 'auto'
+            // v4.35: the Sheet bottom sheet mirrors the same state.
+            setCheck('sheet-thinking-check', !!useThinking);
+            setCheck('sheet-web-check', !!useAgent);
+            setCheck('sheet-canvas-check', !!canvasMode);
+            setCheck('sheet-video-check', !!videoGenEnabled);
+            setCheck('sheet-image-check', !!imageGenEnabled);
+            setCheck('sheet-think-check', !!(useThinking && thinkingMode === 'detailed'));
+            const lengthText = thinkingMode === 'auto'
                 ? (activeThinkingDisplayMode && activeThinkingDisplayMode !== 'Auto' ? ('Auto→' + activeThinkingDisplayMode) : 'Auto')
                 : (thinkingModeLabels[thinkingMode] || 'Auto');
+            const lbl = document.getElementById('pm-length-label');
+            if (lbl) lbl.textContent = lengthText;
+            const sheetLbl = document.getElementById('sheet-length-label');
+            if (sheetLbl) sheetLbl.textContent = lengthText;
         }
         function toggleComposerPlusMenu(e) {
             if (e) e.stopPropagation();
@@ -12853,6 +13070,69 @@ self.onmessage = async (event) => {
             const chev = document.getElementById('composer-panel-chevron');
             if (chev) chev.style.transform = '';
         }
+
+        // ── v4.35: Sheet style — bottom sheet ────────────────────────────
+        // The + button opens a bottom sheet instead of the shared + menu:
+        // big circular tiles scrolling horizontally (Camera / Photos /
+        // Files / Plugins), then vertical feature rows. Every action is
+        // the exact same composerPlusAction the + menu uses, so no feature
+        // behaves differently here. Toggle rows keep the sheet open (the
+        // tick flip is visible); action rows close it first.
+        function toggleComposerSheet(e) {
+            if (e) e.stopPropagation();
+            const overlay = document.getElementById('composer-sheet-overlay');
+            if (!overlay) return;
+            if (overlay.classList.contains('hidden')) openComposerSheet();
+            else closeComposerSheet();
+        }
+        function openComposerSheet() {
+            const overlay = document.getElementById('composer-sheet-overlay');
+            if (!overlay) return;
+            syncPlusMenuState();
+            overlay.classList.remove('hidden');
+            // Next frame so the slide-up transition runs from off-screen.
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () { overlay.classList.add('sheet-open'); });
+            });
+        }
+        function closeComposerSheet() {
+            const overlay = document.getElementById('composer-sheet-overlay');
+            if (!overlay || overlay.classList.contains('hidden')) return;
+            overlay.classList.remove('sheet-open');
+            const panel = document.getElementById('composer-sheet-panel');
+            if (panel) panel.style.transform = '';
+            setTimeout(function () { overlay.classList.add('hidden'); }, 260);
+        }
+        function composerSheetAction(kind, e) {
+            const isToggle = kind === 'thinking' || kind === 'web' || kind === 'canvas' || kind === 'video' || kind === 'image';
+            if (!isToggle) closeComposerSheet();
+            composerPlusAction(kind, e);
+        }
+        // Swipe down on the drag handle to dismiss.
+        (function initSheetSwipe() {
+            const handle = document.getElementById('composer-sheet-handle');
+            const panel = document.getElementById('composer-sheet-panel');
+            if (!handle || !panel) return;
+            let startY = null;
+            handle.addEventListener('pointerdown', function (e) {
+                startY = e.clientY;
+                try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+            handle.addEventListener('pointermove', function (e) {
+                if (startY === null) return;
+                const dy = e.clientY - startY;
+                if (dy > 0) panel.style.transform = 'translateY(' + dy + 'px)';
+            });
+            const endSwipe = function (e) {
+                if (startY === null) return;
+                const dy = e.clientY - startY;
+                startY = null;
+                if (dy > 70) closeComposerSheet();
+                else panel.style.transform = '';
+            };
+            handle.addEventListener('pointerup', endSwipe);
+            handle.addEventListener('pointercancel', endSwipe);
+        })();
 
         // ── THEME ──────────────────────────────────────────────────────
         function setTheme(name) { applyTheme(name); showToast('Theme updated'); }
@@ -16465,7 +16745,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         // The AI asks for a topic with [KNOWLEDGE: topic]; the app returns that topic's full text.
         const SNOAH_KNOWLEDGE_BASE = {
             "actions": "40. INTERACTIVE TO-DO LISTS: When AI generates a to-do list using markdown checkbox syntax (- [ ] task or - [x] done), items are rendered as interactive checkboxes in the chat. Users can click to check/uncheck items. Checked items get a strikethrough style. AI automatically generates proper to-do format when asked for a task list, checklist, or to-do list.\n42. TRANSLATE RESPONSE: Every AI response has a \"Translate\" button in the action bar. Tapping it shows a language picker with: Spanish, French, German, Arabic, Chinese, Hindi, Japanese, Portuguese, Russian, Korean. On selection, a translation request is automatically submitted to the AI.\n45. RETRY BUTTON ON ERRORS: When an API error occurs (rate limit, auth failure, timeout, credit limit, etc.), a Retry button appears directly in the error message. Tapping it calls regenerateLastResponse() to retry the last user message.\n50. COMPACT RESPONSE ACTIONS (⋮ MENU): AI response action buttons now show only 3 buttons (Copy, Retry, Read) plus a vertical three-dots (⋮) button. Tapping ⋮ opens a compact popup card with ALL available actions: Pin, Notion, Translate, Share, Copy MD, Download, Summarize, Follow-up, Bookmark. This prevents layout-breaking when many buttons are present.\n53. SUMMARIZE RESPONSE: Available in the ⋮ action menu on every AI response. Automatically submits a prompt asking the AI to summarize the response in 3-5 concise bullet points.\n54. FOLLOW-UP SHORTCUT: Available in the ⋮ action menu on every AI response. Pre-fills the chat input with \"Can you elaborate more on this?\" for quick follow-up questions.\n55. BOOKMARK RESPONSES: Available in the ⋮ action menu on every AI response. Saves the response to a persistent bookmarks list stored in localStorage. Access all bookmarks from ☰ → Bookmarks in the sidebar. Bookmarks can be removed individually.\n92. FOLLOW-UP SUGGESTIONS: Settings → AI tab → Follow-Up Suggestions toggle. When ON, the AI appends 3 tappable follow-up questions at the end of each response. They appear as rounded chip buttons below the response — tap any to instantly fill the chat input and send it. The questions are AI-generated based on the conversation context. Stored in localStorage as snoah_followup_suggestions.",
-            "appearance": "8. DARK MODE: Menu (☰) → Light/Dark Mode toggle. Full dark theme support across all UI elements.\n16. THEMES: Settings → 4 color themes (Default/orange, Ocean/blue, Forest/green, Rose/pink). Changes accent colors throughout the app.\n17. FONT SIZE: Settings → Small / Medium / Large text size adjustment.",
+            "appearance": "8. DARK MODE: Menu (☰) → Light/Dark Mode toggle. Full dark theme support across all UI elements.\n16. THEMES: Settings → 4 color themes (Default/orange, Ocean/blue, Forest/green, Rose/pink). Changes accent colors throughout the app.\n17. FONT SIZE: Settings \u2192 Small / Medium / Large text size adjustment.\n114. INPUT BAR STYLES: nine styles in Settings \u2192 App tab \u2192 Appearance (Original, Minimal, Floating, Pro, Studio, Deck, Panel, Rail, Sheet). Sheet opens a bottom sheet with big tiles + feature list.\n117. MESSAGE STYLES: Original, Slim, Cards — same Appearance section.\n122. CHAT BACKGROUND STYLES (v4.35): Original, Gradient, Pattern — same Appearance section, light/dark aware.",
             "canvas": "107. CANVAS FULLSCREEN CONTROL: Artifact viewer includes a fullscreen button plus close (X) exit, enabling full-screen code/canvas viewing.\n120. ARTIFACT PREVIEW SANDBOX (v4.31): The Preview tab actually runs code — JavaScript/TypeScript/React render with console output and errors visible, Python runs via Pyodide with live output, charts and video rendering, HTML/SVG/CSS render in an isolated frame that cannot access app data or API keys. A Re-run button re-executes the code.",
             "chats": "9. CHAT HISTORY: All chats auto-saved locally on device. Access via ☰ menu. Auto-titled after first exchange using AI.\n10. CHAT TAGS: Tag chats with categories (Biology, Medicine, Physics, Code, Math, Other). Filter chats by tag via ☰ menu.\n11. PINNED MESSAGES: Pin any AI response with the 📌 Pin button on the response. View all pins via ☰ → Pinned Messages.\n12. SUMMARIZE CHAT: ☰ → Summarize Chat — AI generates a 3-5 bullet point summary of the current conversation.\n13. SEARCH CHATS: ☰ → search icon to search across all saved chats by keyword.\n41. USER MESSAGE EDITING: Users can edit any previously sent message. A small \"Edit\" button appears below every user message. Tapping it opens an inline text editor with the original text. Tapping \"Save & Send\" re-submits the message and replaces all subsequent conversation history from that point. Tapping \"Cancel\" restores the original message.\n58. MESSAGE TIMESTAMPS: Settings → App tab → Show Timestamps toggle. When ON, every message (both user and AI) displays the time it was sent. Timestamps are stored on the message element and toggled via CSS class 'show-timestamps' on the root element.\n72. CHAT PINNING: Any chat in the sidebar can be pinned. Pinned chats always appear at the top of the chat history list above regular chats, with a 📌 pin icon. Hover/tap a chat item to see the pin button. Pinned state (pinned: true/false) is stored in the chat entry in snoah_all_chats.\n96. CHAT BRANCHING: The branch control bar above messages supports creating and switching branches so users can keep alternative conversation paths in a single chat.\n97. BRANCH DELETION: The branch bar includes a Delete action to remove the selected non-main branch. After deletion, SnoahAI automatically switches to a safe fallback branch.\n98. CHAT BRANCHING TOGGLE: Settings → App tab includes a Chat Branching toggle. When OFF, branch controls and branch actions are hidden and branch creation is disabled.",
             "code": "19. CODE RUNNER: Code blocks in AI responses have a ▶ Run button (JavaScript, TypeScript, Python and HTML). Output — console logs, errors, Python print output, charts and rendered videos — displays inline below the code block in a Sandbox run card with a Stop button. Python code that calls input() asks for the values first (one per line).\n34. MULTI-MODAL OUTPUT (DIAGRAMS): When the AI generates a Mermaid code block (e.g. flowcharts, sequence diagrams, pie charts), it is automatically rendered as a visual diagram in the response. Use \\`\\`\\`mermaid code blocks to generate visual diagrams, flowcharts, and charts.\n47. CODE STREAMING FIX: AI responses now show code blocks streaming in real-time. Partial/in-progress code blocks are rendered live as the AI generates them — you can watch the code appear line by line instead of waiting for the full block to finish. A streaming cursor is shown inside the code block header while it is still being written.\n67. ARTIFACTS: When the AI responds with a code block (any language), it is shown as a compact \"Artifact Card\" instead of a raw code block. The card shows a file icon, filename (e.g. index.html, script.js), language badge, line count, and a 5-line code preview. A dark \"Open Artifact\" button at the bottom opens a full-screen Artifact Viewer. The viewer has: a header bar with back arrow, filename, language badge, and close (X) button; a Preview/Code pill tab switcher. Preview tab renders the artifact in a sandboxed iframe (for HTML, SVG, JavaScript, CSS, TypeScript, JSX/TSX) or as a Mermaid diagram. Code tab shows the raw syntax-highlighted code with Copy and Download buttons. The preview runs in an isolated sandbox frame that cannot access app data, settings or API keys.\n70. REACT & PYTHON ARTIFACT PREVIEW: Artifact Viewer live preview supports: (a) React/JSX/TSX components — transpiled with Babel, rendered with React 18, auto-renders the App component (or default export); (b) JavaScript/TypeScript — runs with console output and errors shown in the preview; (c) Python — real CPython via Pyodide in a background worker, print output streamed live, numpy/pandas/matplotlib/Pillow auto-load on import, matplotlib figures shown as images, input() supported with pre-filled values, Stop button for long runs. First Python run downloads the runtime (~10 MB) once, then it is cached.\n119. AI SANDBOX TOOL + PYTHON VIDEO (v4.31): The AI can run code itself: it emits a fenced block with info string \"python run\" or \"js run\", the app executes it in the browser sandbox, shows a run card, and returns stdout/stderr to the AI so it continues its answer with the real result. Max 4 executions per user message; each run is fresh; no internet inside the sandbox; input() is not available in AI runs. Toggle: Settings → App tab → Chat Experience → AI Sandbox Auto-Run (default ON). Python can also render short MP4 videos: make_video(frame_fn, fps=30, duration=5) where frame_fn(t) returns a PIL Image or numpy array — encoded in the browser (WebCodecs H.264; WebM fallback on browsers without it, labelled honestly), shown with a download button. Limits: 1280px longest side, 30s, 30fps, no audio.",
@@ -16498,7 +16778,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "templates": "6. TEMPLATES (🔖 Templates button): Pre-saved prompt starters. Built-in templates: Explain Simply, Clinical Summary, Compare & Contrast, Step by Step, AI Workflow, Action Checklist. Users can add custom templates with a name and text. Templates are saved to device storage.\n18. SLASH COMMANDS: Type / in the input box for quick shortcuts: /explain, /summarize, /translate, /shorter, /longer, /bullets, /code, /compare, /workflow, /checklist. These insert prompt templates instantly.",
             "thinking": "1. THINKING MODE (🧠 Thinking button): AI reasons step-by-step. A live collapsible \"💭 Thinking…\" block streams in real-time. Best for complex problems, math, logic. Available on all platforms. While the AI is thinking, a \"Skip ✕\" button appears in the thinking block header — tapping it immediately stops the thinking stream and re-sends the message without thinking so the AI replies directly. The partial thought is discarded. If the AI responds without using <think> tags despite thinking being enabled, the thought-process block shows a message indicating the model does not support structured thinking.\n5. THINKING MODE PROFILE (🧠 Auto/Normal/Detailed/Short button): Controls hidden reasoning depth only. Auto lets model decide; Normal is balanced; Detailed is deeper; Short is concise.\n65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit reasoning in the stream (delta.reasoning, delta.reasoning_content, delta.reasoning_details, Gemini thought parts — e.g. DeepSeek, Qwen, Nemotron) all have their reasoning content captured, including when a model emits thinking twice in one reply and displayed in the collapsible \"💭 Thought Process\" dropdown, cleanly separated from the main answer.",
             "tokens": "25. TOKEN USAGE TRACKING: Settings → Token Usage section. Tracks prompt tokens, completion tokens, total tokens, and request count per platform. View usage history and manage limits.\n64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().",
-            "voice": "20. TTS (Text-to-Speech): Every AI response has a 🔊 Read button to read the response aloud. If an ElevenLabs API key is configured in Settings → ElevenLabs TTS, it uses ElevenLabs high-quality AI voices (Rachel, Charlie, Aria, George, Liam, Charlotte, Alice, Brian). Falls back to device speech synthesis (picking the most natural voice available) if ElevenLabs is not configured or fails. TTS automatically stops at the end — no repeat playback.\n21. VOICE INPUT: Mic 🎤 button next to the input for speech-to-text input. Speaks your message and converts to text.\n32. IMPROVED TTS VOICE: TTS selects the best available voice on the device (natural voices first, Google voices last) for a more natural reading experience.\n49. IMPROVED VOICE-TO-TEXT: Voice input uses continuous recognition with text accumulation. Tap the mic button to start (shows 🎤 Listening toast), speak, then tap again to stop. Interim and final results are accumulated progressively in the input field, so partial speech is visible in real-time. Works on Chrome, Safari, and other modern browsers.\n62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.\n82. INSTANT TTS: Text-to-Speech now speaks immediately using the device's built-in WebSpeech API without waiting for the browser voice list to load. All TTS platforms (WebSpeech, ElevenLabs, OpenAI TTS, Gemini TTS) respond faster. The default is WebSpeech (free, no key).\n83. FIXED VOICE INPUT (STT): The microphone speech-to-text now works reliably. It starts SpeechRecognition directly without a competing getUserMedia audio stream. Tap the mic 🎤 button, speak your message, and the transcribed text appears live in the input bar. Tap again to stop.\n110. VOICE CONVERSATION MODE: Separate dedicated voice mode with natural voice-to-voice dialogue. Tap the microphone icon in the header to activate. Features turn-taking, interruption handling, auto-response, and live transcript. Listening records your voice and transcribes it with Groq Whisper (no on-device speech recognition, so no system beep plays when you start or stop); the AI reply uses your configured TTS platform (ElevenLabs, OpenAI, Gemini) first, and the most natural device voice only as a last resort. Starting and stopping plays a short chime — never a spoken sound.\n111. VOICE MESSAGES (v4.25): Tap the record button in the composer to record a voice note (up to 60 seconds). It appears as a playable audio bubble in the chat; the AI transcribes it (Groq Whisper via /api/transcribe) and replies. Voice notes are saved with the chat.\n112. MESSAGE REACTIONS (v4.25): Tap + under any user or AI message to react with an emoji (heart, thumbs up, laugh, wow, sad, fire). Reactions are stored per message and shown under it.\n113. CHAT FOLDERS (v4.25): Create custom folders in the sidebar (New folder button) and move chats into them from each chat item folder menu. Folders can be collapsed, renamed and deleted (deleting moves its chats back to the main list). Folders are saved in localStorage (snoah_chat_folders).\n114. INPUT BAR STYLES (v4.28): Settings → App tab → Input Bar Style offers eight styles: Original (default), Minimal (clean flat bar), Floating (soft pill with warm shadow), Pro (pill bar with a + menu), Studio (two-row bar with a model picker pill), Deck (input on top, actions below), Panel (compact bar with an expandable panel) and Rail (vertical icon rail beside the input). Thinking, Length, Web, Canvas and Templates live in the + menu (tap + to open it) in every style; attach, mic, voice note and send stay on the bar. Every style follows the app's light/dark theme. Choice is saved in localStorage (snoah_inputbar_style) and included in backup/restore.\n115. REAL APP ICON + INSTALLABLE (v4.25): Proper SnoahAI logo (bold cream S monogram on terracotta) as PNG 192/512, maskable 512, SVG, favicon and apple-touch-icon; real manifest.json and a service worker (sw.js) cache the app shell so it installs as a standalone app and works offline.\n116. VOICE WITHOUT THE GOOGLE BEEP + ABOUT VERSION FIX (v4.26): Voice conversation and voice notes no longer use on-device speech recognition, so the phone's speech-service beep never plays; the AI's spoken reply uses your configured TTS platform first, then the most natural device voice, so it never falls back to a Google TTS voice. The About screen now always shows the correct current version (single APP_VERSION source). The chat bar placeholder is now 'Ask SnoahAi'.\n117. MESSAGE STYLES (v4.28): Settings \u2192 App tab \u2192 Message Style offers three styles for how chat messages look: Original (default), Slim (v4.29 rework: compact plain look — smaller text, no bubble backgrounds, thin divider lines between messages, flat compact user chips) and Cards (each message in its own bordered card). Only the look changes \u2014 every message feature works the same. Choice is saved in localStorage (snoah_message_style) and included in backup/restore.\n118. MESSAGE WRAPPING (v4.29): Long unbroken words, URLs and tokens in chat wrap inside the message in all three message styles and never run off the screen; code blocks keep horizontal scrolling instead of wrapping.",
+            "voice": "20. TTS (Text-to-Speech): Every AI response has a 🔊 Read button to read the response aloud. If an ElevenLabs API key is configured in Settings → ElevenLabs TTS, it uses ElevenLabs high-quality AI voices (Rachel, Charlie, Aria, George, Liam, Charlotte, Alice, Brian). Falls back to device speech synthesis (picking the most natural voice available) if ElevenLabs is not configured or fails. TTS automatically stops at the end — no repeat playback.\n21. VOICE INPUT: Mic 🎤 button next to the input for speech-to-text input. Speaks your message and converts to text.\n32. IMPROVED TTS VOICE: TTS selects the best available voice on the device (natural voices first, Google voices last) for a more natural reading experience.\n49. IMPROVED VOICE-TO-TEXT: Voice input uses continuous recognition with text accumulation. Tap the mic button to start (shows 🎤 Listening toast), speak, then tap again to stop. Interim and final results are accumulated progressively in the input field, so partial speech is visible in real-time. Works on Chrome, Safari, and other modern browsers.\n62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.\n82. INSTANT TTS: Text-to-Speech now speaks immediately using the device's built-in WebSpeech API without waiting for the browser voice list to load. All TTS platforms (WebSpeech, ElevenLabs, OpenAI TTS, Gemini TTS) respond faster. The default is WebSpeech (free, no key).\n83. FIXED VOICE INPUT (STT): The microphone speech-to-text now works reliably. It starts SpeechRecognition directly without a competing getUserMedia audio stream. Tap the mic 🎤 button, speak your message, and the transcribed text appears live in the input bar. Tap again to stop.\n110. VOICE CONVERSATION MODE: Separate dedicated voice mode with natural voice-to-voice dialogue. Tap the microphone icon in the header to activate. Features turn-taking, interruption handling, auto-response, and live transcript. Listening records your voice and transcribes it with Groq Whisper (no on-device speech recognition, so no system beep plays when you start or stop); the AI reply uses your configured TTS platform (ElevenLabs, OpenAI, Gemini) first, and the most natural device voice only as a last resort. Starting and stopping plays a short chime — never a spoken sound.\n111. VOICE MESSAGES (v4.25): Tap the record button in the composer to record a voice note (up to 60 seconds). It appears as a playable audio bubble in the chat; the AI transcribes it (Groq Whisper via /api/transcribe) and replies. Voice notes are saved with the chat.\n112. MESSAGE REACTIONS (v4.25): Tap + under any user or AI message to react with an emoji (heart, thumbs up, laugh, wow, sad, fire). Reactions are stored per message and shown under it.\n113. CHAT FOLDERS (v4.25): Create custom folders in the sidebar (New folder button) and move chats into them from each chat item folder menu. Folders can be collapsed, renamed and deleted (deleting moves its chats back to the main list). Folders are saved in localStorage (snoah_chat_folders).\n114. INPUT BAR STYLES (v4.28): Settings → App tab → Input Bar Style offers nine styles: Original (default), Minimal (clean flat bar), Floating (soft pill with warm shadow), Pro (pill bar with a + menu), Studio (two-row bar with a model picker pill), Deck (input on top, actions below), Panel (compact bar with an expandable panel), Rail (vertical icon rail beside the input) and Sheet (v4.35: pill bar whose + opens a bottom sheet — big Camera/Photos/Files/Plugins tiles scrolling horizontally, feature list below). Thinking, Length, Web, Canvas, Video, Image and Templates live in the + menu (tap + to open it) in every style; attach, mic, voice note and send stay on the bar. Every style follows the app's light/dark theme. Choice is saved in localStorage (snoah_inputbar_style) and included in backup/restore.\n115. REAL APP ICON + INSTALLABLE (v4.25): Proper SnoahAI logo (bold cream S monogram on terracotta) as PNG 192/512, maskable 512, SVG, favicon and apple-touch-icon; real manifest.json and a service worker (sw.js) cache the app shell so it installs as a standalone app and works offline.\n116. VOICE WITHOUT THE GOOGLE BEEP + ABOUT VERSION FIX (v4.26): Voice conversation and voice notes no longer use on-device speech recognition, so the phone's speech-service beep never plays; the AI's spoken reply uses your configured TTS platform first, then the most natural device voice, so it never falls back to a Google TTS voice. The About screen now always shows the correct current version (single APP_VERSION source). The chat bar placeholder is now 'Ask SnoahAi'.\n117. MESSAGE STYLES (v4.28): Settings \u2192 App tab \u2192 Message Style offers three styles for how chat messages look: Original (default), Slim (v4.29 rework: compact plain look — smaller text, no bubble backgrounds, thin divider lines between messages, flat compact user chips) and Cards (each message in its own bordered card). Only the look changes \u2014 every message feature works the same. Choice is saved in localStorage (snoah_message_style) and included in backup/restore.\n118. MESSAGE WRAPPING (v4.29): Long unbroken words, URLs and tokens in chat wrap inside the message in all three message styles and never run off the screen; code blocks keep horizontal scrolling instead of wrapping.\n122. CHAT BACKGROUND STYLES (v4.35): Settings \u2192 App tab \u2192 Appearance \u2192 Chat Background offers three looks for the chat area: Original (plain, default), Gradient (soft warm wash) and Pattern (subtle dot pattern). Both follow light/dark mode and keep messages readable. Together with Input Bar Style (nine styles incl. Sheet) and Message Style (Original/Slim/Cards), SnoahAI has three customizable features, all in Settings \u2192 App tab \u2192 Appearance. Choice is saved in localStorage (snoah_bg_style) and included in backup/restore.",
             "web-search": "2. WEB SEARCH (🔍 Web button): When enabled, all AI platforms can perform real-time web search. Gemini uses native Google Search grounding. All other platforms receive search results pre-fetched from the configured Web Search Platform (Tavily, Brave, Serper, Wikipedia, DuckDuckGo, Custom, or Gemini) and injected as context — so EVERY platform supports live web search. The web search provider is independent of the AI platform. Web search works on ALL 21+ AI platforms. You should NEVER tell the user that a non-Gemini platform cannot do web search — all platforms support it when the Web button is ON.\n77. WEB SEARCH PLATFORM: Settings → API tab → Web Search Platform. Choose the search engine that powers the Web (🔍) button. Options: Gemini (default, free — uses Google Search grounding, Gemini key required), Tavily AI Search (free 1000 searches/month), Brave Search (free 2000 queries/month), Google via Serper.dev (free 2500 searches/month), Custom (your own endpoint accepting POST {query, key} → {results:[{title, url, snippet}]}). ALL AI platforms support real-time web search — results are pre-fetched from the configured provider and injected as context. Non-Gemini platforms receive search results in their system context and respond with live data.\n78. UNIVERSAL WEB SEARCH: All 21+ AI platforms can now perform real-time web search. Web search is not limited to Gemini. When Web Search is ON, the app pre-fetches results from the configured Web Search Platform (Tavily/Brave/Serper/Custom/Gemini) and injects them into the selected AI's system context. The AI then answers using live data. The selected AI (Groq, NVIDIA, Claude, etc.) handles the actual response with web context.\n89. WIKIPEDIA & DUCKDUCKGO WEB SEARCH: Two new search platforms added to Web Search: (1) Wikipedia Search — uses Wikipedia's public API, no API key required, returns article summaries and excerpts. Great for factual and encyclopedic queries. (2) DuckDuckGo Search — uses DuckDuckGo's Instant Answers public API, no API key required, routed through the SnoahAI backend (/api/browser). Returns instant answers, definitions, and related topics.\n90. AGENTIC WEB SEARCH (LIVE BROWSER AGENT): When \"Agentic Web Search\" is toggled ON in Settings alongside Web Search, the AI can visit URLs and read full page content. The AI uses [BROWSE: url] command to trigger a page visit. The backend /api/browser serverless function uses Jina AI Reader to fetch and clean any URL into Markdown text. The full page content is fed back to the AI as a [SYSTEM OBSERVATION]. A collapsible \"🔍 Search Process\" block appears in chat showing: the AI's pre-browse reasoning text, a live \"🌐 Visiting…\" indicator, and a \"✅ Read\" confirmation once done. The block auto-collapses after the visit completes, then the final response appears below. Agentic mode is toggled per-session and stored in localStorage (snoah_agentic_ws). URL deduplication is normalized (http/https, www prefix, and trailing slashes are stripped before comparison) so the same page is never visited twice per response even if referenced with slightly different URL formats.\n91. AGENTIC BROWSE DEPTH + TIMEOUT: Settings → API tab → Agentic Web Search includes Browse Depth slider (1–3) and Browse Timeout slider (10–60s). Depth controls how many URLs the AI can visit per response; timeout controls max time per URL visit before aborting. Stored as snoah_agent_browse_depth and snoah_agent_browse_timeout. Agentic search logs saved to chat history are capped at 8 entries per response (each preface limited to 500 characters) to prevent localStorage overflow on long research sessions.\n99. WEB SEARCH LANGUAGE PREFERENCE: Settings → API tab → Web Search Language dropdown. Lets users bias web queries toward a preferred language (Auto/English/Spanish/French/German/Arabic/Chinese/Hindi/Japanese/Portuguese/Russian/Korean). Stored as snoah_websearch_lang.",
             "workflow": "111. WORKFLOW AUTOMATION ENGINE: Multi-step task execution system with pre-built templates (Code Review, Code Execution, Debug Analysis, Documentation) and custom workflow builder. Access via Workflow button (⚡) in input toolbar. Executes steps sequentially with AI assistance, shows real-time progress, and saves execution history.",
         };
@@ -21493,7 +21773,7 @@ let currentObStep = 1;
         // Children order in stab-app-content:
         // 0: Font Size
         // 1: Theme
-        // 2: Input Bar Style (v4.25) + Message Style (v4.28, inside the same block)
+        // 2: Input Bar Style (v4.25) + Message Style (v4.28) + Chat Background (v4.35, all inside the same block)
         // 3: Divider
         // 4: Show Timestamps
         // 5: Divider
@@ -21519,7 +21799,7 @@ let currentObStep = 1;
         // 23: Divider
         // 24: Delete All Chats
         createSettingsSubPages('stab-app-content', [
-            { title: 'Appearance', desc: 'Font size, theme, input bar style, timestamps', icon: 'palette', childCount: 6 },             // Font + Theme + Input Bar Style + divider + Timestamps + divider
+            { title: 'Appearance', desc: 'Font size, theme, bar/message/background styles, timestamps', icon: 'palette', childCount: 6 },             // Font + Theme + Input Bar Style (+ Message Style + Chat Background inside) + divider + Timestamps + divider
             { title: 'Chat Experience', desc: 'Sound, files, input, vision, branching, sandbox', icon: 'message-circle', childCount: 14 }, // Sound + divider + AI File + divider + Send + divider + Focus + divider + OCR + divider + Branching + divider + Sandbox + divider
             { title: 'Data Management', desc: 'History, backup, restore, storage', icon: 'shield', childCount: 5 },    // History Limit + divider + Backup + divider + Storage
             { title: 'Danger Zone', desc: 'Delete chats or reset all data', icon: 'trash-2', childCount: 2 }                          // Delete All Chats + Delete Everything
