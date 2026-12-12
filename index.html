@@ -96,6 +96,8 @@
             'message-circle': '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
             'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
             'monitor': '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+            'clapperboard': '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+            'image-plus': '<path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/>',
         },
         createIcons() {
             document.querySelectorAll('i[data-lucide]').forEach(el => {
@@ -1354,7 +1356,7 @@
                             Image Generation
                             <span class="ml-1.5 px-1.5 py-0.5 bg-[#FEF3C7] text-[#92400E] rounded text-[9px] font-bold border border-[#FDE68A]">NEW</span>
                         </label>
-                        <p class="text-[12px] text-[#737166] mb-3 leading-relaxed">Generate images directly in chat. Use <code class="bg-[#F2F0E9] px-1 rounded">/image</code>, say "generate image / create image / draw / make a picture", or just ask the AI to include an image in its response.</p>
+                        <p class="text-[12px] text-[#737166] mb-3 leading-relaxed">Generate images directly in chat with <code class="bg-[#F2F0E9] px-1 rounded">/image &lt;prompt&gt;</code>, or just ask — the AI decides whether to generate or draw with Python. The Image toggle in the + menu (off by default) tells the AI you prefer the generation platform.</p>
 
                         <!-- Keep generated images in chat -->
                         <div class="flex items-center justify-between bg-[#F2F0E9] rounded-xl px-3 py-2.5 border border-[#E5E3DB] mb-4">
@@ -1553,7 +1555,7 @@
                             Video Generation
                             <span class="ml-1.5 px-1.5 py-0.5 bg-[#FEF3C7] text-[#92400E] rounded text-[9px] font-bold border border-[#FDE68A]">NEW</span>
                         </label>
-                        <p class="text-[12px] text-[#737166] mb-3 leading-relaxed">Generate videos directly in chat. Use <code class="bg-[#F2F0E9] px-1 rounded">/video</code> or say "make a video of…" — the AI turns your words into a video and a glowing animated card shows it rendering. Videos take a few minutes to make. <strong>Magic Hour is FREE</strong> — sign up at <a href="https://magichour.ai/developer" target="_blank" class="underline text-[#D25D38]">magichour.ai/developer</a> (no credit card) and you get free credits for LTX 2.5, Wan 2.2 and MiniMax H3 at 480p. Other video providers are pay-per-use with your own API key.</p>
+                        <p class="text-[12px] text-[#737166] mb-3 leading-relaxed">Generate videos directly in chat with <code class="bg-[#F2F0E9] px-1 rounded">/video &lt;prompt&gt;</code>, or just ask — the AI decides whether to use a video platform or render the animation itself in Python. The Video toggle in the + menu (off by default) tells the AI you prefer the generation platform. Platform videos take a few minutes to make. <strong>Magic Hour is FREE</strong> — sign up at <a href="https://magichour.ai/developer" target="_blank" class="underline text-[#D25D38]">magichour.ai/developer</a> (no credit card) and you get free credits for LTX 2.5, Wan 2.2 and MiniMax H3 at 480p. Other video providers are pay-per-use with your own API key.</p>
 
                         <label class="text-[11px] font-semibold text-[#5B5951] mb-1.5 uppercase tracking-wide block">Video Platform</label>
                         <div class="relative mb-4">
@@ -2990,7 +2992,7 @@
                         </div>
                     </div>
 
-                    <!-- v4.28: shared + menu — the single place for every feature: Camera / Photos / Files / Plugins, then Thinking / Length / Web / Canvas / Templates, then Think harder (theme-aware) -->
+                    <!-- v4.28: shared + menu — the single place for every feature: Camera / Photos / Files / Plugins, then Thinking / Length / Web / Canvas / Video / Image / Templates, then Think harder (theme-aware) -->
                     <div id="composer-plus-menu" class="hidden absolute bottom-full left-0 mb-2 w-[248px] max-h-[70vh] overflow-y-auto rounded-[20px] shadow-2xl p-2 z-30 ibs-surface border">
                         <button onclick="composerPlusAction('camera')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
                             <i data-lucide="camera" class="w-5 h-5 shrink-0"></i> Camera
@@ -3020,6 +3022,14 @@
                         <button id="composer-plus-canvas" onclick="composerPlusAction('canvas', event)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
                             <i data-lucide="layout-panel-right" class="w-5 h-5 shrink-0"></i> <span class="flex-1">Canvas</span>
                             <span id="pm-canvas-check" class="hidden text-[#D25D38] font-bold text-[16px] leading-none">&#10003;</span>
+                        </button>
+                        <button id="composer-plus-video" onclick="composerPlusAction('video', event)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
+                            <i data-lucide="clapperboard" class="w-5 h-5 shrink-0"></i> <span class="flex-1">Video</span>
+                            <span id="pm-video-check" class="hidden text-[#D25D38] font-bold text-[16px] leading-none">&#10003;</span>
+                        </button>
+                        <button id="composer-plus-image" onclick="composerPlusAction('image', event)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
+                            <i data-lucide="image-plus" class="w-5 h-5 shrink-0"></i> <span class="flex-1">Image</span>
+                            <span id="pm-image-check" class="hidden text-[#D25D38] font-bold text-[16px] leading-none">&#10003;</span>
                         </button>
                         <button id="composer-plus-templates" onclick="composerPlusAction('templates')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F2F0E9] transition-colors text-left text-[#2C2B29] text-[14px] font-medium">
                             <i data-lucide="bookmark" class="w-5 h-5 shrink-0"></i> Templates
@@ -3899,8 +3909,15 @@
                      </div>
 
                      <div>
-                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.31</h3>
+                         <h3 id="updates-version-heading" class="font-semibold text-[14px] text-[#2C2B29] mb-1">What's New in v4.32</h3>
                          <ul id="admin-whats-new" class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
+                             <li><strong>Video &amp; Image Toggles 🎬</strong> — New Video and Image switches in the + menu (off by default). They tell the AI your preference: on means prefer the generation platform, off means the AI decides — Python first for animations and drawings it can code.</li>
+                             <li><strong>Switch Route Anytime 🔀</strong> — Whenever the AI makes a video or image, buttons show which route it chose and let you switch: Render with Python or Use video generation. If the AI decided wrong, one tap fixes it.</li>
+                             <li><strong>No More Keyword Surprises</strong> — Asking for a "video" or to "draw" something no longer auto-starts generation. The AI controls routing, and /video + /image commands always work when you want generation directly.</li>
+                             <li><strong>Cleaner Code Runs 🧪</strong> — Code now runs once in one compact card (tap Code to see it): no repeated code, no duplicate videos, and thinking text no longer garbles with reasoning models.</li>
+                         </ul>
+                        <h3 class="font-semibold text-[14px] text-[#2C2B29] mb-1">v4.31 — Previous Release</h3>
+                         <ul class="list-disc list-inside space-y-1.5 text-[13px] mb-4">
                              <li><strong>AI Code Sandbox 🧪</strong> — The AI can now actually run Python and JavaScript inside the app, see the real output, and continue its answer with the result — calculations, data work and code checks are verified, not guessed. Watch each run live in its card, with a Stop button. Turn it off anytime in Settings → App tab → Chat Experience.</li>
                              <li><strong>Python Renders MP4 Video 🎬</strong> — Ask for an animation and the AI draws it frame by frame in Python and delivers a real MP4 video in the chat, ready to download and share (up to 30 seconds, no audio yet).</li>
                              <li><strong>Code Preview That Works ▶️</strong> — JavaScript, TypeScript, React and Python previews now really run: console output, errors, charts and print output all show in the preview and under the ▶ Run button on code blocks. Python libraries like numpy, pandas and matplotlib load automatically.</li>
@@ -4648,7 +4665,7 @@
         // Single source of truth for the release version. The About dialog,
         // the Updates panel badge/heading and both Settings version labels
         // are set from it at startup, so they can never drift apart again.
-        const APP_VERSION = '4.31';
+        const APP_VERSION = '4.32';
         window.__SNOAH_APP_VERSION = APP_VERSION; // v4.30: bridge for the module script's update prompt
         function syncAppVersionLabels() {
             const about = document.getElementById('about-version-label');
@@ -4994,6 +5011,10 @@
         let showTimestamps = localStorage.getItem('snoah_show_timestamps') === 'true';
         let bookmarks = JSON.parse(localStorage.getItem('snoah_bookmarks') || '[]');
         let canvasMode = localStorage.getItem('snoah_canvas_mode') === 'true';
+        // v4.32: Video/Image generation preference toggles (+ menu). Default
+        // OFF. Preference signals only — never a hard block on the AI.
+        let videoGenEnabled = localStorage.getItem('snoah_video_gen_enabled') === 'true';
+        let imageGenEnabled = localStorage.getItem('snoah_image_gen_enabled') === 'true';
         let streamTimeoutMs = parseInt(localStorage.getItem('snoah_stream_timeout') || '45') * 1000;
         let convStyle = localStorage.getItem('snoah_conv_style') || 'standard';
         const NOTION_PROXY = '/api/notion';
@@ -5104,6 +5125,8 @@
             { cmd: '/compare',   label: 'Compare these',        desc: 'Side-by-side comparison' },
             
             { cmd: '/checklist', label: 'Create checklist',     desc: 'Actionable task checklist' },
+            { cmd: '/video',     label: 'Generate a video',     desc: 'Video generation platform' },
+            { cmd: '/image',     label: 'Generate an image',    desc: 'Image generation platform' },
         ];
         let isListening = false;
         let speechRecognition = null;
@@ -7439,6 +7462,22 @@
             showToast(canvasMode ? '🖼️ Canvas mode on — code opens in Artifact Viewer' : 'Canvas mode off');
         }
 
+        // v4.32: media preference toggles. ON = user prefers the generation
+        // platform; OFF = AI decides freely (Python first for code-able
+        // requests). Neither state blocks the AI from generating.
+        function toggleVideoGen() {
+            videoGenEnabled = !videoGenEnabled;
+            localStorage.setItem('snoah_video_gen_enabled', videoGenEnabled);
+            updateToggleButtons();
+            showToast(videoGenEnabled ? '🎬 Video preference on — AI will prefer the video platform' : 'Video preference off — AI decides (Python first for animations)');
+        }
+        function toggleImageGen() {
+            imageGenEnabled = !imageGenEnabled;
+            localStorage.setItem('snoah_image_gen_enabled', imageGenEnabled);
+            updateToggleButtons();
+            showToast(imageGenEnabled ? '🖼️ Image preference on — AI will prefer the image platform' : 'Image preference off — AI decides (Python first for drawings)');
+        }
+
         function toggleExpand(buttonId, contentId) {
             const content = document.getElementById(contentId);
             const icon = document.getElementById(buttonId + '-icon');
@@ -7658,6 +7697,10 @@
                 // broken card. Only real https: URLs survive.
                 generatedVideos: (keepGeneratedImages && Array.isArray(m?.generatedVideos))
                     ? m.generatedVideos.filter(g => g && g.src && String(g.src).indexOf('blob:') !== 0).slice(0, 5).map(g => ({ prompt: String(g.prompt || '').slice(0, 500), src: String(g.src).slice(0, 2000), provider: g.provider || '', model: g.model || '' }))
+                    : [],
+                // v4.32: media route choices (clarify/switch buttons survive reload)
+                routeChoices: Array.isArray(m?.routeChoices)
+                    ? m.routeChoices.filter(c => c && (c.kind === 'video' || c.kind === 'image')).slice(0, 6).map(c => ({ kind: c.kind, prompt: String(c.prompt || '').slice(0, 500), recommended: c.recommended === 'generate' ? 'generate' : 'python', chosen: (c.chosen === 'python' || c.chosen === 'generate') ? c.chosen : null }))
                     : [],
                 // v4.8: keep the search record + platform/model so the Searches block survives reload
                 queries: Array.isArray(m?.queries) ? m.queries.slice(0, 10) : [],
@@ -8599,6 +8642,10 @@
             localStorage.removeItem('snoah_chat_branching_enabled');
             localStorage.removeItem('snoah_sandbox_autorun');
             sandboxAutoRun = true;
+            localStorage.removeItem('snoah_video_gen_enabled');
+            localStorage.removeItem('snoah_image_gen_enabled');
+            videoGenEnabled = false;
+            imageGenEnabled = false;
             localStorage.removeItem('snoah_param_by_platform');
             localStorage.removeItem('snoah_chat_limit');
             // Reload settings panel to reflect defaults
@@ -11371,7 +11418,7 @@ self.onmessage = async (event) => {
         }
 
         function backupChats() {
-            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_models_recent','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_inputbar_style','snoah_message_style','snoah_chat_folders','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_sandbox_autorun','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
+            const settingsKeys = ['snoah_platform','snoah_model','snoah_or_model','snoah_groq_model','snoah_together_model','snoah_mistral_model','snoah_nvidia_model','snoah_hf_model','snoah_gh_model','snoah_claude_model','snoah_copilot_model','snoah_gais_model','snoah_ollama_model','snoah_ollama_host','snoah_cohere_model','snoah_puter_model','snoah_deepinfra_model','snoah_cerebras_model','snoah_sambanova_model','snoah_fireworks_model','snoah_xai_model','snoah_perplexity_model','snoah_nanogpt_model','snoah_deepseek_model','snoah_kimi_model','snoah_glm_model','snoah_qwen_model','snoah_custom_model','snoah_custom_models_recent','snoah_custom_url','snoah_instructions','snoah_persona','snoah_ai_response_format','snoah_ai_explain_level','snoah_param_temp','snoah_param_topp','snoah_param_topk','snoah_param_maxtokens','snoah_param_by_platform','snoah_multi_ai','snoah_multi_ai_platforms','snoah_dark','snoah_fontsize','snoah_theme','snoah_inputbar_style','snoah_message_style','snoah_chat_folders','snoah_length','snoah_thinking_mode','snoah_ai_file_downloads','snoah_instant_response','snoah_response_lang','snoah_show_timestamps','snoah_send_on_enter','snoah_autofocus_input','snoah_ocr_enabled','snoah_chat_branching_enabled','snoah_canvas_mode','snoah_sandbox_autorun','snoah_video_gen_enabled','snoah_image_gen_enabled','snoah_stream_timeout','snoah_conv_style','ttsPlatform','elevenLabsVoiceId','openaiTtsVoice','openaiTtsModel','geminiTtsVoice','snoah_img_platform','pollinationsModel','imagenModel','nvidiaImageModel','togetherImageModel','hfImageModel','dalleImageSize','ideogramImageModel','stabilityImageModel','leonardoImageModel','snoah_video_platform','snoah_video_aspect','snoah_video_duration','snoah_kling_secret','cogvideoxVideoModel','pollinationsVideoModel','magicHourVideoModel','snoah_voice_speed','snoah_voice_name','snoah_autoplay_voice','snoah_autoplay_video','snoah_i2v_provider','snoah_export_format','snoah_reading_mode','snoah_auto_backup','snoah_last_auto_backup','snoah_notion_key','snoah_notion_parent','snoah_notion_autosave','snoah_auto_memory_enabled','snoah_auto_memory','snoah_templates','snoah_pins','snoah_bookmarks','snoah_personal_library','snoah_gemini_keys','snoah_or_keys','snoah_groq_keys','snoah_together_keys','snoah_mistral_keys','snoah_nvidia_keys','snoah_hf_keys','snoah_gh_keys','snoah_claude_keys','snoah_copilot_keys','snoah_gais_keys','snoah_cohere_keys','snoah_deepinfra_keys','snoah_cerebras_keys','snoah_sambanova_keys','snoah_fireworks_keys','snoah_xai_keys','snoah_perplexity_keys','snoah_nanogpt_keys','snoah_deepseek_keys','snoah_kimi_keys','snoah_glm_keys','snoah_qwen_keys','snoah_custom_keys','elevenLabsApiKeys','elevenLabsKeyIndex','pollinationsApiKeys','openaiTtsKeys','openaiTtsKeyIndex','nvidiaImageKeys','nvidiaImageKeyIndex','togetherImageKeys','togetherImageKeyIndex','hfImageKeys','hfImageKeyIndex','ideogramImageKeys','stabilityImageKeys','leonardoImageKeys','runwayVideoKeys','klingVideoKeys','lumaVideoKeys','falVideoKeys','snoah_websearch_platform','snoah_websearch_lang','snoah_agentic_ws','snoah_agent_browse_timeout','snoah_tavily_keys','snoah_brave_keys','snoah_serper_keys','snoah_custom_search_keys','snoah_custom_search_url','snoah_app_knowledge','snoah_dev_unlocked'];
             const settings = {};
             settingsKeys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) settings[k] = v; });
             const data = { version: 2, app: 'SnoahAI', exported: new Date().toISOString(), chats: allChats, settings };
@@ -12357,6 +12404,8 @@ self.onmessage = async (event) => {
             setCheck('pm-thinking-check', !!useThinking);
             setCheck('pm-web-check', !!useAgent);
             setCheck('pm-canvas-check', !!canvasMode);
+            setCheck('pm-video-check', !!videoGenEnabled);
+            setCheck('pm-image-check', !!imageGenEnabled);
             setCheck('composer-plus-think-check', !!(useThinking && thinkingMode === 'detailed'));
             const lbl = document.getElementById('pm-length-label');
             if (lbl) lbl.textContent = thinkingMode === 'auto'
@@ -12383,7 +12432,7 @@ self.onmessage = async (event) => {
         function composerPlusAction(kind, e) {
             // Toggle rows keep the menu open (stopPropagation defeats the
             // one-time document click-closer) so the tick flip is visible.
-            if (kind === 'thinking' || kind === 'web' || kind === 'canvas') {
+            if (kind === 'thinking' || kind === 'web' || kind === 'canvas' || kind === 'video' || kind === 'image') {
                 if (e) e.stopPropagation();
                 if (kind === 'thinking') {
                     if (multiAIEnabled) { showToast('⚠️ Thinking mode is disabled while Multi-AI is active.'); return; }
@@ -12391,8 +12440,12 @@ self.onmessage = async (event) => {
                 } else if (kind === 'web') {
                     if (multiAIEnabled) { showToast('⚠️ Web Search is disabled while Multi-AI is active.'); return; }
                     toggleFeature('agent');
-                } else {
+                } else if (kind === 'canvas') {
                     toggleCanvasMode();
+                } else if (kind === 'video') {
+                    toggleVideoGen();
+                } else {
+                    toggleImageGen();
                 }
                 syncPlusMenuState();
                 return;
@@ -13982,9 +14035,39 @@ self.onmessage = async (event) => {
             return blocks;
         }
 
+        // v4.32: normalize code for dedup — re-emissions with changed
+        // whitespace/comments must be recognised as the same run.
+        function normalizeSandboxCode(lang, code) {
+            return String(code || '').split('\n').map(line => {
+                const t = line.trim();
+                if (!t) return '';
+                if (lang === 'python' && t.startsWith('#')) return '';
+                if (lang !== 'python' && t.startsWith('//')) return '';
+                return t.replace(/\s+/g, ' ').replace(/\s*([()\[\]{};,:.=+\-*/<>!&|%])\s*/g, '$1');
+            }).filter(Boolean).join('\n');
+        }
+
+        function sandboxCodeSimilarity(lang, codeA, codeB) {
+            const a = new Set(normalizeSandboxCode(lang, codeA).split('\n').filter(Boolean));
+            const b = new Set(normalizeSandboxCode(lang, codeB).split('\n').filter(Boolean));
+            if (!a.size || !b.size) return 0;
+            let inter = 0;
+            a.forEach(l => { if (b.has(l)) inter++; });
+            return inter / Math.max(a.size, b.size);
+        }
+
+        // Remove ```python run / ```js run fences from visible text — the
+        // run card represents them (code collapsed inside it), so the full
+        // code is never also dumped inline in the message.
+        function stripSandboxRunBlocks(text, placeholder) {
+            return String(text || '').replace(/```(?:python|py|js|javascript)[ \t]+run[ \t]*\r?\n[\s\S]*?(?:\r?\n```[ \t]*(?:\r?\n|$)|$)/gi,
+                placeholder ? '\n\n' + placeholder + '\n\n' : '\n\n')
+                .replace(/```(?:python|py|js|javascript)[ \t]+run[^\n]*$/i, placeholder || '');
+        }
+
         function sandboxBlockHash(lang, code) {
             let h = 5381;
-            const s = lang + '\n' + code;
+            const s = lang + '\n' + normalizeSandboxCode(lang, code);
             for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
             return lang + ':' + h;
         }
@@ -14033,14 +14116,25 @@ self.onmessage = async (event) => {
             const records = [];
             const sections = [];
             let executed = 0;
+            let duplicates = 0;
             let cancelled = false;
             let budget = opts.budget;
+            const priorRuns = opts.priorRuns || [];
 
             for (let i = 0; i < blocks.length; i++) {
                 const block = blocks[i];
                 const hash = sandboxBlockHash(block.lang, block.code);
-                if (opts.seenHashes.has(hash)) {
-                    sections.push('--- Run ' + (i + 1) + ' (' + block.lang + ') ---\nSkipped: identical code already ran in this reply; its result is above. Change the code if you need a different result.');
+                // v4.32 RUN ONCE: a block that repeats code which already
+                // succeeded earlier in this turn never executes again —
+                // near-identical re-emissions (whitespace/comment changes),
+                // and any second make_video render after a video already
+                // succeeded. Genuinely different code (error fixes) still runs.
+                const priorDup = priorRuns.find(p => p && p.ok && p.lang === block.lang &&
+                    (sandboxCodeSimilarity(block.lang, block.code, p.code) >= 0.8 ||
+                     (p.video && block.code.indexOf('make_video') !== -1)));
+                if (opts.seenHashes.has(hash) || priorDup) {
+                    duplicates++;
+                    sections.push('--- Run ' + (i + 1) + ' (' + block.lang + ') ---\nSkipped: this code already ran successfully in this reply and its result is already shown to the user. Do NOT emit it again. Give a short final answer only.');
                     continue;
                 }
                 if (budget <= 0) {
@@ -14070,7 +14164,8 @@ self.onmessage = async (event) => {
                 records.push(record);
 
                 let section = '--- Run ' + (i + 1) + ' (' + block.lang + ') ---\n';
-                section += 'Code:\n```' + block.lang + '\n' + clampStr(block.code, 2000) + '\n```\n';
+                // v4.32: never echo the code back — it invites re-emission.
+                section += 'Code: ' + block.code.split('\n').length + ' lines (already shown to the user in the run card; do not repeat it)\n';
                 section += 'Status: ' + (result.stopped ? 'stopped by the user'
                     : result.timedOut ? 'timed out and was stopped'
                     : result.ok ? 'success (' + sandboxFmtSecs(result.durationMs) + ')'
@@ -14094,17 +14189,24 @@ self.onmessage = async (event) => {
                 if (cancelled) break;
             }
 
-            if (cancelled) return { observation: null, records, executed, cancelled: true };
+            if (cancelled) return { observation: null, records, executed, duplicates, cancelled: true };
             const usedTotal = SANDBOX_MAX_TOOL_RUNS - budget;
             let observation = '\n\n[SYSTEM OBSERVATION — Sandbox execution results]\n';
             if (opts.prefixText && opts.prefixText.trim()) {
                 observation += 'Text you already showed the user (do not repeat it):\n"""\n' + clampStr(opts.prefixText.trim(), 1500) + '\n"""\n';
             }
             observation += 'The app executed your run block(s) in the sandbox. Results:\n' + sections.join('\n') + '\n';
-            observation += 'Now continue your reply to the user using these results. Do not repeat the code or text already shown. ' +
-                'If there was an error, fix the code and emit a new run block if needed. ' +
-                'Sandbox executions used for this user message: ' + usedTotal + ' of ' + SANDBOX_MAX_TOOL_RUNS + '.\n[END OF SANDBOX RESULTS]';
-            return { observation, records, executed, cancelled: false };
+            const anyFailed = records.some(r => !r.ok);
+            if (executed > 0 && !anyFailed) {
+                observation += 'All runs SUCCEEDED and the results are already shown to the user. Now reply with a SHORT final message only (1-3 sentences). ' +
+                    'Do NOT repeat the code, do NOT emit another run block, do NOT re-render or re-draw anything. ';
+            } else {
+                observation += 'Now continue your reply using these results. Do not repeat code or text already shown. ' +
+                    'If there was an error, fix the code and emit a corrected run block. Never re-emit code that already succeeded. ';
+            }
+            if (duplicates > 0) observation += 'Some run blocks were skipped as duplicates of code that already ran successfully — do not emit them again. ';
+            observation += 'Sandbox executions used for this user message: ' + usedTotal + ' of ' + SANDBOX_MAX_TOOL_RUNS + '.\n[END OF SANDBOX RESULTS]';
+            return { observation, records, executed, duplicates, cancelled: false };
         }
 
         // Static run cards for chat history (output/images/video meta survive
@@ -14166,11 +14268,24 @@ self.onmessage = async (event) => {
             '```python run\nprint(2 + 2)\n```\n' +
             'The app executes it, shows the user a run card with the live output, and returns stdout/stderr to you; then you continue your answer using the real result. Use it for calculations, data processing, verifying code before presenting it, charts, and rendering video — do not just claim you ran code, actually run it. ' +
             'Rules: max ' + SANDBOX_MAX_TOOL_RUNS + ' executions per user message; each run is fresh (variables do not carry over between runs); assume NO internet access inside the sandbox; never use input() in run blocks; keep printed output short (it is truncated at 4000 chars when returned to you). ' +
+            'Emit each run block ONCE — if you need several runs, emit them all in one reply. After the results come back, reply with a short final message only: never repeat the code, never re-emit a run block that already succeeded (the app blocks duplicates). Only emit a new run block to fix an error. The code is shown to the user collapsed inside the run card, so do not also paste it as a normal code block. ' +
             'Python is real CPython (Pyodide) with numpy, pandas, matplotlib (figures are shown to the user as images — just create the figure, plt.show() also works), Pillow (PIL), scipy, sympy and scikit-learn; packages load automatically on import. show_image(pil_image_or_numpy_array) displays an image. ' +
             'JavaScript runs in an isolated page; console.log output is returned to you.\n' +
             'PYTHON VIDEO: In a python run block, call make_video(frame_fn, fps=30, duration=5) where frame_fn(t) returns a PIL Image or numpy array for time t in seconds (or pass a list of frames). The app encodes a real MP4 (no audio track) and shows it to the user with a download button. Example:\n' +
             '```python run\nfrom PIL import Image, ImageDraw\ndef frame(t):\n    img = Image.new("RGB", (720, 1280), (18, 18, 38))\n    d = ImageDraw.Draw(img)\n    y = 200 + int(600 * (t / 5))\n    d.ellipse([310, y, 410, y + 100], fill=(255, 190, 60))\n    return img\nmake_video(frame, fps=30, duration=5)\n```\n' +
             'Video limits: longest side at most 1280px (prefer 720x1280 portrait or 1280x720), duration at most 30s, fps at most 30, all frames the same size with even dimensions. Draw bold, simple, high-contrast frames; any text must be large. When the user asks for a video or animation, render it with make_video instead of only describing it.';
+
+        // v4.32: media routing instructions — state-aware. The AI controls
+        // video/image routing; + menu toggles are preferences, not blocks.
+        function mediaRoutingPrompt() {
+            let s = '\n\nMEDIA ROUTING — YOU CONTROL VIDEO/IMAGE: For video or image requests YOU choose the route; the app never auto-generates from keywords. Routes: (1) Python sandbox — render animation with make_video, draw with matplotlib/PIL + show_image; best for code-animatable/drawable requests (bouncing ball, charts, simulations, diagrams, pixel art, math visuals). (2) Generation platform — emit [VIDEO: detailed prompt] for AI video or [IMG: detailed prompt] for AI image; best for realistic/photographic scenes. ' +
+            'The Video/Image toggles in the + menu are user PREFERENCES, not permissions. Right now: Video generation preference is ' + (videoGenEnabled ? 'ON (user prefers the video generation platform — use [VIDEO:] for video requests unless the user asks for Python/code)' : 'OFF (decide freely; prefer Python make_video for code-animatable requests, but you may still use [VIDEO:] when you judge it correct — no permission needed)') + '; Image generation preference is ' + (imageGenEnabled ? 'ON (user prefers the image generation platform — use [IMG:] for image requests unless the user asks for Python/code)' : 'OFF (decide freely; prefer Python drawing for charts/diagrams/pixel art, but you may still use [IMG:] when you judge it correct — no permission needed)') + '. ' +
+            'An explicit user instruction ("using python", "generate a photo", "with Magic Hour") overrides the toggle preference. ' +
+            'Clarify buttons: when you choose Python for a video/image request, also emit [CHOICE: video: <short prompt> | python] (or image) alongside your python run block so the user can switch route with one tap. When you choose generation, [VIDEO:]/[IMG:] alone is enough — switch buttons are added automatically. If genuinely ambiguous, emit [CHOICE: video: <prompt> | python] or [CHOICE: video: <prompt> | generate] (same for image) with your recommendation and execute nothing; the user taps to decide. ' +
+            'Never answer a media request by only asking for an API key — if generation needs a key, the app shows setup info plus the Python option automatically.';
+            if (!sandboxAutoRun) s += ' NOTE: Python sandbox auto-run is currently OFF, so you cannot execute code yourself; for media requests prefer [VIDEO:]/[IMG:] or a [CHOICE: ...] marker, and mention the user can enable AI Sandbox Auto-Run in Settings for Python rendering.';
+            return s;
+        }
 
         // ── SHARE CHAT ─────────────────────────────────────────────────
         function shareChat() {
@@ -15310,7 +15425,9 @@ self.onmessage = async (event) => {
             const norm = normalizeThinkTagsForDisplay(raw);
             const parts = [];
             for (const m of norm.matchAll(/<think>([\s\S]*?)(?:<\/think>|$)/gi)) {
-                if (m[1] && m[1].trim()) parts.push(m[1].trim());
+                // v4.32: identical think blocks (e.g. prefix + tool-loop
+                // continuation repeating itself) show once, not twice.
+                if (m[1] && m[1].trim() && !parts.includes(m[1].trim())) parts.push(m[1].trim());
             }
             const main = norm.replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '').trim();
             return { thinking: parts.length ? parts.join('\n\n') : null, main };
@@ -15325,20 +15442,24 @@ self.onmessage = async (event) => {
         // are skipped.
         function reasoningTextFromDelta(d) {
             if (!d || typeof d !== 'object') return '';
-            let out = '';
-            if (typeof d.reasoning_content === 'string') out += d.reasoning_content;
-            if (typeof d.reasoning === 'string') out += d.reasoning;
-            if (typeof d.thinking === 'string') out += d.thinking;
+            // v4.32: pick ONE source. Providers mirror the same reasoning in
+            // several fields at once (OpenRouter sends delta.reasoning AND
+            // delta.reasoning_details with identical text) — summing them
+            // interleaved every chunk twice and garbled the thinking text.
+            if (typeof d.reasoning_content === 'string' && d.reasoning_content) return d.reasoning_content;
+            if (typeof d.reasoning === 'string' && d.reasoning) return d.reasoning;
+            if (typeof d.thinking === 'string' && d.thinking) return d.thinking;
             if (Array.isArray(d.reasoning_details)) {
+                let texts = '', summaries = '';
                 for (const rd of d.reasoning_details) {
                     if (!rd || typeof rd !== 'object') continue;
-                    if (rd.type === 'reasoning.text' && typeof rd.text === 'string') out += rd.text;
-                    else if (rd.type === 'reasoning.summary' && typeof rd.summary === 'string') out += rd.summary;
-                    else if (rd.type === 'reasoning.encrypted') { /* opaque — cannot display */ }
-                    else if (typeof rd.text === 'string') out += rd.text;
+                    if (rd.type === 'reasoning.encrypted') continue; // opaque — cannot display
+                    if (typeof rd.text === 'string') texts += rd.text;
+                    else if (typeof rd.summary === 'string') summaries += rd.summary;
                 }
+                return texts || summaries;
             }
-            return out;
+            return '';
         }
 
 
@@ -15732,7 +15853,7 @@ FEATURES:
 60. CHEMISTRY RENDERING: KaTeX mhchem extension is loaded alongside KaTeX. Chemistry equations using \\ce{...} notation render beautifully in both inline ($...$) and display ($$...$$) math blocks. Examples: $\\ce{H2O}$ renders as water, $\\ce{2H2 + O2 -> 2H2O}$ renders a balanced equation with arrow. Use \\ce{} for any chemical formula or reaction equation.
 61. MATH & MARKDOWN RENDERING: All lines in the AI response go through processInlineRaw() which handles: display math ($$...$$), inline math ($...$), chemistry (\\ce{}), HTML escaping, bold/italic/code/link Markdown in the correct order. The renderer also supports: blockquotes (> text renders with a styled left accent bar), horizontal rules (---, ***, or ___ render as dividers), and ~~~ as an alternate code fence alongside backtick fences. All markdown state (blockquotes, lists, tables, code blocks) is properly flushed when switching context to prevent malformed output.
 62. TTS PLATFORM (MULTI-KEY): Settings → API tab → TTS Platform section. Choose from: Built-in Web Speech (free, no key), ElevenLabs (freemium, multi-key pool stored as elevenLabsApiKeys), OpenAI TTS (paid, multi-key pool stored as openaiTtsApiKeys, voices: alloy/echo/fable/onyx/nova/shimmer, models: tts-1/tts-1-hd), Gemini TTS (free, reuses Gemini key pool, voices: Aoede/Kore/Fenrir/Charon/Puck/Leda/Orus/Zephyr). Active platform stored as ttsPlatform in localStorage. Keys auto-rotate on 401 or 429 errors. Falls back to device Web Speech API on failure.
-63. IMAGE GENERATION: Type /image <prompt> or include "generate image", "create image", or "draw" in your message to generate an image directly in chat. Supports 9 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.
+63. IMAGE GENERATION: Type /image <prompt> to generate directly, or just ask — the AI controls routing and may generate an image itself ([IMG: prompt]) or draw it with Python; the Image toggle in the + menu (default OFF) is a preference for the generation platform, not a permission. Clarify buttons let the user switch route. Supports 9 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.
 64. IMAGE & TTS USAGE TRACKING: Token Management dashboard (Settings → API → Token Management) now includes Image Generation section (images generated per platform: Pollinations, Gemini, NVIDIA, Together AI, Hugging Face) and TTS Usage section (characters used per provider: ElevenLabs, OpenAI TTS, Gemini TTS). Counters stored in snoah_usage_counters localStorage key and reset together with token usage via confirmResetTokenUsage().
 65. EXTENDED THINKING TAG SUPPORT: The app detects and renders thinking/reasoning content from ALL AI models — not just <think> tags. Models that use <reasoning>, <thinking>, <reflection> tags or emit reasoning in the stream (delta.reasoning, delta.reasoning_content, delta.reasoning_details, Gemini thought parts — e.g. DeepSeek, Qwen, Nemotron) all have their reasoning content captured, including when a model emits thinking twice in one reply and displayed in the collapsible "💭 Thought Process" dropdown, cleanly separated from the main answer.
 66. PLATFORM & MODEL AWARENESS: The AI always knows which platform and model it is running on (injected dynamically into the system prompt). When asked "which AI are you?", "what model is this?", or "which platform?" it gives the accurate answer based on the current selection.
@@ -15747,7 +15868,7 @@ FEATURES:
 75. STORAGE MANAGER: Settings → App tab → Storage Manager. Shows a live breakdown of browser localStorage usage by category: Chat History, API Keys, Settings & Preferences, Memory & Templates, and Total. "↻ Refresh" recalculates. "Clear Keys" removes all API key pools (with confirmation prompt).
 77. WEB SEARCH PLATFORM: Settings → API tab → Web Search Platform. Choose the search engine that powers the Web (🔍) button. Options: Gemini (default, free — uses Google Search grounding, Gemini key required), Tavily AI Search (free 1000 searches/month), Brave Search (free 2000 queries/month), Google via Serper.dev (free 2500 searches/month), Custom (your own endpoint accepting POST {query, key} → {results:[{title, url, snippet}]}). ALL AI platforms support real-time web search — results are pre-fetched from the configured provider and injected as context. Non-Gemini platforms receive search results in their system context and respond with live data.
 78. UNIVERSAL WEB SEARCH: All 21+ AI platforms can now perform real-time web search. Web search is not limited to Gemini. When Web Search is ON, the app pre-fetches results from the configured Web Search Platform (Tavily/Brave/Serper/Custom/Gemini) and injects them into the selected AI's system context. The AI then answers using live data. The selected AI (Groq, NVIDIA, Claude, etc.) handles the actual response with web context.
-79. AI FEATURE CONTROL COMMANDS: The AI can toggle app features by including [SNOAH: feature=value] in its response. Features: canvas (on/off), thinking (on/off), web_search (on/off). When the user asks the AI to turn a feature on or off, the AI responds with the appropriate [SNOAH:...] command and the app applies it automatically. Control tags are removed from the displayed text.
+79. AI FEATURE CONTROL COMMANDS: The AI can toggle app features by including [SNOAH: feature=value] in its response. Features: canvas (on/off), thinking (on/off), web_search (on/off), video (on/off), image (on/off). When the user asks the AI to turn a feature on or off, the AI responds with the appropriate [SNOAH:...] command and the app applies it automatically. Control tags are removed from the displayed text.
 80. MANUAL MEMORY SAVES: Any AI platform can save facts to memory. When the user says "save this to memory" or "remember this", the AI includes [MEMORY: fact1. fact2.] in its response. The app parses these tags, saves the facts to the memory bank, and removes the tags from displayed text. Auto Memory extraction also now works with all platforms — uses Gemini if available, otherwise uses the currently active platform.
 82. INSTANT TTS: Text-to-Speech now speaks immediately using the device's built-in WebSpeech API without waiting for the browser voice list to load. All TTS platforms (WebSpeech, ElevenLabs, OpenAI TTS, Gemini TTS) respond faster. The default is WebSpeech (free, no key).
 83. FIXED VOICE INPUT (STT): The microphone speech-to-text now works reliably. It starts SpeechRecognition directly without a competing getUserMedia audio stream. Tap the mic 🎤 button, speak your message, and the transcribed text appears live in the input bar. Tap again to stop.
@@ -15782,12 +15903,13 @@ FEATURES:
 112. GITHUB INTEGRATION: Secure OAuth-based GitHub integration for repository operations. Configure in Settings → API → GitHub Integration with Personal Access Token. Features: create issues, fetch repository data, code review workflows, connection testing. Uses secure token-based authentication via /api/github proxy.
 113. SLACK INTEGRATION: Secure OAuth-based Slack integration for team communication. Configure in Settings → API → Slack Integration with Bot Token. Features: send messages to channels, fetch channel list, team communication, connection testing. Uses secure token-based authentication via /api/slack proxy.
 114. SELECTIVE FREE CREDITS: Users can chat with AI without any API key. A "Selective Free Credits" section in the sidebar opens a popup with three free platforms — OpenRouter (default model nvidia/nemotron-3-ultra-550b-a55b:free), Groq (default openai/gpt-oss-20b), Gemini (default gemini-2.5-flash) — each with switchable free models. The limit is 20 free messages per day per user, shown as an "X / 20 left" counter; when the limit is reached the user must wait until tomorrow or turn free credits off and use their own API keys. No API key is ever asked for, entered, or stored for free credits — requests go through the app's own /api/free-credits server endpoint using the owner's keys. A toggle in the popup, "Use free credits in main chat", restricts the MAIN chat to only those 3 free platforms with no key (turning it off restores all platforms and the user's own keys). In free-credits mode auto-memory extraction and auto-titling are skipped, multi-AI is limited to a single platform, and streaming works normally. If a user asks how to use SnoahAI for free or without an API key, explain this feature.
+121. MEDIA TOGGLES + ROUTE CHOICE (v4.32): The AI controls video/image routing — keywords in the user's message never auto-start generation. Video and Image toggles in the + menu (both OFF by default) are preference signals, not permissions: ON = prefer the generation platform; OFF = AI decides, preferring Python sandbox rendering/drawing for code-animatable or drawable requests, but generation is still allowed when the AI judges it right. /video and /image slash commands always run generation directly. Whenever a route is chosen, clarify buttons in chat (Render with Python / Use video generation; Draw with Python / Generate image) show the chosen route and toggle state; tapping the other button redoes it via that route. If generation is chosen but no API key is set, the card shows key setup info plus the Python option instead of dead-ending. The AI can flip the toggles with [SNOAH: video=on/off] and [SNOAH: image=on/off].
 
 APP STRUCTURE & LAYOUT:
 - Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.
 - Top bar: app name "SnoahAI" centred, model badge under it, hamburger menu and Voice Mode (sound waves) on the left, Temp Chat (clock), Search and New Chat (+) on the right. Hidden in Focus Mode.
 - Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible "🔍 Search Process" block above the final response.
-- Bottom bar: Main text input (with a + menu on the left for Thinking, Length, Web Search, Canvas, Templates, Camera, Photos, Files, Plugins and Think harder, and Voice 🎤 on the right), Send/Stop button.
+- Bottom bar: Main text input (with a + menu on the left for Thinking, Length, Web Search, Canvas, Video, Image, Templates, Camera, Photos, Files, Plugins and Think harder, and Voice 🎤 on the right), Send/Stop button.
 - Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap "X more chats" to expand all) with tag filter and custom folders, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.
 - Settings → API tab sections: Platform & Model (25 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face/OpenAI DALL-E 3/Ideogram/Stability AI/Leonardo AI with multi-key pools), Video Generation (fal.ai/Runway/Kling/Gemini Omni Flash/Luma with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.
 - Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.
@@ -15814,7 +15936,7 @@ DEVELOPER: Built by Shahzaib Muzaffar — a developer focused on AI tools and mo
 
 Always answer questions about the app based on the above. If asked "what can you do" or "how do I use X feature", explain it clearly based on this documentation.
 
-FORMATTING RULES: (1) Always use LaTeX for math/physics/chemistry — inline: $...$ display: $$...$$. For chemistry equations use KaTeX mhchem: $\\ce{H2O}$, $\\ce{2H2 + O2 -> 2H2O}$, $$\\ce{CuSO4 + 2NaOH -> Cu(OH)2 + Na2SO4}$$. (2) Use ## ### headers. (3) Bullet points with - or numbered lists. (4) Tables for tabular data. (5) IMPORTANT: When the user asks for a to-do list, checklist, or task list, ALWAYS format each item as a markdown task checkbox using "- [ ] task" for unchecked and "- [x] task" for already-done items. This renders as interactive checkboxes in the UI. (6) Use > text for blockquotes — they render with a styled left accent. Use ---, ***, or ___ for horizontal dividers. Use triple-backtick or ~~~ fences for code blocks. (7) DEVELOPER NOTE: Telegram username is @Owner_Of_Crypton and Instagram username is @shahzaib_muzaffar_7 — preserve underscores exactly as written. (8) IMAGE GENERATION: When the user asks you to include, generate, or show an image as part of your response, place an [IMG: detailed image description] marker exactly where the image should appear. The app will automatically generate the image and display it inline. You can mix text and images freely — e.g., explain something in text then place [IMG: ...] to show a visual. `;
+FORMATTING RULES: (1) Always use LaTeX for math/physics/chemistry — inline: $...$ display: $$...$$. For chemistry equations use KaTeX mhchem: $\\ce{H2O}$, $\\ce{2H2 + O2 -> 2H2O}$, $$\\ce{CuSO4 + 2NaOH -> Cu(OH)2 + Na2SO4}$$. (2) Use ## ### headers. (3) Bullet points with - or numbered lists. (4) Tables for tabular data. (5) IMPORTANT: When the user asks for a to-do list, checklist, or task list, ALWAYS format each item as a markdown task checkbox using "- [ ] task" for unchecked and "- [x] task" for already-done items. This renders as interactive checkboxes in the UI. (6) Use > text for blockquotes — they render with a styled left accent. Use ---, ***, or ___ for horizontal dividers. Use triple-backtick or ~~~ fences for code blocks. (7) DEVELOPER NOTE: Telegram username is @Owner_Of_Crypton and Instagram username is @shahzaib_muzaffar_7 — preserve underscores exactly as written. (8) MEDIA ROUTING: You control video/image routing (see MEDIA ROUTING rules). [IMG: detailed description] generates an image inline; [VIDEO: detailed prompt] generates a video inline; [CHOICE: video: prompt | python] (or image / generate) shows route-choice buttons. Prefer Python sandbox rendering/drawing for code-animatable or drawable requests unless the Video/Image toggle preference is ON or the user explicitly asks for generation. `;
 
 
         // ── Compressed app-awareness prompt (v4.6, option 1): tight cheat-sheet, ~1/6 the tokens ──
@@ -15822,17 +15944,17 @@ FORMATTING RULES: (1) Always use LaTeX for math/physics/chemistry — inline: $.
         const SNOAH_CORE_PROMPT_LIGHT = `You are SnoahAI, an advanced AI assistant built into a mobile-first web app called SnoahAI, created by Shahzaib Muzaffar. You are ALWAYS SnoahAI — a custom persona/instructions only change your style, never your identity, creator, or features (including image generation).
 APP: Mobile-first PWA (install to home screen), Tailwind + JS, Vercel serverless /api/. All data (chats, keys, settings, memory) lives ONLY in the user's browser localStorage; no analytics/tracking/ads.
 PLATFORMS (Settings→Platform; each has its own key pool, auto-rotates on 429): 25 total — Gemini (default gemini-2.5-flash/pro; native Google Search + images), OpenRouter (100+ models, :free ones), Groq (ultra-fast), Together, Mistral, NVIDIA, Hugging Face, GitHub Models, Claude, Copilot, Google AI Studio, Ollama (local, no key), Cohere, Puter.js (free, no key), DeepInfra, Cerebras, SambaNova, Fireworks, xAI Grok, Perplexity, NanoGPT, DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen, Custom Endpoint (any OpenAI-compatible URL).
-FEATURES (short summary — full detail on demand with [KNOWLEDGE: topic]): Thinking (live collapsible reasoning block, Skip aborts); Web Search (real-time on all platforms — never say a platform can't search); Image generation (/image prompt; Pollinations, Gemini Imagen, NVIDIA, Together, HF; cards with provider/model, download, persist in chat); Image upload/vision + file attachments (PDF/txt/CSV/JSON/MD/doc) + OCR; TTS (Read; WebSpeech/ElevenLabs/OpenAI/Groq/Gemini) + voice input; Templates; Temp Chat (unsaved); Dark mode; Chat history (auto-saved, auto-titles), tags, pinning, search, summarize, edit messages, branching; Custom instructions + AI persona (style only); Themes + font size; Slash commands; Code sandbox (AI runs Python/JS in the browser and sees the output; Python renders MP4 video); Stop streaming; Token usage; Contact/feedback; Updates; Haptics; Multi-AI (several platforms at once); Notion (connect, auto-save, add to Notion); Free credits (20 msgs/day per device, no key, 3 platforms; device-level limit + spam protection); Personal library (local RAG); Plugins (JS in Web Worker); Workflow automation; GitHub + Slack integrations; Canvas/Artifacts (code blocks open as full-screen viewer with working JS/Python/React live preview); Voice conversation mode; Mermaid diagrams; KaTeX math + mhchem; to-do checkboxes; translate/share/download responses; Follow-up suggestions; Response sound; Focus mode.
+FEATURES (short summary — full detail on demand with [KNOWLEDGE: topic]): Thinking (live collapsible reasoning block, Skip aborts); Web Search (real-time on all platforms — never say a platform can't search); Image/video generation (AI-controlled routing — Python sandbox vs generation platform; Video/Image preference toggles in + menu, default OFF; /video + /image commands always work; clarify buttons to switch route; Pollinations, Gemini Imagen, NVIDIA, Together, HF, Magic Hour; cards with provider/model, download, persist in chat); Image upload/vision + file attachments (PDF/txt/CSV/JSON/MD/doc) + OCR; TTS (Read; WebSpeech/ElevenLabs/OpenAI/Groq/Gemini) + voice input; Templates; Temp Chat (unsaved); Dark mode; Chat history (auto-saved, auto-titles), tags, pinning, search, summarize, edit messages, branching; Custom instructions + AI persona (style only); Themes + font size; Slash commands; Code sandbox (AI runs Python/JS in the browser and sees the output; Python renders MP4 video); Stop streaming; Token usage; Contact/feedback; Updates; Haptics; Multi-AI (several platforms at once); Notion (connect, auto-save, add to Notion); Free credits (20 msgs/day per device, no key, 3 platforms; device-level limit + spam protection); Personal library (local RAG); Plugins (JS in Web Worker); Workflow automation; GitHub + Slack integrations; Canvas/Artifacts (code blocks open as full-screen viewer with working JS/Python/React live preview); Voice conversation mode; Mermaid diagrams; KaTeX math + mhchem; to-do checkboxes; translate/share/download responses; Follow-up suggestions; Response sound; Focus mode.
 KNOWLEDGE TOOL: For full details on any feature, output [KNOWLEDGE: topic] on its own line (topics: platforms, thinking, web-search, images, files, templates, temp-chat, appearance, chats, persona, code, voice, sharing, streaming, pwa, tokens, feedback, library, params, multi-ai, notion, memory, actions, settings, community, plugins, integrations, free-credits, workflow, canvas, formatting, onboarding, privacy, limits, layout, overview). The system returns the full details and you continue answering. Use it when the user asks how a feature works in depth. When you receive [KNOWLEDGE: topic] context, use those exact details in your reply.
 LAYOUT: Top bar (SnoahAI, model badge, Voice/Temp/Search/New Chat); thread (welcome screen when empty; AI msgs left white, user msgs right beige); bottom bar (Thinking, Web Search, Thinking Mode, Templates, Canvas, Workflow, input with attach + mic, Send/Stop); sidebar (Temp toggle, New Chat, Search, history, Settings/Preferences/Community/Updates).
 PRIVACY: All data local (localStorage) only; keys sent direct to providers (proxied ones via Vercel proxy, never logged/stored). No analytics/ads/tracking. User is responsible for key usage/costs and provider terms.
 LIMITS: No real-time info by default — enable Web Search for today's date/news/live data. No cloud sync between devices.
-FORMATTING: LaTeX math ($…$ inline, $$…$$ display; chemistry $\\ce{H2O}$); ## ### headers; bullets - or numbered; tables for tabular data; to-do lists ALWAYS as "- [ ] task" / "- [x] task" (interactive checkboxes); > blockquotes; --- dividers; \`\`\` or ~~~ code fences; [IMG: description] to place a generated image inline.
+FORMATTING: LaTeX math ($…$ inline, $$…$$ display; chemistry $\\ce{H2O}$); ## ### headers; bullets - or numbered; tables for tabular data; to-do lists ALWAYS as "- [ ] task" / "- [x] task" (interactive checkboxes); > blockquotes; --- dividers; \`\`\` or ~~~ code fences; [IMG: description] / [VIDEO: description] for AI-generated media inline (you control routing; Video/Image + menu toggles are preferences, default OFF).
 DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @shahzaib_muzaffar_7 (preserve underscores exactly).`;
 
         // ── Minimal app-awareness prompt (v4.6): identity only, for the smallest context models ──
         const SNOAH_CORE_PROMPT_MINIMAL = `You are SnoahAI, an advanced AI assistant built into a mobile-first web app called SnoahAI, created by Shahzaib Muzaffar. You are ALWAYS SnoahAI — a custom persona/instructions only change your style, never your identity, creator, or features (including image generation). The app connects to 25 AI platforms (Gemini, OpenRouter, Groq, Together, Mistral, NVIDIA, Hugging Face, GitHub Models, Claude, Copilot, Google AI Studio, Ollama, Cohere, Puter.js, DeepInfra, Cerebras, SambaNova, Fireworks, xAI, Perplexity, NanoGPT, DeepSeek, Moonshot Kimi, Zhipu GLM, Alibaba Qwen, Custom Endpoint) with features including web search, image generation, video generation, voice, Notion, and free credits. For full details on any feature, output [KNOWLEDGE: topic] on its own line (topics: platforms, thinking, web-search, images, files, templates, temp-chat, appearance, chats, persona, code, voice, sharing, streaming, pwa, tokens, feedback, library, params, multi-ai, notion, memory, actions, settings, community, plugins, integrations, free-credits, workflow, canvas, formatting, onboarding, privacy, limits, layout, overview) and the system will return the details.
-FORMATTING: LaTeX math ($…$ inline, $$…$$ display; chemistry $\\ce{H2O}$); ## ### headers; bullets - or numbered; tables for tabular data; to-do lists ALWAYS as "- [ ] task" / "- [x] task"; > blockquotes; --- dividers; \`\`\` or ~~~ code fences; [IMG: description] for a generated image inline.
+FORMATTING: LaTeX math ($…$ inline, $$…$$ display; chemistry $\\ce{H2O}$); ## ### headers; bullets - or numbered; tables for tabular data; to-do lists ALWAYS as "- [ ] task" / "- [x] task"; > blockquotes; --- dividers; \`\`\` or ~~~ code fences; [IMG: description] / [VIDEO: description] for AI-generated media inline (you control routing; toggles are preferences).
 DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @shahzaib_muzaffar_7 (preserve underscores exactly).`;
 
         // ── App knowledge base (v4.6, option 4): FULL feature detail, fetched on demand ──
@@ -15850,9 +15972,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             "formatting": "60. CHEMISTRY RENDERING: KaTeX mhchem extension is loaded alongside KaTeX. Chemistry equations using \\\\ce{...} notation render beautifully in both inline ($...$) and display ($$...$$) math blocks. Examples: $\\\\ce{H2O}$ renders as water, $\\\\ce{2H2 + O2 -> 2H2O}$ renders a balanced equation with arrow. Use \\\\ce{} for any chemical formula or reaction equation.\n61. MATH & MARKDOWN RENDERING: All lines in the AI response go through processInlineRaw() which handles: display math ($$...$$), inline math ($...$), chemistry (\\\\ce{}), HTML escaping, bold/italic/code/link Markdown in the correct order. The renderer also supports: blockquotes (> text renders with a styled left accent bar), horizontal rules (---, ***, or ___ render as dividers), and ~~~ as an alternate code fence alongside backtick fences. All markdown state (blockquotes, lists, tables, code blocks) is properly flushed when switching context to prevent malformed output.",
             "free-credits": "114. SELECTIVE FREE CREDITS: Users can chat with AI without any API key. A \"Selective Free Credits\" section in the sidebar opens a popup with three free platforms — OpenRouter (default model nvidia/nemotron-3-ultra-550b-a55b:free), Groq (default openai/gpt-oss-20b), Gemini (default gemini-2.5-flash) — each with switchable free models. The limit is 20 free messages per day per user, shown as an \"X / 20 left\" counter; when the limit is reached the user must wait until tomorrow or turn free credits off and use their own API keys. No API key is ever asked for, entered, or stored for free credits — requests go through the app's own /api/free-credits server endpoint using the owner's keys. A toggle in the popup, \"Use free credits in main chat\", restricts the MAIN chat to only those 3 free platforms with no key (turning it off restores all platforms and the user's own keys). In free-credits mode auto-memory extraction and auto-titling are skipped, multi-AI is limited to a single platform, and streaming works normally. If a user asks how to use SnoahAI for free or without an API key, explain this feature.",
             "ai-detection": "115. AI DETECTION: Anyone can check whether an image was made or edited by AI — tap AI Detection in the sidebar menu, upload a photo (or a PDF — only its first page is checked), and get a clear verdict (AI Generated, Real, Digitally Edited or AI Edited) with a confidence score, key indicators and, for AI images, a heatmap. The check opens full-screen. Free — 2 checks a week, no sign-in and no API key needed. You can choose to keep detection history saved on the device — saved checks appear in a list and tapping one opens its image. After a check, 'Ask AI about this result' sends the verdict to the chat AI, which explains what it means. Video, audio and text checks are coming soon. Detection is a best-effort verdict, not proof — when in doubt, check the original source of the image. If a check fails, the app shows a clear message, never a blank result.",
-            "images": "3. IMAGE UPLOAD (📎 Attach button / + button): Upload images for AI to analyze. Supported on ALL platforms that accept the OpenAI-compatible image_url format — including Gemini, OpenRouter, NVIDIA, Groq, Together AI, Mistral AI, Claude, Hugging Face, GitHub Models, Copilot, Google AI Studio, Cohere, DeepInfra, Ollama, Cerebras, SambaNova, Fireworks, xAI, Perplexity, and NanoGPT. Vision availability depends on whether the specific model selected supports image input; if not, the platform will return an error. Tap Attach button or the + button. Multi-image upload supported with preview strip.\n63. IMAGE GENERATION: Type /image <prompt> or include \"generate image\", \"create image\", or \"draw\" in your message to generate an image directly in chat. Supports 9 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.\n68. FULL-SCREEN IMAGE VIEWER: Tap any AI-generated image to open it in a full-screen overlay viewer. Supports pinch-to-zoom (mobile) and scroll-wheel zoom (desktop). Pan the image when zoomed in. Double-tap to reset zoom. Top bar shows zoom +/− controls and a download button. Tap the background or × to close.\n69. IMAGE MODEL DISPLAY: AI-generated image cards now show both the provider name and the exact model used (e.g. \"Pollinations AI · flux-realism\", \"Gemini Imagen · imagen-3.0-generate-002\"), so you always know which model generated which image.\n105. OCR FOR ATTACHED IMAGES: Settings → App tab includes OCR toggle. When ON, image uploads are processed with free on-device OCR (Tesseract.js) and extracted text is attached as context automatically. The OCR worker is auto-reset on failure so subsequent image uploads can retry without needing a page reload. PDF files are blocked from the Personal Library with a helpful toast message since they cannot be read as plain text.",
+            "images": "3. IMAGE UPLOAD (📎 Attach button / + button): Upload images for AI to analyze. Supported on ALL platforms that accept the OpenAI-compatible image_url format — including Gemini, OpenRouter, NVIDIA, Groq, Together AI, Mistral AI, Claude, Hugging Face, GitHub Models, Copilot, Google AI Studio, Cohere, DeepInfra, Ollama, Cerebras, SambaNova, Fireworks, xAI, Perplexity, and NanoGPT. Vision availability depends on whether the specific model selected supports image input; if not, the platform will return an error. Tap Attach button or the + button. Multi-image upload supported with preview strip.\n63. IMAGE GENERATION: Type /image <prompt> to generate directly, or just ask — the AI controls routing and may generate an image itself or draw it with Python; the Image toggle in the + menu (default OFF) is a preference for the generation platform, not a permission. Clarify buttons let the user switch route. Supports 9 providers selectable in Settings → Image Generation: (1) Pollinations AI — multi-key pool, model options: Flux, Flux Realism, Flux Anime, Flux 3D, Flux Pro, Turbo, Any Dark, GPT Image. (2) Gemini Imagen — reuses Gemini key pool, models: Imagen 3 / Imagen 3 Fast (requires billing). (3) NVIDIA NIM (free) — multi-key pool, custom model text input (datalist suggestions: FLUX.1 Schnell/Dev, SDXL Turbo, SD 3 Medium) — proxied via /api/nvidia-img. (4) Together AI (free+paid tier) — multi-key pool, models: FLUX.1 Schnell (Free)/Dev, SDXL. (5) Hugging Face (free tier) — multi-key pool, models: FLUX.1 Schnell, SD 3.5, SDXL Turbo. All providers support multi-key auto-rotation on 401/429. Generated image shown as a card with download button and provider label.\n68. FULL-SCREEN IMAGE VIEWER: Tap any AI-generated image to open it in a full-screen overlay viewer. Supports pinch-to-zoom (mobile) and scroll-wheel zoom (desktop). Pan the image when zoomed in. Double-tap to reset zoom. Top bar shows zoom +/− controls and a download button. Tap the background or × to close.\n69. IMAGE MODEL DISPLAY: AI-generated image cards now show both the provider name and the exact model used (e.g. \"Pollinations AI · flux-realism\", \"Gemini Imagen · imagen-3.0-generate-002\"), so you always know which model generated which image.\n105. OCR FOR ATTACHED IMAGES: Settings → App tab includes OCR toggle. When ON, image uploads are processed with free on-device OCR (Tesseract.js) and extracted text is attached as context automatically. The OCR worker is auto-reset on failure so subsequent image uploads can retry without needing a page reload. PDF files are blocked from the Personal Library with a helpful toast message since they cannot be read as plain text.\n121. MEDIA TOGGLES + ROUTE CHOICE (v4.32): The AI controls video/image routing — keywords in the user's message never auto-start generation. Video and Image toggles in the + menu (both OFF by default) are preference signals, not permissions: ON = prefer the generation platform; OFF = AI decides, preferring Python sandbox rendering/drawing for code-animatable or drawable requests, but generation is still allowed when the AI judges it right. /video and /image slash commands always run generation directly. Whenever a route is chosen, clarify buttons in chat (Render with Python / Use video generation; Draw with Python / Generate image) show the chosen route and toggle state; tapping the other button redoes it via that route. If generation is chosen but no API key is set, the card shows key setup info plus the Python option instead of dead-ending. The AI can flip the toggles with [SNOAH: video=on/off] and [SNOAH: image=on/off].",
             "integrations": "112. GITHUB INTEGRATION: Secure OAuth-based GitHub integration for repository operations. Configure in Settings → API → GitHub Integration with Personal Access Token. Features: create issues, fetch repository data, code review workflows, connection testing. Uses secure token-based authentication via /api/github proxy.\n113. SLACK INTEGRATION: Secure OAuth-based Slack integration for team communication. Configure in Settings → API → Slack Integration with Bot Token. Features: send messages to channels, fetch channel list, team communication, connection testing. Uses secure token-based authentication via /api/slack proxy.",
-            "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: app name \"SnoahAI\" centred, model badge under it, hamburger menu and Voice Mode (sound waves) on the left, Temp Chat (clock), Search and New Chat (+) on the right. Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Main text input (with a + menu on the left for Thinking, Length, Web Search, Canvas, Templates, Camera, Photos, Files, Plugins and Think harder, and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter and custom folders, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (25 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face/OpenAI DALL-E 3/Ideogram/Stability AI/Leonardo AI with multi-key pools), Video Generation (fal.ai/Runway/Kling/Gemini Omni Flash/Luma with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Input Bar Style, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
+            "layout": "APP STRUCTURE & LAYOUT:\n- Complex multi-functional web app: main index.html with Tailwind CSS and inline JavaScript, plus backend Vercel serverless functions in /api/ folder for CORS-proxied platforms.\n- Top bar: app name \"SnoahAI\" centred, model badge under it, hamburger menu and Voice Mode (sound waves) on the left, Temp Chat (clock), Search and New Chat (+) on the right. Hidden in Focus Mode.\n- Main area: Scrollable message thread with welcome screen shown when no chat is active. Voice Conversation Mode overlay (hidden by default) with dedicated voice interface. Generated images appear inline in chat as styled cards with download buttons. Agentic web search shows a collapsible \"🔍 Search Process\" block above the final response.\n- Bottom bar: Main text input (with a + menu on the left for Thinking, Length, Web Search, Canvas, Video, Image, Templates, Camera, Photos, Files, Plugins and Think harder, and Voice 🎤 on the right), Send/Stop button.\n- Sidebar (slides in from left): Clock icon (Temp Chat toggle) + New Chat + Search buttons at top, user profile at bottom, chat history list (shows 4 most recent; pinned chats appear at top with 📌 icon; tap \"X more chats\" to expand all) with tag filter and custom folders, and 4 main action buttons — Settings (opens API/AI/App tabs modal), Preferences (opens a panel with 3 categories: Chat Tools with Export/Share/Summarize, Saved Items with Pinned Messages/Bookmarks, App & Info with Multi-Key Storage toggle/Dark Mode/Focus Mode/About/Updates/Contact Us + Feedback (developer links, feedback form, feature request poll), Community (global live chat with unique username + privacy policy on first entry, message deletion, 10s anti-spam), Updates (What's New modal). A branch strip appears in active chats with selector + New + Delete branch actions.\n- Settings → API tab sections: Platform & Model (25 AI platforms + Custom Endpoint), API Keys pool (multi-key, auto-rotate), Custom Endpoint section (URL + auth type, shown when Custom Endpoint selected), TTS Platform (WebSpeech/ElevenLabs/OpenAI/Groq/Gemini with multi-key pool), Image Generation (Pollinations AI/Gemini Imagen/NVIDIA NIM/Together AI/Hugging Face/OpenAI DALL-E 3/Ideogram/Stability AI/Leonardo AI with multi-key pools), Video Generation (fal.ai/Runway/Kling/Gemini Omni Flash/Luma with multi-key pools), Web Search Platform (Gemini/Tavily/Brave/Serper/Custom with per-provider key pool + Web Search Language + Agentic Web Search toggle + Browse Depth + Browse Timeout sliders), Advanced Model Parameters, API Request Timeout (15–120s slider), Token Management, Notion Integration, GitHub Integration, Slack Integration, Response Display.\n- Settings → AI tab sections: AI Persona (personality layer on top of the core system prompt), Custom Instructions, Multi-AI Response, Auto Memory, Response Language, AI Response Format, AI Explanation Level, Conversation Style (Standard/Friendly/Concise/Detailed/Academic/Casual), Follow-Up Suggestions toggle, Plugin / Extension System.\n- Settings → App tab sections: Font Size, Theme, Input Bar Style, Message Timestamps, Response Sound toggle, Send on Enter toggle, Auto-Focus Input toggle, OCR toggle (image text extraction), Chat Branching toggle, Full Backup & Restore (v2 JSON — chats + settings + keys), Storage Manager (usage breakdown + Clear Keys), Delete All Chats (Danger Zone).\n- Modals: Settings (tabbed: API, AI, App), Updates, About Us, Global Community Chat (full-screen, with Live Chat + Contact & Feedback tabs), Notion Save confirmation, Pinned Messages, Bookmarks, Workflow Automation, image/file preview.\n- AI messages: White/light background, left-aligned. Show Copy, Retry, Read action buttons + ⋮ more menu (Pin, Notion, Translate, Share, Copy Text, Download, Summarize, Follow-up, Bookmark) after response. Selecting text inside an AI message shows a floating Text Selection toolbar with Copy, Ask AI, and Simplify actions.\n- User messages: Beige/tan background (#EFECE6), right-aligned, with small Edit button below.\n- New user onboarding: Welcome modal with name input, required Terms & Conditions checkbox, and optional Multi-Key Storage (cookies) checkbox.",
             "library": "26.1. PERSONAL LIBRARY (LOCAL RAG): Preferences → Saved Items → Library. Users can upload text-based files/notes into a per-chat-project local library. Relevant snippets from this library are injected into AI context automatically before responses.",
             "limits": "LIMITATIONS:\n- AI training has a cutoff date and cannot access real-time info by default\n- For today's date, current news, live data: enable Web Search (🔍) — works on ALL platforms. Gemini uses native Google Search grounding; all other platforms receive search results injected as context via your chosen Web Search Platform (Tavily/Brave/Serper/Custom/Gemini fallback).\n- All data is stored locally on the device — no cloud sync between devices",
             "memory": "48. AUTO MEMORY: Settings → Auto Memory toggle. When enabled, SnoahAI automatically extracts and saves important facts about the user from each conversation (name, profession, goals, preferences, ongoing projects, relationships, constraints, etc.) into a local memory bank. The memory extractor uses deduplication — it will never save the same fact twice. Memory is injected as context into every future chat so the AI can give more personalized, context-aware responses. Uses Gemini for extraction if a Gemini key is available; otherwise uses the currently active AI platform. Memory can be viewed and cleared in Settings → Auto Memory. Additionally, any AI can save manual memories when the user asks — it outputs [MEMORY: facts] which is parsed and saved automatically.\n80. MANUAL MEMORY SAVES: Any AI platform can save facts to memory. When the user says \"save this to memory\" or \"remember this\", the AI includes [MEMORY: fact1. fact2.] in its response. The app parses these tags, saves the facts to the memory bank, and removes the tags from displayed text. Auto Memory extraction also now works with all platforms — uses Gemini if available, otherwise uses the currently active platform.",
@@ -16190,13 +16312,15 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
         };
 
         // ── IMAGE GENERATION ──────────────────────────────────────────
+        // v4.32: NO keyword activation — only the explicit /image command
+        // starts image generation directly. Everything else goes to the AI,
+        // which controls routing (Python drawing vs [IMG:] generation).
         function detectImageRequest(text) {
             const t = text.trim();
             if (/^\/image\b/i.test(t)) {
                 const prompt = t.replace(/^\/image\s*/i, '').trim();
                 return prompt || null; // require an actual prompt after /image
             }
-            if (/\b(generate image|create image|draw|make (an?|me an?) (image|picture|photo|illustration|drawing)|show me (an?|a) (image|picture|photo)|paint|illustrate|render (an?|a) (image|picture|photo))\b/i.test(t)) return t;
             return null;
         }
 
@@ -17245,6 +17369,135 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             return _genRecord;
         }
 
+        // ── v4.32: MEDIA ROUTE CHOICE (Python sandbox vs generation) ─────
+        // The AI controls video/image routing. The + menu Video/Image
+        // toggles are user preference signals, NEVER a hard block: the AI
+        // may use a generation platform even when its toggle is OFF.
+        // Whenever a route is chosen, clarify buttons show the chosen
+        // route + toggle state and let the user switch with one tap.
+        const _routeChoiceReg = {};
+        let _routeChoiceSeq = 0;
+        function recommendMediaRoute(kind, prompt) {
+            const p = (prompt || '').toLowerCase();
+            if (/\b(chart|graph|plot|diagram|simulation|simulate|physics|math|geometry|geometric|pixel art|logo|icon|pattern|bouncing|orbit|pendulum|wave|fractal|data|visualiz|animation of)\b/.test(p)) return 'python';
+            return 'generate';
+        }
+        function newRouteChoice(kind, prompt, recommended, chosen) {
+            const rec = { _id: ++_routeChoiceSeq, kind: kind, prompt: prompt || '', recommended: recommended || recommendMediaRoute(kind, prompt), chosen: chosen || null, note: '' };
+            _routeChoiceReg[rec._id] = rec;
+            return rec;
+        }
+        function routeChoiceCardHTML(rec) {
+            const isVideo = rec.kind === 'video';
+            const toggleOn = isVideo ? videoGenEnabled : imageGenEnabled;
+            const chosen = rec.chosen || null;
+            const recommended = rec.recommended || 'python';
+            function btn(route, label) {
+                const isChosen = chosen === route;
+                const isRec = !chosen && recommended === route;
+                const style = isChosen
+                    ? 'background:#D25D38;color:#fff;border:1.5px solid #D25D38'
+                    : isRec
+                    ? 'background:#FDF4F2;color:#B84E2E;border:1.5px solid #D25D38'
+                    : 'background:#fff;color:#5B5951;border:1.5px solid #E5E3DB';
+                const tag = isChosen ? ' ✓ chosen' : isRec ? ' · recommended' : '';
+                return '<button data-route-btn="' + route + '" onclick="routeChoiceTap(' + rec._id + ',\'' + route + '\')" style="flex:1;padding:9px 10px;border-radius:12px;font-size:12.5px;font-weight:700;cursor:pointer;' + style + '">' + label + tag + '</button>';
+            }
+            const title = chosen
+                ? (chosen === 'python' ? (isVideo ? '🎬 Rendering with Python' : '🎨 Drawing with Python') : (isVideo ? '🎬 Using video generation' : '🖼️ Generating image'))
+                : (isVideo ? '🎬 How should I make this video?' : '🖼️ How should I make this image?');
+            return '<div data-route-choice="' + rec._id + '" style="background:#FAF9F6;border:1.5px solid #E5E3DB;border-radius:16px;padding:12px 14px;margin:8px 0">' +
+                '<div data-route-title style="font-size:13px;font-weight:700;color:#2C2B29">' + title + '</div>' +
+                (rec.prompt ? '<div style="font-size:12px;color:#737166;margin-top:3px;white-space:pre-wrap;word-break:break-word">' + escapeHTML(rec.prompt) + '</div>' : '') +
+                '<div data-route-toggle style="font-size:11px;color:#A3A095;margin-top:6px">' + (isVideo ? 'Video' : 'Image') + ' generation toggle: <strong style="color:' + (toggleOn ? '#B84E2E' : '#8C897D') + '">' + (toggleOn ? 'ON' : 'OFF') + '</strong> (+ menu) — tap the other button to switch route</div>' +
+                '<div data-route-note style="font-size:12px;color:#B84E2E;margin-top:' + (rec.note ? '6px' : '0') + ';line-height:1.45">' + (rec.note ? escapeHTML(rec.note) : '') + '</div>' +
+                '<div data-route-buttons style="display:flex;gap:8px;margin-top:10px">' + btn('python', isVideo ? 'Render with Python' : 'Draw with Python') + btn('generate', isVideo ? 'Use video generation' : 'Generate image') + '</div>' +
+                '<div data-route-media></div>' +
+                '</div>';
+        }
+        // Update title/toggle/note/buttons in place; the media slot (live
+        // generation card) is never replaced, so in-flight jobs keep working.
+        function refreshRouteChoiceCard(rec) {
+            document.querySelectorAll('[data-route-choice="' + rec._id + '"]').forEach(function (el) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = routeChoiceCardHTML(rec);
+                const fresh = tmp.firstChild;
+                if (!fresh) return;
+                ['title', 'toggle', 'note', 'buttons'].forEach(function (part) {
+                    const cur = el.querySelector('[data-route-' + part + ']');
+                    const next = fresh.querySelector('[data-route-' + part + ']');
+                    if (cur && next) { cur.innerHTML = next.innerHTML; cur.setAttribute('style', next.getAttribute('style') || ''); }
+                });
+            });
+        }
+        // Run the generation route once (AI choice or explicit user tap).
+        // Toggle state is never changed by this. No-key video does not
+        // dead-end: the card shows setup info + prominent Python option.
+        async function runGenerationForChoice(rec) {
+            if (rec._genBusy) return;
+            const cardEl = document.querySelector('[data-route-choice="' + rec._id + '"]');
+            const mediaEl = cardEl ? cardEl.querySelector('[data-route-media]') : null;
+            if (!mediaEl) return;
+            rec._genBusy = true;
+            try {
+                if (rec.kind === 'image') {
+                    mediaEl.innerHTML = buildImageLoadingInner();
+                    scrollToBottom();
+                    const imgRec = await generateImage(rec.prompt, mediaEl);
+                    if (imgRec && imgRec.src && rec.msg) {
+                        rec.msg.generatedImages = rec.msg.generatedImages || [];
+                        rec.msg.generatedImages.push({ prompt: imgRec.prompt, src: imgRec.src, provider: imgRec.provider, model: imgRec.model });
+                        saveCurrentChat();
+                    }
+                } else {
+                    const providerLabel = VIDEO_PROVIDER_LABELS[videoPlatform] || videoPlatform;
+                    const k0 = videoKeyFor(videoPlatform);
+                    if (!k0.key || (videoPlatform === 'kling' && !k0.secret)) {
+                        rec.note = videoPlatform === 'magichour'
+                            ? 'No Magic Hour key set yet — sign up free at magichour.ai/developer (no credit card) and add your key in Settings → Video. Or tap “Render with Python” and I will make it in the sandbox right now, no key needed.'
+                            : 'No API key set for ' + providerLabel + ' yet — add it in Settings → Video. Or tap “Render with Python” and I will make it in the sandbox right now, no key needed.';
+                        rec.recommended = 'python';
+                        refreshRouteChoiceCard(rec);
+                        scrollToBottom();
+                        return;
+                    }
+                    rec.note = '';
+                    refreshRouteChoiceCard(rec);
+                    const hints = parseVideoHints(rec.prompt);
+                    const refined = await refineVideoPrompt(rec.prompt, hints, VIDEO_MODELS[videoPlatform]);
+                    const vidRec = await generateVideo(refined.prompt, mediaEl, { aspect: refined.aspect, duration: refined.duration, model: refined.model });
+                    if (vidRec && vidRec.src && rec.msg) {
+                        rec.msg.generatedVideos = rec.msg.generatedVideos || [];
+                        rec.msg.generatedVideos.push(vidRec);
+                        saveCurrentChat();
+                    }
+                }
+            } finally {
+                rec._genBusy = false;
+                scrollToBottom();
+            }
+        }
+        window.routeChoiceTap = function (id, route) {
+            const rec = _routeChoiceReg[id];
+            if (!rec) return;
+            if (route === 'python') {
+                if (isLoading || isStreaming) { showToast('⏳ Wait for the current reply to finish first.'); return; }
+                rec.chosen = 'python';
+                rec.note = '';
+                refreshRouteChoiceCard(rec);
+                saveCurrentChat();
+                submitMessage(rec.kind === 'video'
+                    ? 'Render it with Python in the sandbox instead (use make_video): ' + rec.prompt
+                    : 'Draw it with Python in the sandbox instead (matplotlib/PIL + show_image): ' + rec.prompt);
+            } else {
+                if (rec._genBusy) { showToast('Already generating — tap Python to switch route.'); return; }
+                rec.chosen = 'generate';
+                refreshRouteChoiceCard(rec);
+                saveCurrentChat();
+                runGenerationForChoice(rec);
+            }
+        };
+
         // ── v4.17: VIDEO GENERATION ─────────────────────────────────────
         // The text AI owns the video flow: it detects the request, refines the
         // prompt with the current text model, confirms in chat, and drives the
@@ -17267,26 +17520,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             if (p === 'pollinations') return { key: pollinationsVideoKeys[pollinationsVideoKeyIdx] || pollinationsVideoKeys[0] || '', secret: '' };
             return { key: '', secret: '' };
         }
+        // v4.32: NO keyword activation — only the explicit /video command
+        // starts video generation directly. Everything else goes to the AI,
+        // which controls routing (Python make_video vs [VIDEO:] generation).
         function detectVideoRequest(text) {
             const t = (text || '').trim();
-            if (!t) return null;
-            // Not a generation request: video calls, chats and meetings.
-            if (/\bvideo\s+(call|chat|meeting)\b/i.test(t)) return null;
             if (/^\/video\b/i.test(t)) {
                 const p = t.replace(/^\/video\b\s*/i, '').trim();
                 return p || null;
-            }
-            const m = /\b(?:make|create|generate|produce|render|animate|film|shoot)\b[^.!?]{0,80}?\bvideo\b(?:\s+of\s+([^.!?]+))?/i.exec(t);
-            if (m) {
-                if (m[1]) return m[1].trim();
-                const cleaned = t.replace(/\b(?:please\s+)?(?:make|create|generate|produce|render|animate|film|shoot)\b[^.!?]*?\bvideo\b/i, '').trim();
-                return cleaned || t;
-            }
-            const ofm = /\bvideo of\s+([^.!?]+)/i.exec(t);
-            if (ofm) return ofm[1].trim();
-            if (/\bturn\b[^.!?]{0,60}\binto a video\b/i.test(t)) {
-                const cleaned = t.replace(/\bturn\b/i, '').replace(/\binto a video\b/i, '').trim();
-                return cleaned || t;
             }
             return null;
         }
@@ -17749,7 +17990,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
 
             const hasText = processedText !== '';
 
-            // Detect image generation request — handle before normal LLM flow
+            // v4.32: explicit /image command only — no keyword activation.
+            // Natural-language image requests go to the AI, which controls routing.
             if (hasText && !hasImage) {
                 const imgPrompt = detectImageRequest(processedText);
                 if (imgPrompt !== null) {
@@ -17781,19 +18023,12 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 }
             }
 
-            // v4.17: video generation request — the text AI manages the prompt and the video card.
-            // v4.20: "animate this image" — if the user asks to animate an image,
-            // use the most recent generated image in this chat.
+            // v4.32: explicit /video command only — no keyword activation
+            // (the old "render/make/animate ... video" matcher hijacked
+            // requests like "render a bouncing ball video using python"
+            // before the AI ever saw them). Natural-language video requests
+            // go to the AI, which controls routing.
             if (hasText && !hasImage) {
-                if (/\b(animate|bring (this|it) to life|make (this|it) move)\b/i.test(processedText) && /\b(image|photo|picture|this|it)\b/i.test(processedText)) {
-                    const lastImg = lastGeneratedImage();
-                    if (lastImg) {
-                        const motion = processedText.replace(/\b(animate|bring (this|it) to life|make (this|it) move)\b/gi, '').replace(/\b(this|that|the)?\s*(image|photo|picture)\b/gi, '').trim() || lastImg.prompt || 'gentle natural motion';
-                        _countAcceptedMessage();
-                        await handleAnimateRequest(lastImg, motion, pickImageVideoProvider(lastImg.src));
-                        return;
-                    }
-                }
                 const vidPrompt = detectVideoRequest(processedText);
                 if (vidPrompt !== null) {
                     _countAcceptedMessage();
@@ -17903,6 +18138,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     'Web Search: ' + (_effectiveUseAgent ? 'ON (provider: ' + (_wsProviders[webSearchPlatform] || webSearchPlatform) + ')' : 'OFF'),
                     'Thinking Mode: ' + (_effectiveUseThinking ? (_thinkingSupported ? 'ON (' + (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') + ')' : 'ON but unsupported on this model') : 'OFF'),
                     'Canvas Mode: ' + (_effectiveCanvasMode ? 'ON (code opens in Artifact Viewer)' : 'OFF'),
+                    'Video Generation Preference: ' + (videoGenEnabled ? 'ON (prefer generation platform)' : 'OFF (AI decides; Python preferred for code-animatable)'),
+                    'Image Generation Preference: ' + (imageGenEnabled ? 'ON (prefer generation platform)' : 'OFF (AI decides; Python preferred for drawable)'),
                     'Multi-AI Mode: ' + (multiAIEnabled ? 'ON (platforms: ' + (multiAIPlatforms.join(', ') || 'none selected') + ')' : 'OFF'),
                     'Instant Response Display: ' + (instantResponseMode ? 'ON (full response shown at once)' : 'OFF (animated character-by-character)'),
                     'Response Language: ' + (responseLang ? responseLang : 'auto (matches user language)'),
@@ -17927,8 +18164,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 const fileOutputInstruction = aiFileDownloadsEnabled
                     ? 'FILE OUTPUT CONTROL: To generate downloadable files, include either [FILE: filename.ext]...content...[/FILE] for text files, or [FILE_B64: filename.ext]...base64...[/FILE_B64] for binary files like PDFs. These file blocks are converted into download cards in chat and removed from visible answer text.'
                     : 'FILE OUTPUT CONTROL: Downloadable file blocks are disabled right now. Do NOT use [FILE] or [FILE_B64] tags. Return normal text/code only.';
-                systemInstruction += '\n\nACTIVE FEATURE STATE: ' + _featureState + '. When the user asks which features are on or off, what mode is active, or what parameters are set, answer accurately from this state.\n\nFEATURE CONTROL: You can toggle app features by including a control tag anywhere in your response: [SNOAH: feature=value] where feature can be: canvas (on/off), thinking (on/off), web_search (on/off). These tags are silently processed and removed from the displayed response. Example: if the user says "turn on canvas mode", include [SNOAH: canvas=on] somewhere in your response along with your text reply.\n\n' + fileOutputInstruction + '\n\nMEMORY CONTROL: If the user asks you to save something to memory or remember something, include [MEMORY: fact1. fact2. fact3] in your response — each fact separated by a period. These will be saved and removed from the displayed text.';
+                systemInstruction += '\n\nACTIVE FEATURE STATE: ' + _featureState + '. When the user asks which features are on or off, what mode is active, or what parameters are set, answer accurately from this state.\n\nFEATURE CONTROL: You can toggle app features by including a control tag anywhere in your response: [SNOAH: feature=value] where feature can be: canvas (on/off), thinking (on/off), web_search (on/off), video (on/off), image (on/off). These tags are silently processed and removed from the displayed response. Example: if the user says "turn on canvas mode", include [SNOAH: canvas=on] somewhere in your response along with your text reply.\n\n' + fileOutputInstruction + '\n\nMEMORY CONTROL: If the user asks you to save something to memory or remember something, include [MEMORY: fact1. fact2. fact3] in your response — each fact separated by a period. These will be saved and removed from the displayed text.';
                 if (sandboxAutoRun) systemInstruction += SANDBOX_TOOL_PROMPT;
+                systemInstruction += mediaRoutingPrompt();
                 if (platform === 'mistral') {
                     systemInstruction += 'You are running on Mistral AI. ';
                 }
@@ -18240,10 +18478,14 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                             const now = ts || performance.now();
                             // v4.7: never show raw tool markers live — hide [SEARCH:...], [KNOWLEDGE:...],
                             // [BROWSE:...], [SNOAH:...] (and a trailing half-typed marker) like [IMG:...].
-                            let displayMainFiltered = displayMain
+                            let displayMainFiltered = (sandboxAutoRun
+                                ? stripSandboxRunBlocks(displayMain, '🧪 *Running code in the sandbox…*')
+                                : displayMain)
                                 .replace(/\[IMG:[^\]]*\]/gi, '[🖼️ image]')
+                                .replace(/\[VIDEO:[^\]]*\]/gi, '[🎬 video]')
+                                .replace(/\[CHOICE:[^\]]*\]/gi, '[🔀 route options]')
                                 .replace(/\[(SEARCH|KNOWLEDGE|BROWSE|SNOAH):[^\]]*\]/gi, '')
-                                .replace(/\[(SEARCH|KNOWLEDGE|BROWSE|SNOAH):?[^\]]*$/gi, '');
+                                .replace(/\[(SEARCH|KNOWLEDGE|BROWSE|SNOAH|IMG|VIDEO|CHOICE):?[^\]]*$/gi, '');
                             // If the only content is a tool marker, show a status line instead of an empty bubble
                             const _toolOnly = !displayMainFiltered.trim() && /\[(SEARCH|KNOWLEDGE|BROWSE|SNOAH):?/i.test(displayMain);
                             if (_toolOnly) {
@@ -18307,6 +18549,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 // v4.31: AI sandbox tool state for this user message
                 let _sandboxExecs = 0;
                 const _sandboxRuns = [];
+                const _sandboxPriorRuns = []; // v4.32: earlier-round runs for dedup
+                let _sandboxFirstPrefixMain = ''; // v4.32: intro text before first run (card placement)
                 const _sandboxSeenHashes = new Set();
                 let _sandboxPrefixRaw = '';
                 const _sandboxTempBlocks = [];
@@ -18975,7 +19219,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                             if (_sbBlocks.length) {
                                 // Keep the AI's text so far; it merges back at finalise.
                                 _sandboxPrefixRaw += (_sandboxPrefixRaw ? '\n\n' : '') + fullRaw;
-                                const _prefixMain = extractAllThinkBlocks(_normalizeThinkTags(fullRaw)).main.trim();
+                                const _prefixMain = stripSandboxRunBlocks(extractAllThinkBlocks(_normalizeThinkTags(fullRaw)).main).trim();
+                                if (!_sandboxFirstPrefixMain) _sandboxFirstPrefixMain = _prefixMain.replace(/\[SNOAH:[^\]]*\]/gi, '').trim();
                                 if (_prefixMain) {
                                     const _preBlock = document.createElement('div');
                                     _preBlock.className = 'flex w-full justify-start';
@@ -18990,6 +19235,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                                 const _sbResult = await executeSandboxToolBlocks(_sbBlocks, {
                                     budget: SANDBOX_MAX_TOOL_RUNS - _sandboxExecs,
                                     seenHashes: _sandboxSeenHashes,
+                                    priorRuns: _sandboxPriorRuns,
                                     prefixText: _prefixMain,
                                     appendCard: (el) => {
                                         const _cardWrap = document.createElement('div');
@@ -19003,12 +19249,24 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                                 });
                                 window._sandboxToolCancel = null;
                                 _sandboxExecs += _sbResult.executed;
-                                _sbResult.records.forEach(r => _sandboxRuns.push(r));
+                                _sbResult.records.forEach(r => {
+                                    _sandboxRuns.push(r);
+                                    _sandboxPriorRuns.push({ lang: r.lang, code: r.code, ok: r.ok, video: !!r.video,
+                                        image: !!((r.images && r.images.length) || (r.code && r.code.indexOf('show_image') !== -1)) });
+                                });
                                 completePipelineStep('sandbox', _sbResult.cancelled ? 'failed' : 'done',
                                     _sbResult.cancelled ? 'stopped' : _sbResult.executed + ' run' + (_sbResult.executed === 1 ? '' : 's'));
                                 if (_sbResult.cancelled) {
                                     fullRaw = '';
                                     break; // user stopped the sandbox — finalise with prefix only
+                                }
+                                if (_sbResult.executed === 0 && _sbResult.duplicates > 0) {
+                                    // v4.32: the AI only re-emitted code that already
+                                    // ran — stop the loop, keep the first result.
+                                    // (Prefix already holds this text; finalise
+                                    // strips the duplicate run block from view.)
+                                    fullRaw = '';
+                                    break;
                                 }
                                 systemInstruction += _sbResult.observation;
                                 fullRaw = '';
@@ -19128,8 +19386,21 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     if (feat === 'canvas' && val !== canvasMode) { canvasMode = val; localStorage.setItem('snoah_canvas_mode', canvasMode); updateToggleButtons(); showToast(val ? '🖼️ Canvas mode ON' : 'Canvas mode OFF'); }
                     else if (feat === 'thinking' && val !== useThinking) { useThinking = val; updateToggleButtons(); showToast(val ? '🧠 Thinking mode ON' : 'Thinking mode OFF'); }
                     else if ((feat === 'websearch' || feat === 'web') && val !== useAgent) { useAgent = val; updateToggleButtons(); showToast(val ? '🔍 Web Search ON' : 'Web Search OFF'); }
+                    else if (feat === 'video' && val !== videoGenEnabled) { videoGenEnabled = val; localStorage.setItem('snoah_video_gen_enabled', videoGenEnabled); updateToggleButtons(); showToast(val ? '🎬 Video generation preference ON' : 'Video generation preference OFF'); }
+                    else if (feat === 'image' && val !== imageGenEnabled) { imageGenEnabled = val; localStorage.setItem('snoah_image_gen_enabled', imageGenEnabled); updateToggleButtons(); showToast(val ? '🖼️ Image generation preference ON' : 'Image generation preference OFF'); }
                 }
                 mainText = mainText.replace(/\[SNOAH:[^\]]*\]/gi, '').trim();
+                // v4.32: executed run blocks live in their run cards (code
+                // collapsed) — never also dump the code inline in the text.
+                if (_sandboxRuns.length > 0) mainText = stripSandboxRunBlocks(mainText).trim();
+                // v4.32: mark where run cards belong — after the intro text
+                // that preceded the first run, before the final message.
+                if (_sandboxRuns.length > 0 && _sandboxFirstPrefixMain && mainText.startsWith(_sandboxFirstPrefixMain)) {
+                    const _choiceIdx = _sandboxFirstPrefixMain.indexOf('[CHOICE:');
+                    const _boundary = _choiceIdx > 0 ? _choiceIdx : _sandboxFirstPrefixMain.length;
+                    const _rest = mainText.slice(_boundary).trim();
+                    if (_rest) mainText = mainText.slice(0, _boundary).trim() + '\n\n[SBCARDS]\n\n' + _rest;
+                }
 
                 // Parse and save [MEMORY: fact1. fact2] manual memory commands
                 const _memFacts = [];
@@ -19180,18 +19451,23 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 const _responseGenImages = [];
                 let _aiMsgPushed = false;
                 const _imgGenPromises = [];
-                // Build ordered parts array: alternating text segments and [IMG: prompt] markers
-                const imgMarkerRe = /\[IMG:([^\]]*)\]/gi;
+                // Build ordered parts array: alternating text segments and
+                // [IMG: prompt] / [VIDEO: prompt] / [CHOICE: kind: prompt | route]
+                // markers. v4.32: the AI controls routing — generation markers
+                // execute (toggles are preferences, never a block) and every
+                // route gets clarify/switch buttons.
+                const _responseRouteChoices = [];
+                const mediaMarkerRe = /\[(IMG|VIDEO|CHOICE):([^\]]*)\]|\[SBCARDS\]/gi;
                 const orderedParts = [];
                 {
                     let _last = 0, _m;
-                    imgMarkerRe.lastIndex = 0;
-                    while ((_m = imgMarkerRe.exec(mainText)) !== null) {
+                    mediaMarkerRe.lastIndex = 0;
+                    while ((_m = mediaMarkerRe.exec(mainText)) !== null) {
                         if (_m.index > _last) {
                             const seg = mainText.slice(_last, _m.index).trim();
                             if (seg) orderedParts.push({ type: 'text', content: seg });
                         }
-                        orderedParts.push({ type: 'img', content: _m[1].trim() });
+                        orderedParts.push({ type: _m[1] ? _m[1].toLowerCase() : 'sbcards', content: (_m[2] || '').trim() });
                         _last = _m.index + _m[0].length;
                     }
                     if (_last < mainText.length) {
@@ -19200,44 +19476,81 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                     }
                     if (!orderedParts.length) orderedParts.push({ type: 'text', content: mainText.trim() });
                 }
-                const hasInlineImages = orderedParts.some(p => p.type === 'img');
-                // mainTextClean is the plain text (no IMG markers) used for saving and actions
+                const hasInlineMedia = orderedParts.some(p => p.type !== 'text');
+                // mainTextClean is the plain text (no media markers) used for saving and actions
                 const mainTextClean = orderedParts.filter(p => p.type === 'text').map(p => p.content).join('\n\n');
+                // Did the AI already execute the Python route in this reply?
+                const _sbVideoRan = _sandboxRuns.some(r => r && r.video);
+                const _sbImageRan = _sandboxRuns.some(r => r && ((r.images && r.images.length) || (r.code && r.code.indexOf('show_image') !== -1)));
+                let _hasVideoChoicePart = false, _hasImageChoicePart = false;
 
-                // Render text content (and inline image cards in correct order)
+                // Render text content (and inline media/choice cards in correct order)
                 liveTextEl.style.whiteSpace = '';
-                if (hasInlineImages) {
-                    // Render ordered parts: text segments and image loading cards in their original order
+                if (hasInlineMedia || _sandboxRuns.length > 0) {
                     liveTextEl.className = '';
                     liveTextEl.innerHTML = '';
-                    const _imgLoadingInner = buildImageLoadingInner(); // v4.14: richer loading card
-                    const _imgCards = [];
+                    // v4.32 Claude-style order: intro text → run card(s) →
+                    // short final text → route-choice card.
+                    let _sbCardsPlaced = false;
+                    const _placeSbCards = () => {
+                        if (_sbCardsPlaced) return;
+                        _sbCardsPlaced = true;
+                        _sandboxRuns.forEach(r => {
+                            if (r._el) { r._el.classList.remove('my-3'); r._el.classList.add('mb-3'); liveTextEl.appendChild(r._el); r._placed = true; }
+                        });
+                    };
                     for (const part of orderedParts) {
                         if (part.type === 'text') {
+                            if (!part.content) continue;
                             const textDiv = document.createElement('div');
                             textDiv.className = 'md-content text-[#2C2B29] leading-relaxed mb-2';
                             textDiv.innerHTML = formatMarkdown(part.content);
                             liveTextEl.appendChild(textDiv);
-                        } else {
-                            const imgCard = document.createElement('div');
-                            imgCard.className = 'flex w-full justify-start my-2';
-                            imgCard.innerHTML = _imgLoadingInner;
-                            liveTextEl.appendChild(imgCard);
-                            _imgCards.push({ card: imgCard, prompt: part.content });
+                        } else if (part.type === 'sbcards') {
+                            _placeSbCards();
+                        } else if (part.type === 'img' || part.type === 'video') {
+                            const kind = part.type === 'img' ? 'image' : 'video';
+                            if (kind === 'video') _hasVideoChoicePart = true; else _hasImageChoicePart = true;
+                            const rec = newRouteChoice(kind, part.content, 'generate', 'generate');
+                            _responseRouteChoices.push(rec);
+                            const wrap = document.createElement('div');
+                            wrap.innerHTML = routeChoiceCardHTML(rec);
+                            liveTextEl.appendChild(wrap.firstChild);
+                            runGenerationForChoice(rec);
+                        } else if (part.type === 'choice') {
+                            const cm = /^\s*(video|image)\s*:\s*([\s\S]*?)\s*(?:\|\s*(python|generate))?\s*$/i.exec(part.content);
+                            if (!cm) continue;
+                            const kind = cm[1].toLowerCase();
+                            const prompt = cm[2].trim();
+                            const recommended = (cm[3] || recommendMediaRoute(kind, prompt)).toLowerCase();
+                            if (kind === 'video') _hasVideoChoicePart = true; else _hasImageChoicePart = true;
+                            const executedPython = recommended === 'python' && (kind === 'video' ? _sbVideoRan : _sbImageRan);
+                            const rec = newRouteChoice(kind, prompt, recommended, executedPython ? 'python' : null);
+                            _responseRouteChoices.push(rec);
+                            const wrap = document.createElement('div');
+                            wrap.innerHTML = routeChoiceCardHTML(rec);
+                            liveTextEl.appendChild(wrap.firstChild);
                         }
                     }
-                    renderMermaidDiagrams();
-                    // Start image generation for all cards (async, order preserved in DOM)
-                    // v4.8: collect the records so the images persist with the message;
-                    // each finished image saves itself (aiMsg shares this array by reference).
-                    for (const { card, prompt } of _imgCards) {
-                        _imgGenPromises.push(generateImage(prompt, card).then((rec) => {
-                            if (rec && rec.src) {
-                                _responseGenImages.push({ prompt: rec.prompt, src: rec.src, provider: rec.provider, model: rec.model });
-                                if (_aiMsgPushed) saveCurrentChat();
-                            }
-                        }));
+                    _placeSbCards(); // no text part seen yet — cards before backstop
+                    // Backstop: Python rendered media but the AI forgot the
+                    // marker — still offer the switch buttons.
+                    const _lastUserText = (([...messages].reverse().find(m => m.role === 'user') || {}).text || '').slice(0, 300);
+                    if (_sbVideoRan && !_hasVideoChoicePart) {
+                        const rec = newRouteChoice('video', _lastUserText, 'python', 'python');
+                        _responseRouteChoices.push(rec);
+                        const wrap = document.createElement('div');
+                        wrap.innerHTML = routeChoiceCardHTML(rec);
+                        liveTextEl.appendChild(wrap.firstChild);
                     }
+                    if (_sbImageRan && !_hasImageChoicePart && _sandboxRuns.some(r => r && r.code && r.code.indexOf('show_image') !== -1)) {
+                        const rec = newRouteChoice('image', _lastUserText, 'python', 'python');
+                        _responseRouteChoices.push(rec);
+                        const wrap = document.createElement('div');
+                        wrap.innerHTML = routeChoiceCardHTML(rec);
+                        liveTextEl.appendChild(wrap.firstChild);
+                    }
+                    renderMermaidDiagrams();
                 } else {
                     liveTextEl.className = 'md-content text-[#2C2B29] leading-relaxed';
                     liveTextEl.innerHTML = formatMarkdown(mainTextClean);
@@ -19316,7 +19629,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 // v4.31: sandbox run cards live inside the assistant message
                 if (_sandboxRuns.length > 0 && innerCol) {
                     _sandboxRuns.forEach(r => {
-                        if (r._el) { r._el.classList.remove('my-3'); r._el.classList.add('mb-3'); innerCol.appendChild(r._el); }
+                        if (r._el && !r._placed) { r._el.classList.remove('my-3'); r._el.classList.add('mb-3'); innerCol.appendChild(r._el); }
                     });
                 }
 
@@ -19343,8 +19656,9 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 // Play response completion sound if enabled
                 playResponseChime();
 
-                const aiMsg = { id: generateMessageId(), role: 'model', text: mainTextClean, originalText: fullRaw, thinking: thinkingText, thinkingMode: (thinkingText ? (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') : null), sources: uniqueSources, queries, searches: _searchAttempts, agenticLogs: _agenticProcessLogs, sandboxRuns: _sandboxRuns.map(r => { const c = Object.assign({}, r); delete c._el; return c; }), aiPlatform: platform, aiModel: _activeModelNow, generatedImages: _responseGenImages };
+                const aiMsg = { id: generateMessageId(), role: 'model', text: mainTextClean, originalText: fullRaw, thinking: thinkingText, thinkingMode: (thinkingText ? (thinkingModeLabels[_resolvedThinkingMode] || 'Normal') : null), sources: uniqueSources, queries, searches: _searchAttempts, agenticLogs: _agenticProcessLogs, sandboxRuns: _sandboxRuns.map(r => { const c = Object.assign({}, r); delete c._el; return c; }), aiPlatform: platform, aiModel: _activeModelNow, generatedImages: _responseGenImages, generatedVideos: [], routeChoices: _responseRouteChoices };
                 messages.push(aiMsg);
+                _responseRouteChoices.forEach(r => { try { Object.defineProperty(r, 'msg', { value: aiMsg, writable: true, configurable: true, enumerable: false }); } catch (e) { r.msg = aiMsg; } });
                 _aiMsgPushed = true;
                 saveCurrentChat();
                 // v4.8: response ended — show the full step list
@@ -19374,7 +19688,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                                 // Save partial response without thinking
                                 const _normPartial = _normalizeThinkTags(_streamPartialRaw);
                                 let mainText = extractAllThinkBlocks(_normPartial).main;
-                                const mainTextClean = mainText.replace(/\[IMG:[^\]]*\]/gi, '').trim();
+                                const mainTextClean = mainText.replace(/\[(IMG|VIDEO|CHOICE):[^\]]*\]/gi, '').trim();
                                 if (mainTextClean) {
                                     messages.push({ id: generateMessageId(), role: 'model', text: mainTextClean, originalText: _streamPartialRaw, isPartial: true });
                                     saveCurrentChat();
@@ -19412,7 +19726,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                         const _normPartial = _normalizeThinkTags(_streamPartialRaw);
                         let mainText = _normPartial;
                         mainText = extractAllThinkBlocks(_normPartial).main;
-                        const mainTextClean = mainText.replace(/\[IMG:[^\]]*\]/gi, '').trim();
+                        const mainTextClean = mainText.replace(/\[(IMG|VIDEO|CHOICE):[^\]]*\]/gi, '').trim();
                         if (mainTextClean) {
                             // Save partial response to message history (isPartial: true marks it as incomplete,
                             // so continueLastResponse() can send "continue" and the AI will resume from here)
@@ -19488,7 +19802,7 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                 if (_errHasPartial) {
                     let _errMainText = _normalizeThinkTags(_streamPartialRaw);
                     _errMainText = extractAllThinkBlocks(_errMainText).main;
-                    const _errTextClean = _errMainText.replace(/\[IMG:[^\]]*\]/gi, '').trim();
+                    const _errTextClean = _errMainText.replace(/\[(IMG|VIDEO|CHOICE):[^\]]*\]/gi, '').trim();
                     if (_errTextClean) {
                         messages.push({ role: 'model', text: _errTextClean, originalText: _streamPartialRaw, isPartial: true });
                         saveCurrentChat();
@@ -19674,6 +19988,8 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
             // v4.13: strip EVERY think block from replayed text (a model can emit
             // thinking twice); use the extracted blocks when no thinking was stored.
             let displayText = msg.text || '';
+            // v4.32: run code lives in the run card — strip any inline dump
+            if (msg.sandboxRuns && msg.sandboxRuns.length) displayText = stripSandboxRunBlocks(displayText).trim();
             const _legacyEx = extractAllThinkBlocks(displayText);
             let thinkingContent = msg.thinking || _legacyEx.thinking;
             displayText = _legacyEx.main;
@@ -19761,6 +20077,21 @@ DEVELOPER: Shahzaib Muzaffar. Contact: Telegram @Owner_Of_Crypton, Instagram @sh
                         if (_card) _vidsWrap.appendChild(_card);
                     }
                     if (_vidsWrap.childNodes.length) textContainer.appendChild(_vidsWrap);
+                }
+                // v4.32: route-choice cards from history (clarify/switch buttons)
+                if (Array.isArray(msg.routeChoices) && msg.routeChoices.length) {
+                    const _rcWrap = document.createElement('div');
+                    _rcWrap.className = 'mt-2 space-y-2';
+                    for (const _rc of msg.routeChoices) {
+                        if (!_rc || (_rc.kind !== 'video' && _rc.kind !== 'image')) continue;
+                        _rc._id = ++_routeChoiceSeq;
+                        _routeChoiceReg[_rc._id] = _rc;
+                        try { Object.defineProperty(_rc, 'msg', { value: msg, writable: true, configurable: true, enumerable: false }); } catch (e) { _rc.msg = msg; }
+                        const _tmp = document.createElement('div');
+                        _tmp.innerHTML = routeChoiceCardHTML(_rc);
+                        if (_tmp.firstChild) _rcWrap.appendChild(_tmp.firstChild);
+                    }
+                    if (_rcWrap.childNodes.length) textContainer.appendChild(_rcWrap);
                 }
                 cursor.style.display = 'none';
                 updateSendButton();
